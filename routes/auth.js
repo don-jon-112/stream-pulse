@@ -11,6 +11,7 @@ import {
   encryptToken,
   decryptToken,
   verificationStore,
+  resetCodeStore,
   rateLimitStore,
   isRateLimited,
   recordFailedAttempt,
@@ -348,6 +349,91 @@ export function createAuthRouter(streamManager) {
     });
   });
 
+  // 3b. Lupa Password: kirim kode reset ke email
+  router.post('/api/auth/forgot-password', (req, res) => {
+    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'ip';
+    const { email } = req.body || {};
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+      return res.status(400).json({ error: 'Format alamat email tidak valid!' });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    // Batas per email (anti spam kotak masuk) dan per IP (anti sebar ke banyak email)
+    for (const [key, max] of [[`forgot_email_${cleanEmail}`, 5], [`forgot_ip_${clientIp}`, 15]]) {
+      const limit = checkRateLimit(key, max, 3600000);
+      if (!limit.allowed) {
+        return res.status(429).json({ error: `Terlalu banyak permintaan reset password. Silakan coba lagi dalam ${limit.waitTime}.` });
+      }
+    }
+
+    const users = readJsonFile(USERS_FILE, {});
+    if (!Object.values(users).some(u => u.email === cleanEmail)) {
+      return res.status(404).json({ error: 'Email ini tidak terdaftar. Periksa kembali atau daftar akun baru.' });
+    }
+
+    const code = crypto.randomInt(100000, 1000000).toString();
+    resetCodeStore.set(cleanEmail, { code, expiresAt: Date.now() + (15 * 60 * 1000) });
+    sendVerificationEmail(cleanEmail, code, 'reset').catch(e => console.error('[Auth] Gagal mengirim kode reset:', e.message));
+
+    // Kode tidak pernah dikirim balik lewat API
+    res.json({
+      success: true,
+      message: `Kode reset 6 digit sudah dikirim ke ${cleanEmail}. Periksa kotak masuk / spam.`
+    });
+  });
+
+  // 3c. Lupa Password: verifikasi kode dan simpan password baru
+  router.post('/api/auth/reset-password', async (req, res) => {
+    const { email, code, password, logoutOthers } = req.body || {};
+    if (!email || !code || !password) {
+      return res.status(400).json({ error: 'Email, kode reset, dan password baru wajib diisi!' });
+    }
+    if (String(password).length < 4) {
+      return res.status(400).json({ error: 'Password minimal 4 karakter' });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const attemptKey = `reset_code_${cleanEmail}`;
+    const attemptLimit = isRateLimited(attemptKey, 5);
+    if (!attemptLimit.allowed) {
+      return res.status(429).json({ error: `Terlalu banyak percobaan kode. Coba lagi dalam ${attemptLimit.waitTime}.` });
+    }
+
+    const entry = resetCodeStore.get(cleanEmail);
+    const digest = v => crypto.createHash('sha256').update(String(v)).digest();
+    const codeValid = entry && entry.expiresAt >= Date.now() &&
+      crypto.timingSafeEqual(digest(entry.code), digest(String(code).trim()));
+    if (!codeValid) {
+      recordFailedAttempt(attemptKey, 5, 15 * 60 * 1000);
+      return res.status(400).json({ error: 'Kode reset salah atau sudah kedaluwarsa.' });
+    }
+    // Sekali pakai: hapus sebelum await agar dua permintaan bersamaan tidak sama-sama lolos
+    resetCodeStore.delete(cleanEmail);
+
+    const hashedPassword = await hashPassword(password);
+    const users = readJsonFile(USERS_FILE, {});
+    const user = Object.values(users).find(u => u.email === cleanEmail);
+    if (!user) {
+      return res.status(400).json({ error: 'Akun tidak ditemukan.' });
+    }
+
+    user.password = hashedPassword;
+    // Opsional: ganti token akun. Semua perangkat keluar dan link Dock OBS ber-token tidak berlaku lagi.
+    if (logoutOthers) {
+      user.token = `usr_${Date.now()}_${crypto.randomBytes(16).toString('hex')}`;
+    }
+    users[user.username] = user;
+    writeJsonFile(USERS_FILE, users);
+
+    // Buka kunci login akibat salah password sebelumnya
+    for (const key of rateLimitStore.keys()) {
+      if (key.startsWith(`login_${cleanEmail}_`) || key.startsWith(`login_${user.username}_`)) rateLimitStore.delete(key);
+    }
+    rateLimitStore.delete(attemptKey);
+
+    res.json({ success: true, message: 'Password berhasil diganti. Silakan login dengan password baru.' });
+  });
+
   // 4. Current User Profile
   router.get('/api/user/me', (req, res) => {
     const users = readJsonFile(USERS_FILE, {});
@@ -645,6 +731,9 @@ export function createAuthRouter(streamManager) {
           }
           users[linkedUser.username] = linkedUser;
           writeJsonFile(USERS_FILE, users);
+          // Slot overlay dan halaman yang sedang terbuka langsung ikut channel baru
+          syncOverlayProfiles(linkedUser, ['twitch']);
+          notifyChannelsChanged(linkedUser);
         }
       }
 
@@ -833,6 +922,9 @@ export function createAuthRouter(streamManager) {
           }
           users[linkedUser.username] = linkedUser;
           writeJsonFile(USERS_FILE, users);
+          // Slot overlay dan halaman yang sedang terbuka langsung ikut channel baru
+          syncOverlayProfiles(linkedUser, ['youtube']);
+          notifyChannelsChanged(linkedUser);
         }
       }
 

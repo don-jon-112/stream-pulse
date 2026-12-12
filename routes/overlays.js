@@ -1,4 +1,5 @@
 import express from 'express';
+import { getOwnerChannels } from '../lib/overlayChannels.js';
 import { readJsonFile, writeJsonFile, OVERLAYS_FILE, USERS_FILE, ADMIN_FILE } from '../lib/db.js';
 import { checkAdminAuth } from '../lib/adminAuth.js';
 import { getUserFromReq } from '../lib/security.js';
@@ -35,12 +36,8 @@ router.get('/overlays/:id', (req, res) => {
     const clone = { ...profile };
     if (clone.owner) {
       const users = readJsonFile(USERS_FILE, {});
-      const u = users[clone.owner];
-      if (u && u.channels) {
-        if (!clone.twitch && u.channels.twitch) clone.twitch = u.channels.twitch;
-        if (!clone.youtube && u.channels.youtube) clone.youtube = u.channels.youtube;
-        if (!clone.tiktok && u.channels.tiktok) clone.tiktok = u.channels.tiktok;
-      }
+      // Channel akun menimpa yang tersimpan di slot (slot bisa basi)
+      Object.assign(clone, getOwnerChannels(users[clone.owner]));
     }
     return res.json(clone);
   }

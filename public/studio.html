@@ -1383,29 +1383,18 @@
           <span class="theme-nav-sub">card with platform strip</span>
         </button>
 
-        <div style="margin: 10px 4px 4px 4px; border-top: 1px solid var(--hairline); padding-top: 8px; font-size: 10px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: 0.08em;">
-          UPCOMING
-        </div>
-
-        <button type="button" class="theme-nav-item disabled" title="Segera Hadir">
-          <span class="theme-nav-name">
-            <span>Retro 8-bit</span>
-            <span class="theme-nav-badge-soon">Soon</span>
-          </span>
+        <button type="button" class="theme-nav-item" data-theme="retro-8bit">
+          <span class="theme-nav-name">Retro 8-bit</span>
           <span class="theme-nav-sub">arcade pixel style</span>
         </button>
-        <button type="button" class="theme-nav-item disabled" title="Segera Hadir">
-          <span class="theme-nav-name">
-            <span>Manga / Comic</span>
-            <span class="theme-nav-badge-soon">Soon</span>
-          </span>
+
+        <button type="button" class="theme-nav-item" data-theme="manga">
+          <span class="theme-nav-name">Manga / Comic</span>
           <span class="theme-nav-sub">halftone screentone</span>
         </button>
-        <button type="button" class="theme-nav-item disabled" title="Segera Hadir">
-          <span class="theme-nav-name">
-            <span>Sakura Glow</span>
-            <span class="theme-nav-badge-soon">Soon</span>
-          </span>
+
+        <button type="button" class="theme-nav-item" data-theme="sakura">
+          <span class="theme-nav-name">Sakura Glow</span>
           <span class="theme-nav-sub">pastel aesthetic</span>
         </button>
       </div>
@@ -1523,6 +1512,9 @@
               <option value="glass-v2">Glass v2</option>
               <option value="bubbles-v2">Bubbles v2</option>
               <option value="paper-v2">Paper v2</option>
+              <option value="retro-8bit">Retro 8-bit</option>
+              <option value="manga">Manga / Comic</option>
+              <option value="sakura">Sakura Glow</option>
               <option value="bubbles">Bubbles</option>
               <option value="classic">Classic</option>
               <option value="compact">Compact</option>
@@ -2497,13 +2489,13 @@
         Login agar overlay Anda tersimpan aman dan tidak bisa diedit oleh orang lain.
       </p>
 
-      <div style="display:flex; gap:8px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
+      <div id="authTabs" style="display:flex; gap:8px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
         <button id="tabAuthLogin" class="btn-icon btn-primary" style="flex:1; justify-content:center; padding:8px;" data-i18n="auth_login_tab">Masuk (Login)</button>
         <button id="tabAuthRegister" class="btn-icon" style="flex:1; justify-content:center; padding:8px;" data-i18n="auth_register_tab">Daftar Akun Baru</button>
       </div>
 
       <form id="formAuth" style="display:flex; flex-direction:column; gap:12px; margin-top:14px;">
-        <div class="form-group">
+        <div id="authUsernameGroup" class="form-group">
           <label class="form-label" for="authUsername" id="labelAuthUsername" data-i18n="auth_user_label_login">Username / ID</label>
           <input type="text" id="authUsername" required class="form-input" placeholder="Contoh: gamer_joo" data-i18n-ph="ph_auth_username" autocomplete="username">
         </div>
@@ -2517,7 +2509,7 @@
               <span data-i18n="auth_send_code_btn">Kirim Kode 📨</span>
             </button>
           </div>
-          <div id="emailNotice" style="font-size:0.72rem; color:#0f172a; margin-top:4px; display:none;"></div>
+          <div id="emailNotice" style="font-size:0.72rem; color:var(--text-tertiary); margin-top:4px; display:none;"></div>
         </div>
 
         <!-- Kode Verifikasi 6-Digit (Hanya muncul saat Daftar Baru) -->
@@ -2533,11 +2525,21 @@
             <input type="password" id="authPassword" required minlength="4" class="form-input" placeholder="Password akun..." data-i18n-ph="ph_auth_pass" autocomplete="current-password">
           </div>
         </div>
+        <!-- Hanya muncul saat Login -->
+        <button type="button" id="btnForgotPassword" data-i18n="auth_forgot_link" style="background:none; border:0; padding:0; margin-top:-4px; align-self:flex-end; color:var(--text-tertiary); font-size:0.75rem; text-decoration:underline; cursor:pointer;">Lupa password?</button>
+
+        <!-- Hanya muncul saat Reset Password -->
+        <label id="authLogoutOthersGroup" style="display:none; gap:8px; align-items:flex-start; font-size:0.72rem; color:var(--text-tertiary); line-height:1.4; cursor:pointer;">
+          <input type="checkbox" id="authLogoutOthers">
+          <span>Keluarkan semua perangkat lain. Centang jika akun dipakai orang lain; link Dock OBS harus disalin ulang.</span>
+        </label>
+
         <div id="authErrorMsg" style="font-size:0.75rem; color:#ef4444; display:none; line-height:1.4;"></div>
         <div id="authSuccessMsg" style="font-size:0.75rem; color:#10b981; display:none; line-height:1.4;"></div>
         <button type="submit" id="btnSubmitAuth" class="btn-icon btn-primary" style="justify-content:center; padding:10px; font-weight:800;">
           <span data-i18n="auth_submit_login">Masuk ke Akun 🚀</span>
         </button>
+        <button type="button" id="btnBackToLogin" style="display:none; background:none; border:0; padding:0; color:var(--text-tertiary); font-size:0.75rem; text-decoration:underline; cursor:pointer;">← Kembali ke Login</button>
       </form>
     </div>
   </div>
@@ -2760,7 +2762,7 @@
       const obsUrlStatusBadge = document.getElementById('obsUrlStatusBadge');
       const obsUrlHelpText = document.getElementById('obsUrlHelpText');
 
-      let isAuthRegisterMode = false;
+      let authMode = 'login'; // 'login' | 'register' | 'forgot'
       let userToken = localStorage.getItem('streampulse_user_token') || '';
       let currentUser = null;
       let sendCodeCountdown = 0;
@@ -2958,6 +2960,7 @@
         authErrorMsg.style.display = 'none';
         authSuccessMsg.style.display = 'none';
         if (emailNotice) emailNotice.style.display = 'none';
+        if (authMode === 'forgot') setAuthMode('login');
       }
 
       if (btnOpenAuth) btnOpenAuth.addEventListener('click', openAuthModal);
@@ -2965,30 +2968,54 @@
       closeAuthModal.addEventListener('click', closeAuth);
       authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuth(); });
 
-      tabAuthLogin.addEventListener('click', () => {
-        isAuthRegisterMode = false;
-        tabAuthLogin.className = 'btn-icon btn-primary';
-        tabAuthRegister.className = 'btn-icon';
-        authModalTitle.textContent = 'Masuk Akun Streamer';
-        labelAuthUsername.textContent = 'Username atau Email';
-        authEmailGroup.style.display = 'none';
-        authCodeGroup.style.display = 'none';
-        btnSubmitAuth.textContent = 'Masuk ke Akun 🚀';
-        authErrorMsg.style.display = 'none';
-        authSuccessMsg.style.display = 'none';
-      });
+      const btnForgotPassword = document.getElementById('btnForgotPassword');
+      const btnBackToLogin = document.getElementById('btnBackToLogin');
+      const labelAuthPassword = document.querySelector('label[for="authPassword"]');
 
-      tabAuthRegister.addEventListener('click', () => {
-        isAuthRegisterMode = true;
-        tabAuthRegister.className = 'btn-icon btn-primary';
-        tabAuthLogin.className = 'btn-icon';
-        authModalTitle.textContent = 'Daftar Akun Baru Streamer';
-        labelAuthUsername.textContent = 'Username Baru (3-20 Karakter)';
-        authEmailGroup.style.display = 'block';
-        authCodeGroup.style.display = 'block';
-        btnSubmitAuth.textContent = 'Daftar & Buat Akun 🎉';
+      function setAuthMode(mode) {
+        authMode = mode;
+        const isRegister = mode === 'register';
+        const isForgot = mode === 'forgot';
+        const show = (el, visible, display = 'block') => { el.style.display = visible ? display : 'none'; };
+
+        tabAuthLogin.className = mode === 'login' ? 'btn-icon btn-primary' : 'btn-icon';
+        tabAuthRegister.className = isRegister ? 'btn-icon btn-primary' : 'btn-icon';
+        show(document.getElementById('authTabs'), !isForgot, 'flex');
+        show(document.getElementById('authUsernameGroup'), !isForgot);
+        authUsername.required = !isForgot;
+        show(authEmailGroup, isRegister || isForgot);
+        show(authCodeGroup, isRegister || isForgot);
+        show(btnForgotPassword, mode === 'login', 'inline-block');
+        show(btnBackToLogin, isForgot, 'block');
+        show(document.getElementById('authLogoutOthersGroup'), isForgot, 'flex');
+
+        show(document.getElementById('authModalDesc'), !isForgot);
+        authModalTitle.textContent = isForgot ? 'Reset Password' : isRegister ? 'Daftar Akun Baru Streamer' : 'Masuk Akun Streamer';
+        labelAuthUsername.textContent = isRegister ? 'Username Baru (3-20 Karakter)' : 'Username atau Email';
+        labelAuthPassword.textContent = isForgot ? 'Password Baru (Min. 4 karakter)' : 'Password (Min. 4 karakter)';
+        authPassword.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+        btnSubmitAuth.textContent = isForgot ? 'Simpan Password Baru 🔑' : isRegister ? 'Daftar & Buat Akun 🎉' : 'Masuk ke Akun 🚀';
+
+        // Kode pendaftaran dan kode reset berbeda: kosongkan saat pindah mode
+        authCode.value = '';
+        authPassword.value = '';
+        clearInterval(sendCodeTimer);
+        btnSendCode.disabled = false;
+        btnSendCode.textContent = 'Kirim Kode 📨';
+        emailNotice.style.display = 'none';
         authErrorMsg.style.display = 'none';
         authSuccessMsg.style.display = 'none';
+      }
+
+      tabAuthLogin.addEventListener('click', () => setAuthMode('login'));
+      tabAuthRegister.addEventListener('click', () => setAuthMode('register'));
+      btnBackToLogin.addEventListener('click', () => setAuthMode('login'));
+      btnForgotPassword.addEventListener('click', () => {
+        // Bawa email yang sudah diketik di kolom login
+        const typed = authUsername.value.trim();
+        setAuthMode('forgot');
+        if (typed.includes('@')) authEmail.value = typed;
+        authEmail.focus();
       });
 
       // Send Verification Code Handler
@@ -3007,7 +3034,7 @@
         emailNotice.style.display = 'none';
 
         try {
-          const res = await fetch('/api/auth/send-code', {
+          const res = await fetch(authMode === 'forgot' ? '/api/auth/forgot-password' : '/api/auth/send-code', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email })
@@ -3057,7 +3084,37 @@
         const u = authUsername.value.trim();
         const p = authPassword.value;
 
-        if (isAuthRegisterMode) {
+        if (authMode === 'forgot') {
+          const em = authEmail.value.trim();
+          const cd = authCode.value.trim();
+          if (!em || !cd) {
+            authErrorMsg.textContent = 'Email dan kode reset 6-digit wajib diisi!';
+            authErrorMsg.style.display = 'block';
+            return;
+          }
+          try {
+            const res = await fetch('/api/auth/reset-password', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: em, code: cd, password: p, logoutOthers: document.getElementById('authLogoutOthers').checked })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+              formAuth.reset();
+              setAuthMode('login');
+              authUsername.value = em;
+              authSuccessMsg.textContent = data.message;
+              authSuccessMsg.style.display = 'block';
+              authPassword.focus();
+            } else {
+              authErrorMsg.textContent = data.error || 'Gagal mengganti password.';
+              authErrorMsg.style.display = 'block';
+            }
+          } catch (err) {
+            authErrorMsg.textContent = 'Error menghubungi server';
+            authErrorMsg.style.display = 'block';
+          }
+        } else if (authMode === 'register') {
           const em = authEmail.value.trim();
           const cd = authCode.value.trim();
           if (!em || !cd) {
@@ -4330,6 +4387,27 @@
           bgOpacity: 35,
           textColor: '#ffffff',
           authorColor: '#ffffff',
+          showAvatars: true
+        },
+        'retro-8bit': {
+          bgColor: '#12122a',
+          bgOpacity: 100,
+          textColor: '#ffffff',
+          authorColor: '#ffd23f',
+          showAvatars: true
+        },
+        'manga': {
+          bgColor: '#ffffff',
+          bgOpacity: 100,
+          textColor: '#111111',
+          authorColor: '#111111',
+          showAvatars: true
+        },
+        'sakura': {
+          bgColor: '#fff0f6',
+          bgOpacity: 100,
+          textColor: '#5b2340',
+          authorColor: '#c2185b',
           showAvatars: true
         },
         'bubbles': {

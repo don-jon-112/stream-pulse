@@ -47,6 +47,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import compression from 'compression';
 
+import { getOwnerChannels } from './lib/overlayChannels.js';
 import { initDefaultDataFiles, readJsonFile, writeJsonFile, USERS_FILE, OVERLAYS_FILE } from './lib/db.js';
 import * as dbModule from './lib/db.js';
 import { checkAdminAuth } from './lib/adminAuth.js';
@@ -257,6 +258,13 @@ io.on('connection', (socket) => {
             if (!cleanTwitch && u.channels?.twitch) cleanTwitch = u.channels.twitch.toLowerCase().replace(/^[#@]/, '');
             if (!cleanYouTube && u.channels?.youtube) cleanYouTube = u.channels.youtube;
             if (!cleanTikTok && u.channels?.tiktok) cleanTikTok = u.channels.tiktok.replace(/^@/, '');
+            // Channel akun menimpa kiriman overlay (bisa basi), kecuali preview / channel dari URL
+            const own = data.preview ? null : getOwnerChannels(u);
+            if (own) {
+              cleanTwitch = own.twitch.toLowerCase().replace(/^[#@]/, '');
+              cleanYouTube = own.youtube;
+              cleanTikTok = own.tiktok.replace(/^@/, '');
+            }
             // Overlay/dock OBS: ambil Session ID TikTok milik pemilik overlay (sebelumnya tidak terkirim)
             if (!tiktokSessionId) tiktokSessionId = getUserTikTokSessionId(u);
             if (!token && u.channels?.twitchTokenEncrypted) {
