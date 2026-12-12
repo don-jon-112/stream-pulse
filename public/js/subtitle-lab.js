@@ -90,6 +90,61 @@
     if ((done.trim() || live.trim()) && socket?.connected) socket.emit('subtitle_text', { done, live });
   };
 
+  // Terjemahan memakai penerjemah bawaan browser (Chrome 138+): gratis dan jalan di komputer ini
+  let translator = null;
+  let translatorPair = '';
+  let translateQueue = Promise.resolve();
+  const transNote = text => { $('subTransNote').textContent = text; };
+  const sendTranslation = text => { if (socket?.connected) socket.emit('subtitle_translation', { text }); };
+
+  // Harus dipanggil dari klik: browser hanya mau mengunduh model setelah ada tindakan pengguna
+  async function prepareTranslator() {
+    const source = $('subLang').value.slice(0, 2);
+    const target = $('subTranslate').value;
+    const pair = target && target !== source ? `${source}-${target}` : '';
+    if (!pair) {
+      translator = null;
+      translatorPair = '';
+      transNote('');
+      return sendTranslation('');
+    }
+    if (pair === translatorPair) return;
+    translatorPair = pair;
+    translator = null;
+    if (!('Translator' in window)) {
+      translatorPair = '';
+      return transNote('Browser ini belum punya penerjemah bawaan. Pakai Chrome 138 atau lebih baru.');
+    }
+    transNote('Menyiapkan penerjemah...');
+    try {
+      const created = await window.Translator.create({
+        sourceLanguage: source,
+        targetLanguage: target,
+        monitor: monitor => monitor.addEventListener('downloadprogress', e => transNote(`Mengunduh model terjemahan... ${Math.round(e.loaded * 100)}%`))
+      });
+      if (pair !== translatorPair) return;
+      translator = created;
+      transNote('Terjemahan aktif.');
+    } catch (e) {
+      if (pair !== translatorPair) return;
+      translatorPair = ''; // boleh dicoba lagi lewat klik berikutnya
+      transNote('Penerjemah belum bisa disiapkan. Klik Mulai sekali lagi, atau pilih bahasa lain.');
+    }
+  }
+
+  // Berurutan, supaya kalimat lama tidak menimpa kalimat yang lebih baru
+  function translate(text) {
+    const current = translator;
+    if (!current || !text) return;
+    translateQueue = translateQueue.then(async () => {
+      const result = await current.translate(text);
+      if (current !== translator) return;
+      sendTranslation(result);
+      $('subLog').textContent += '  → ' + result + '\n';
+      $('subLog').scrollTop = $('subLog').scrollHeight;
+    }).catch(() => transNote('Terjemahan gagal untuk satu kalimat.'));
+  }
+
   async function loadUrl() {
     if (micPage || $('subUrl').value || !loggedIn()) return;
     const res = await fetch(api.base, { headers: api.headers() });
@@ -190,6 +245,7 @@
       }
       show(tail(finalText), tail(interimText));
       send(finalText, interimText);
+      translate(finalText.trim());
     };
 
     recognition.onerror = event => {
@@ -229,6 +285,7 @@
     $('subToggle').style.background = 'rgba(220, 38, 38, 0.25)';
     connect();
     loadUrl();
+    prepareTranslator();
     startMeter();
     start();
   });
@@ -249,6 +306,12 @@
   $('subLang').addEventListener('change', () => {
     localStorage.setItem('streampulse_subtitle_lang', $('subLang').value);
     if (wanted) recognition.abort();
+    prepareTranslator();
+  });
+  $('subTranslate').value = localStorage.getItem('streampulse_subtitle_translate') || '';
+  $('subTranslate').addEventListener('change', () => {
+    localStorage.setItem('streampulse_subtitle_translate', $('subTranslate').value);
+    prepareTranslator();
   });
   $('subClear').addEventListener('click', () => {
     $('subLog').textContent = '';

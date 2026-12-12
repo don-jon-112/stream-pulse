@@ -69,10 +69,20 @@
               <option value="id-ID">Bahasa Indonesia</option>
               <option value="en-US">English</option>
             </select>
+            <select id="subTranslate" class="select-filter">
+              <option value="">Tanpa terjemahan</option>
+              <option value="en">Terjemah ke English</option>
+              <option value="id">Terjemah ke Indonesia</option>
+              <option value="ja">Terjemah ke 日本語</option>
+              <option value="ko">Terjemah ke 한국어</option>
+              <option value="zh">Terjemah ke 中文</option>
+            </select>
             <button type="button" id="subCopy" class="btn-icon">Salin hasil</button>
             <button type="button" id="subClear" class="btn-icon">Bersihkan</button>
             <span id="subStatus" style="font-size:0.82rem; font-weight:700; color:var(--ink);">Belum dimulai</span>
           </div>
+
+          <div id="subTransNote" style="font-size:0.78rem; font-weight:700; color:var(--text-secondary); margin-top:6px;"></div>
 
           <!-- Cek suara masuk: membedakan masalah mikrofon dari masalah pengenalan suara -->
           <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:0.8rem; color:var(--text-secondary);">

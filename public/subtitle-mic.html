@@ -56,8 +56,17 @@
         <option value="id-ID">Bahasa Indonesia</option>
         <option value="en-US">English</option>
       </select>
+      <select id="subTranslate">
+        <option value="">Tanpa terjemahan</option>
+        <option value="en">Terjemah ke English</option>
+        <option value="id">Terjemah ke Indonesia</option>
+        <option value="ja">Terjemah ke 日本語</option>
+        <option value="ko">Terjemah ke 한국어</option>
+        <option value="zh">Terjemah ke 中文</option>
+      </select>
       <label class="row"><input type="checkbox" id="micAuto"> <span>Mulai otomatis saat dibuka</span></label>
     </div>
+    <div id="subTransNote" style="font-size:0.78rem; font-weight:700; color:var(--text-secondary); margin-top:6px;"></div>
     <p class="note">Biarkan jendela ini terbuka selama live. Supaya jadi aplikasi tersendiri: menu Chrome (⋮) → Cast, simpan, dan bagikan → Instal halaman sebagai aplikasi.</p>
     <button type="button" id="micLogout">Keluar</button>
   </section>

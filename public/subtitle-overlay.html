@@ -91,12 +91,16 @@
     .theme-glitch .w.now { animation: glitch 0.6s steps(2) infinite; }
     @keyframes glitch { 25% { transform: translate(-0.08em, 0.03em) skewX(8deg); } 50% { transform: translate(0.07em, -0.02em) skewX(-6deg); } 75% { transform: translate(-0.03em, 0); } }
 
+    /* Baris terjemahan: tampilan sama untuk semua tema supaya tetap terbaca; maksimal dua baris terakhir */
+    #subtitle #trans { display: flex; flex-direction: column; justify-content: flex-end; max-height: 2.6em; overflow: hidden; margin-top: 0.35em; font-family: system-ui, sans-serif; font-weight: 800; font-size: calc(clamp(18px, 2.1vw, 52px) * var(--scale)); line-height: 1.3; letter-spacing: normal; text-transform: none; color: #fde68a; text-shadow: 0 0 0.12em #000, 0 0.06em 0.12em #000, 0 0 0.3em #000; }
+    #subtitle #trans:empty { display: none; }
+
     /* Pratinjau di panel admin: latar gelap bergaris agar teks terang maupun gelap terlihat */
     body.demo { background: linear-gradient(135deg, #1e3a5f, #3b2352 55%, #14322b); }
   </style>
 </head>
 <body class="theme-cinema">
-  <div id="subtitle"><span id="text"></span></div>
+  <div id="subtitle"><span id="text"></span><div id="trans"></div></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/subtitle-themes.js"></script>
@@ -104,6 +108,7 @@
 (function () {
   const box = document.getElementById('subtitle');
   const text = document.getElementById('text');
+  const trans = document.getElementById('trans');
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
   const demo = params.has('demo');
@@ -124,6 +129,7 @@
     done = [];
     live = [];
     start = previous = 0;
+    trans.textContent = '';
   }
 
   // Span lama dipertahankan agar animasi hanya terjadi pada kata yang baru
@@ -175,7 +181,20 @@
     }
   }
 
+  // Setelah jeda, ucapan berikutnya mulai di halaman baru
+  function wait() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, style.hide * 1000);
+  }
+
   function show(data) {
+    // Terjemahan datang belakangan: hanya ditempel selama subtitle aslinya masih tampil
+    if (typeof data?.translation === 'string') {
+      if (!box.classList.contains('on')) return;
+      trans.replaceChildren(Object.assign(document.createElement('span'), { textContent: data.translation }));
+      if (!data.translation) trans.textContent = '';
+      return wait();
+    }
     clearTimeout(hideTimer);
     if (data?.clear) return hide();
 
@@ -190,9 +209,7 @@
     done = done.slice(cut);
     start -= cut;
     previous = Math.max(0, previous - cut);
-
-    // Setelah jeda, ucapan berikutnya mulai di halaman baru
-    hideTimer = setTimeout(hide, style.hide * 1000);
+    wait();
   }
 
   function rgba(hex, alpha) {

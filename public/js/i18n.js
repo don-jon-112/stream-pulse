@@ -9,6 +9,18 @@
   'use strict';
 
   const DICT = {
+    "Tanpa terjemahan": "No translation",
+    "Terjemah ke English": "Translate to English",
+    "Terjemah ke Indonesia": "Translate to Indonesian",
+    "Terjemah ke 日本語": "Translate to Japanese",
+    "Terjemah ke 한국어": "Translate to Korean",
+    "Terjemah ke 中文": "Translate to Chinese",
+    "Browser ini belum punya penerjemah bawaan. Pakai Chrome 138 atau lebih baru.": "This browser has no built-in translator. Use Chrome 138 or newer.",
+    "Menyiapkan penerjemah...": "Preparing the translator...",
+    "Mengunduh model terjemahan... {0}": "Downloading the translation model... {0}",
+    "Terjemahan aktif.": "Translation is on.",
+    "Penerjemah belum bisa disiapkan. Klik Mulai sekali lagi, atau pilih bahasa lain.": "The translator is not ready yet. Click Start again, or pick another language.",
+    "Terjemahan gagal untuk satu kalimat.": "Translation failed for one sentence.",
     "Masuk ke akun StreamPulse untuk mendapatkan URL overlay dan pengaturan subtitle Anda sendiri.": "Log in to your StreamPulse account to get your own overlay URL and subtitle settings.",
     "🔐 Login / Daftar Akun": "🔐 Log in / Sign up",
     "Masuk dengan akun StreamPulse Anda.": "Log in with your StreamPulse account.",
