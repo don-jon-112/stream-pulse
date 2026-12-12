@@ -9,6 +9,9 @@
   'use strict';
 
   const DICT = {
+    "Tunggu {0} detik sebelum meminta kode lagi.": "Wait {0} seconds before requesting another code.",
+    "Terlalu banyak permintaan kode. Coba lagi dalam {0} menit.": "Too many code requests. Try again in {0} minutes.",
+    "Terlalu banyak permintaan kode. Coba lagi dalam {0} jam.": "Too many code requests. Try again in {0} hours.",
     "Subtitle (Uji Coba)": "Subtitle (Experimental)",
     "🎙️ Tes Akurasi Subtitle": "🎙️ Subtitle Accuracy Test",
     "Buka di Chrome atau Edge, izinkan mikrofon, lalu bicara seperti saat live. Suara diproses oleh layanan pengenal suara milik browser (Google / Microsoft) dan tidak disimpan di server StreamPulse.": "Open in Chrome or Edge, allow the microphone, then talk as you would on stream. Audio is processed by the browser's speech service (Google / Microsoft) and is not stored on the StreamPulse server.",

@@ -15,7 +15,8 @@ import {
   rateLimitStore,
   isRateLimited,
   recordFailedAttempt,
-  checkRateLimit,
+  getClientIp,
+  takeOtpSlot,
   sendVerificationEmail,
   getUserFromReq
 } from '../lib/security.js';
@@ -134,17 +135,15 @@ export function createAuthRouter(streamManager) {
 
   // 1. Send Email Verification Code
   router.post('/api/auth/send-code', async (req, res) => {
-    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'ip';
+    const clientIp = getClientIp(req);
     const { email } = req.body || {};
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
       return res.status(400).json({ error: 'Format alamat email tidak valid!' });
     }
 
     const cleanEmail = String(email).trim().toLowerCase();
-    const limitCheck = checkRateLimit(`send_code_${cleanEmail}_${clientIp}`, 5, 3600000);
-    if (!limitCheck.allowed) {
-      return res.status(429).json({ error: `Terlalu banyak permintaan verifikasi. Silakan coba lagi dalam ${limitCheck.waitTime}.` });
-    }
+    const blocked = takeOtpSlot('register', cleanEmail, clientIp);
+    if (blocked) return res.status(429).json({ error: blocked });
 
     const users = readJsonFile(USERS_FILE, {});
     const emailExists = Object.values(users).some(u => u.email === cleanEmail);
@@ -275,7 +274,7 @@ export function createAuthRouter(streamManager) {
 
   // 3. Login
   router.post('/api/auth/login', async (req, res) => {
-    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'ip';
+    const clientIp = getClientIp(req);
     const { usernameOrEmail, password } = req.body || {};
 
     if (!usernameOrEmail || !password) {
@@ -351,20 +350,16 @@ export function createAuthRouter(streamManager) {
 
   // 3b. Lupa Password: kirim kode reset ke email
   router.post('/api/auth/forgot-password', (req, res) => {
-    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'ip';
+    const clientIp = getClientIp(req);
     const { email } = req.body || {};
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
       return res.status(400).json({ error: 'Format alamat email tidak valid!' });
     }
 
     const cleanEmail = String(email).trim().toLowerCase();
-    // Batas per email (anti spam kotak masuk) dan per IP (anti sebar ke banyak email)
-    for (const [key, max] of [[`forgot_email_${cleanEmail}`, 5], [`forgot_ip_${clientIp}`, 15]]) {
-      const limit = checkRateLimit(key, max, 3600000);
-      if (!limit.allowed) {
-        return res.status(429).json({ error: `Terlalu banyak permintaan reset password. Silakan coba lagi dalam ${limit.waitTime}.` });
-      }
-    }
+    // Jeda antar kirim, batas per email (anti spam kotak masuk) dan per IP (anti sebar ke banyak email)
+    const blocked = takeOtpSlot('reset', cleanEmail, clientIp);
+    if (blocked) return res.status(429).json({ error: blocked });
 
     const users = readJsonFile(USERS_FILE, {});
     if (!Object.values(users).some(u => u.email === cleanEmail)) {
