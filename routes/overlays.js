@@ -23,7 +23,8 @@ router.get('/overlays/:id', (req, res) => {
   if (profile) {
     const clone = { ...profile };
     // Kode milik user tidak pernah dikirim; hanya Tema Khusus buatan admin
-    clone.customJs = '';
+    delete clone.customCss;
+    delete clone.customJs;
     clone.customThemes = getThemesForUser(clone.owner);
     if (clone.owner) {
       const users = readJsonFile(USERS_FILE, {});
@@ -32,7 +33,7 @@ router.get('/overlays/:id', (req, res) => {
     }
     return res.json(clone);
   }
-  res.json({ id, theme: 'glass', fontSize: 15, hideDelay: 0, customCss: '', customJs: '' });
+  res.json({ id, theme: 'glass', fontSize: 15, hideDelay: 0 });
 });
 
 router.post('/overlays', (req, res) => {
@@ -43,7 +44,9 @@ router.post('/overlays', (req, res) => {
   }
 
   const data = req.body || {};
-  delete data.customJs; // JS hanya lewat Tema Khusus buatan admin
+  // CSS dan JS hanya lewat Tema Khusus buatan admin
+  delete data.customCss;
+  delete data.customJs;
   delete data.customThemes;
   const currentUser = users[user.username] || user;
   if (!currentUser.overlayIds) currentUser.overlayIds = [];
@@ -109,10 +112,11 @@ router.post('/overlays', (req, res) => {
   }
 
   writeJsonFile(OVERLAYS_FILE, overlays);
+  const { customCss, customJs, ...publicOverlay } = overlays[id];
   if (ioInstance) {
-    ioInstance.to(`overlay:${id}`).emit('overlay_updated', { id, overlay: overlays[id] });
+    ioInstance.to(`overlay:${id}`).emit('overlay_updated', { id, overlay: publicOverlay });
   }
-  res.json({ success: true, id, overlay: overlays[id], overlayIds: currentUser.overlayIds });
+  res.json({ success: true, id, overlay: publicOverlay, overlayIds: currentUser.overlayIds });
 });
 
 // ==========================================

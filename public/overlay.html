@@ -2335,8 +2335,8 @@
     }
   </style>
 
-  <!-- Injected User Custom CSS -->
-  <style id="customOverlayCss"></style>
+  <!-- CSS Tema Khusus buatan admin -->
+  <style id="customThemeCss"></style>
 </head>
 <body>
 
@@ -2348,7 +2348,6 @@
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const container = document.getElementById('overlayChatContainer');
-      const customCssEl = document.getElementById('customOverlayCss');
       const urlParams = new URLSearchParams(window.location.search);
 
       // ID dibatasi supaya tidak bisa dipakai untuk mengambil "profil" dari alamat lain
@@ -2396,7 +2395,6 @@
         twitch: urlParams.get('twitch') || '',
         youtube: urlParams.get('youtube') || '',
         tiktok: urlParams.get('tiktok') || '',
-        customCss: '',
       };
 
       let _previewChannelsOverridden = Boolean(urlParams.get('twitch') || urlParams.get('youtube') || urlParams.get('tiktok') || urlParams.get('preview'));
@@ -2506,13 +2504,7 @@
         const custom = Object.prototype.hasOwnProperty.call(approvedThemes, requested) ? approvedThemes[requested] : null;
         const t = custom ? custom.base : (requested.startsWith('custom-') ? 'simple' : requested);
 
-        let themeCss = document.getElementById('customThemeCss');
-        if (!themeCss) {
-          themeCss = document.createElement('style');
-          themeCss.id = 'customThemeCss';
-          customCssEl.before(themeCss); // Custom CSS milik user tetap menang
-        }
-        themeCss.textContent = custom ? custom.css : '';
+        document.getElementById('customThemeCss').textContent = custom ? custom.css : '';
         if (themeJsReady) syncThemeJs(requested);
 
         const themeFonts = {
@@ -2602,10 +2594,6 @@
 
         if (newCfg.avatarSize !== undefined) {
           applyAvatarSize(newCfg.avatarSize);
-        }
-
-        if (newCfg.customCss !== undefined && customCssEl) {
-          customCssEl.textContent = newCfg.customCss;
         }
 
         applyVisualConfig();
@@ -2764,11 +2752,6 @@
         }
       }
       applyVisualConfig();
-
-      // Apply Custom CSS
-      if (config.customCss) {
-        customCssEl.textContent = config.customCss;
-      }
 
       // State
       let twitchEmotes = {

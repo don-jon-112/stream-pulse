@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <title>OBS Overlay Studio & Customizer - StreamPulse</title>
-  <meta name="description" content="Kustomisasi tampilan OBS Browser Source Chat Overlay Anda dengan tema, ukuran font, batas bubble chat, sensor link, custom CSS dan JS.">
+  <meta name="description" content="Kustomisasi tampilan OBS Browser Source Chat Overlay Anda dengan tema, ukuran font, batas bubble chat, sensor link, dan tema pilihan.">
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -493,14 +493,6 @@
       outline: none;
       border-color: #000000;
       box-shadow: 0 0 0 1px #000000;
-    }
-
-    #settingCustomCss {
-      min-height: 260px;
-    }
-
-    #settingCustomJs {
-      min-height: 160px;
     }
 
     /* Toggles */
@@ -2265,22 +2257,6 @@
         </div>
       </div>
 
-      <!-- 4. Custom CSS & JS Editor Card -->
-      <div class="studio-card">
-        <div class="section-title" data-i18n="sec_custom_css">💻 Custom CSS Editor</div>
-        <p style="font-size:0.75rem; color:var(--text-tertiary); margin:0;" data-i18n="desc_custom_css">
-          Ubah warna font, shadow, border radius, atau animasi sesuai gaya streaming Anda:
-        </p>
-        <textarea id="settingCustomCss" class="form-textarea" rows="10" placeholder="/* Masukkan CSS kustom Anda di sini */&#10;.overlay-item {&#10;  border-radius: 12px;&#10;}" data-i18n-ph="ph_custom_css"></textarea>
-
-
-        <!-- Single Save Reminder for Custom CSS -->
-        <div style="margin-top:10px; padding:9px 12px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.25); border-radius:8px; font-size:0.75rem; color:var(--accent-text); display:flex; align-items:center; gap:8px;">
-          <span style="font-size:1rem;">💾</span>
-          <span>Perubahan CSS otomatis teruji di preview. Klik tombol <strong>"Simpan Pengaturan"</strong> di kanan atas untuk menyimpan ke cloud.</span>
-        </div>
-      </div>
-
       <!-- Discord Button -->
       <a href="https://discord.gg/GMrBUgwNFu" target="_blank" rel="noopener noreferrer" class="btn-discord-cta" style="margin-top: 10px;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -2580,7 +2556,6 @@
       const settingShowTikTokLikes = document.getElementById('settingShowTikTokLikes');
       const settingShowTikTokGifts = document.getElementById('settingShowTikTokGifts');
       const settingShowTikTokFollow = document.getElementById('settingShowTikTokFollow');
-      const settingCustomCss = document.getElementById('settingCustomCss');
       const btnSaveCustomCode = document.getElementById('btnSaveCustomCode');
 
       // Sandbox Elements
@@ -3635,7 +3610,6 @@
             }
             if (data.alertTikTokFollowText !== undefined) settingTikTokFollowText.value = data.alertTikTokFollowText;
 
-            if (data.customCss !== undefined) settingCustomCss.value = data.customCss;
             updateLabels();
             updateUrl();
             refreshPreview();
@@ -3752,7 +3726,6 @@
           alertTikTokFollowBg: settingTikTokFollowBg ? settingTikTokFollowBg.value.trim() : '',
           alertTikTokFollowTextColor: settingTikTokFollowTextColor ? settingTikTokFollowTextColor.value : '#ffffff',
           alertTikTokFollowText: settingTikTokFollowText ? settingTikTokFollowText.value.trim() : '',
-          customCss: settingCustomCss.value,
         };
       }
 
@@ -4263,12 +4236,6 @@
       if (btnResetDefaults) btnResetDefaults.addEventListener('click', resetAllToDefaults);
       if (btnResetVisualsSection) btnResetVisualsSection.addEventListener('click', resetAllToDefaults);
 
-      settingCustomCss.addEventListener('input', () => {
-        clearTimeout(window._cssTimer);
-        window._cssTimer = setTimeout(() => {
-          refreshPreview();
-        }, 800);
-      });
 
 
       if (btnSaveCustomCode) {

@@ -53,6 +53,7 @@ import * as dbModule from './lib/db.js';
 import { checkAdminAuth } from './lib/adminAuth.js';
 import { decryptToken, getUserFromReq, refreshTwitchToken, getUserTikTokSessionId, migrateUserSecrets } from './lib/security.js';
 import { StreamManager } from './lib/streamManager.js';
+import { migrateCustomCss } from './lib/migrateCustomCss.js';
 import { emoteManager } from './lib/emoteManager.js';
 
 import { createSpotlightRouter } from './routes/spotlight.js';
@@ -68,6 +69,7 @@ const __dirname = path.dirname(__filename);
 // Inisialisasi default database files jika belum ada
 initDefaultDataFiles();
 migrateUserSecrets(dbModule);
+migrateCustomCss();
 
 const app = express();
 const server = http.createServer(app);
