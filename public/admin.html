@@ -720,6 +720,9 @@
       <button class="nav-item" data-tab="tabThemes">
         <span>🎨</span> <span>Tema Khusus</span>
       </button>
+      <button class="nav-item" data-tab="tabSubtitle">
+        <span>🎙️</span> <span>Subtitle (Uji Coba)</span>
+      </button>
       <button class="nav-item" data-tab="tabUsers">
         <span>👥</span> <span data-i18n="admin_tab_users_quota">Akun & Kuota User</span>
       </button>
@@ -898,6 +901,40 @@
           <thead><tr><th>Nama</th><th>Tema Dasar</th><th>Dipakai Oleh</th><th>Aksi</th></tr></thead>
           <tbody id="themesTableBody"></tbody>
         </table>
+      </section>
+
+      <!-- TAB: SUBTITLE (UJI COBA, KHUSUS ADMIN) -->
+      <section id="tabSubtitle" class="tab-content">
+        <div class="admin-panel-box">
+          <h2 style="font-size:1.2rem; font-weight:800; color:var(--ink); margin:0;">🎙️ Tes Akurasi Subtitle</h2>
+          <p style="font-size:0.82rem; color:var(--text-secondary); line-height:1.6; margin:6px 0 14px;">Buka di Chrome atau Edge, izinkan mikrofon, lalu bicara seperti saat live. Suara diproses oleh layanan pengenal suara milik browser (Google / Microsoft) dan tidak disimpan di server StreamPulse.</p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button type="button" id="subToggle" class="btn-icon">🎙️ Mulai</button>
+            <select id="subLang" class="select-filter">
+              <option value="id-ID">Bahasa Indonesia</option>
+              <option value="en-US">English</option>
+            </select>
+            <button type="button" id="subCopy" class="btn-icon">Salin hasil</button>
+            <button type="button" id="subClear" class="btn-icon">Bersihkan</button>
+            <span id="subStatus" style="font-size:0.82rem; font-weight:700; color:var(--ink);">Belum dimulai</span>
+          </div>
+
+          <!-- Panggung sengaja hitam: meniru video di siaran, sama di mode terang maupun gelap -->
+          <div style="margin-top:14px; min-height:170px; background:#000; border:1px solid var(--hairline); border-radius:12px; display:flex; align-items:flex-end; justify-content:center; padding:18px; text-align:center; font-size:1.9rem; font-weight:800; line-height:1.35;">
+            <div data-no-i18n><span id="subFinal" style="color:#fff;"></span> <span id="subInterim" style="color:#fbbf24;"></span></div>
+          </div>
+          <p style="font-size:0.78rem; color:var(--text-tertiary); margin:8px 0 0;">Putih = sudah final. Kuning = masih tebakan dan bisa berubah.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><span class="stat-label">Jeda sampai teks pertama muncul</span><span id="subStatDelay" class="stat-val">-</span></div>
+          <div class="stat-card"><span class="stat-label">Kata dikenali</span><span id="subStatWords" class="stat-val">0</span></div>
+          <div class="stat-card"><span class="stat-label">Sambung ulang otomatis</span><span id="subStatRestart" class="stat-val">0</span></div>
+          <div class="stat-card"><span class="stat-label">Hasil saat jendela tersembunyi</span><span id="subStatHidden" class="stat-val">0</span></div>
+        </div>
+
+        <div id="subLog" data-no-i18n class="admin-panel-box" style="min-height:120px; max-height:320px; overflow-y:auto; white-space:pre-wrap; line-height:1.6; color:var(--ink);"></div>
       </section>
 
       <!-- TAB 4: GANTI PASSWORD ADMIN -->
@@ -1742,6 +1779,7 @@
       document.querySelector('.nav-item[data-tab="tabThemes"]').addEventListener('click', load);
     })();
   </script>
+  <script src="/js/subtitle-lab.js"></script>
   <script src="/js/drawer.js?v=fresh_214"></script>
 </body>
 </html>

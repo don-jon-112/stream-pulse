@@ -119,7 +119,9 @@ app.use((req, res, next) => {
   // Header keamanan dasar (CSP sengaja belum dipasang karena halaman memakai banyak inline script)
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  // Mikrofon hanya diizinkan untuk panel admin (tes subtitle)
+  const microphone = /^\/admin(\.html)?\/?$/.test(req.path) ? '(self)' : '()';
+  res.setHeader('Permissions-Policy', `geolocation=(), microphone=${microphone}, camera=()`);
   if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
     res.setHeader('Strict-Transport-Security', 'max-age=15552000');
   }
