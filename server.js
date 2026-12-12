@@ -54,6 +54,7 @@ import { checkAdminAuth } from './lib/adminAuth.js';
 import { decryptToken, getUserFromReq, refreshTwitchToken, getUserTikTokSessionId, migrateUserSecrets } from './lib/security.js';
 import { StreamManager } from './lib/streamManager.js';
 import { migrateCustomCss } from './lib/migrateCustomCss.js';
+import { setupSubtitle } from './lib/subtitle.js';
 import { emoteManager } from './lib/emoteManager.js';
 
 import { createSpotlightRouter } from './routes/spotlight.js';
@@ -121,8 +122,8 @@ app.use((req, res, next) => {
   // Header keamanan dasar (CSP sengaja belum dipasang karena halaman memakai banyak inline script)
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  // Mikrofon hanya diizinkan untuk panel admin (tes subtitle)
-  const microphone = /^\/admin(\.html)?\/?$/.test(req.path) ? '(self)' : '()';
+  // Mikrofon hanya diizinkan untuk halaman subtitle dan panel admin
+  const microphone = /^\/(admin|subtitle|subtitle-mic)(\.html)?\/?$/.test(req.path) ? '(self)' : '()';
   res.setHeader('Permissions-Policy', `geolocation=(), microphone=${microphone}, camera=()`);
   if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
     res.setHeader('Strict-Transport-Security', 'max-age=15552000');
@@ -154,6 +155,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
 // Initialize Stream Manager
 const streamManager = new StreamManager(io);
 setOverlaysIo(io);
+setupSubtitle(app, io);
 
 // Hubungkan StreamManager dengan Twitch Token Auto-Refresh
 streamManager.setTokenRefreshHandler((ch) => refreshTwitchToken(ch, dbModule));
@@ -494,6 +496,18 @@ app.get(['/tiktok-overlay', '/tiktok-top-gifter', '/tiktok-top-likes', '/tiktok-
 
 app.get(['/admin', '/features-admin', '/admin-features'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+app.get('/subtitle', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'subtitle.html'));
+});
+
+app.get('/subtitle-mic', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'subtitle-mic.html'));
+});
+
+app.get('/subtitle-overlay', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'subtitle-overlay.html'));
 });
 
 app.get(['/privacy', '/privacy-policy'], (req, res) => {

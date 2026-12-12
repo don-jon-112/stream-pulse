@@ -1,0 +1,17 @@
+/* Daftar tema subtitle beserta nilai bawaannya. Dipakai overlay dan panel admin.
+   color = warna teks, accent = warna sorotan atau isi balon (tergantung tema),
+   words = batas kata per halaman (hanya untuk tema kata besar). */
+window.SUBTITLE_THEMES = {
+  cinema:   { name: 'Cinema',      color: '#ffffff', accent: '#000000', align: 'left',   lines: 2, bg: 60,  uppercase: false },
+  kotak:    { name: 'Kotak Kata',  color: '#ffffff', accent: '#facc15', align: 'center', lines: 2, bg: 85,  uppercase: true,  font: 'Montserrat:wght@900' },
+  sorot:    { name: 'Sorot Kotak', color: '#ffffff', accent: '#7c3aed', align: 'center', lines: 2, bg: 0,   uppercase: true,  words: 6, font: 'Montserrat:wght@900' },
+  pop:      { name: 'Pop Kata',    color: '#ffffff', accent: '#facc15', align: 'center', lines: 1, bg: 0,   uppercase: true,  words: 3, font: 'Anton' },
+  karaoke:  { name: 'Karaoke',     color: '#ffffff', accent: '#22d3ee', align: 'center', lines: 2, bg: 0,   uppercase: false, font: 'Poppins:wght@800' },
+  neon:     { name: 'Neon',        color: '#ffffff', accent: '#e879f9', align: 'center', lines: 2, bg: 0,   uppercase: true,  font: 'Orbitron:wght@800' },
+  bubble:   { name: 'Bubble',      color: '#111827', accent: '#ffffff', align: 'center', lines: 2, bg: 95,  uppercase: false, font: 'Nunito:wght@800' },
+  manga:    { name: 'Manga',       color: '#111111', accent: '#fffdf5', align: 'center', lines: 2, bg: 100, uppercase: true,  font: 'Bangers' },
+  retro:    { name: 'Retro 8-bit', color: '#4ade80', accent: '#facc15', align: 'left',   lines: 2, bg: 85,  uppercase: true,  font: 'Press+Start+2P' },
+  sakura:   { name: 'Sakura',      color: '#9d174d', accent: '#fbcfe8', align: 'center', lines: 2, bg: 92,  uppercase: false, font: 'M+PLUS+Rounded+1c:wght@800' },
+  terminal: { name: 'Terminal',    color: '#4ade80', accent: '#02160c', align: 'left',   lines: 2, bg: 85,  uppercase: false, font: 'VT323' },
+  glitch:   { name: 'Glitch',      color: '#ffffff', accent: '#ff2bd6', align: 'center', lines: 2, bg: 0,   uppercase: true,  font: 'Rubik:wght@900' }
+};

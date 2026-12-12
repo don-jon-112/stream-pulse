@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subtitle Mic - StreamPulse</title>
+  <link rel="manifest" href="/subtitle-mic.manifest.json">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('streampulse_theme') || 'dark');
+  </script>
+  <script src="/js/i18n.js"></script>
+  <style>
+    body { margin: 0; padding: 14px; font-family: system-ui, sans-serif; color: var(--ink); }
+    main { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    h1 { font-size: 1rem; margin: 0; }
+    button, select, input[type="password"], input[type="text"] { font: inherit; color: inherit; background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 10px; padding: 9px 12px; }
+    button { cursor: pointer; font-weight: 700; }
+    #subToggle { font-size: 1.1rem; padding: 14px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.82rem; }
+    .bar { flex: 1; min-width: 100px; height: 10px; border: 1px solid var(--hairline); border-radius: 6px; overflow: hidden; }
+    #subStage { min-height: 74px; background: #000; border-radius: 10px; padding: 10px; font-weight: 700; line-height: 1.45; text-align: center; display: flex; align-items: flex-end; justify-content: center; }
+    .note { font-size: 0.75rem; color: var(--text-tertiary); margin: 0; line-height: 1.5; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body data-mic-page>
+<main>
+  <h1>🎙️ Subtitle Live</h1>
+
+  <!-- Masuk sekali saja: yang disimpan di browser kunci khusus mikrofon, bukan password admin -->
+  <form id="micLogin" hidden style="display:flex; flex-direction:column; gap:8px;">
+    <p class="note">Masuk dengan akun StreamPulse Anda.</p>
+    <input id="micUser" type="text" autocomplete="username" placeholder="Username atau email" required>
+    <input id="micPassword" type="password" autocomplete="current-password" placeholder="Password" required>
+    <button type="submit">Masuk</button>
+    <p id="micLoginError" class="note" style="color:var(--danger-text);"></p>
+  </form>
+
+  <section id="tabSubtitle" hidden style="display:flex; flex-direction:column; gap:10px;">
+    <div class="row"><span>Akun:</span> <strong id="micAccount" data-no-i18n>-</strong></div>
+    <button type="button" id="subToggle">🎙️ Mulai</button>
+    <div class="row">
+      <span id="subStatus" style="font-weight:700;">Belum dimulai</span>
+    </div>
+    <div class="row">
+      <span>Mikrofon:</span>
+      <strong id="subMicName" data-no-i18n>-</strong>
+    </div>
+    <div class="row"><div class="bar"><div id="subMicBar" style="height:100%; width:0%; background:#22c55e;"></div></div></div>
+    <div id="subMicHint" class="note" style="font-weight:700; min-height:1.2em;"></div>
+    <div id="subStage"><div data-no-i18n><span id="subFinal" style="color:#fff;"></span> <span id="subInterim" style="color:#fbbf24;"></span></div></div>
+    <div class="row">
+      <select id="subLang">
+        <option value="id-ID">Bahasa Indonesia</option>
+        <option value="en-US">English</option>
+      </select>
+      <label class="row"><input type="checkbox" id="micAuto"> <span>Mulai otomatis saat dibuka</span></label>
+    </div>
+    <p class="note">Biarkan jendela ini terbuka selama live. Supaya jadi aplikasi tersendiri: menu Chrome (⋮) → Cast, simpan, dan bagikan → Instal halaman sebagai aplikasi.</p>
+    <button type="button" id="micLogout">Keluar</button>
+  </section>
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/subtitle-lab.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const KEY = 'streampulse_subtitle_key';
+  const NAME = 'streampulse_subtitle_account';
+  const OUT = 'streampulse_subtitle_out';
+  const AUTO = 'streampulse_mic_auto';
+
+  function showLogin(loggedOut) {
+    $('micLogin').hidden = !loggedOut;
+    $('tabSubtitle').hidden = loggedOut;
+    $('micAccount').textContent = localStorage.getItem(NAME) || '-';
+  }
+
+  // Token akun ditukar dengan kunci khusus mikrofon; hanya kunci itu yang dipakai jendela ini
+  async function useToken(token) {
+    const res = await fetch('/api/subtitle/key', { method: 'POST', headers: { 'x-user-token': token } }).catch(() => null);
+    if (!res?.ok) return false;
+    const data = await res.json();
+    localStorage.setItem(KEY, data.key);
+    localStorage.setItem(NAME, data.username);
+    localStorage.removeItem(OUT);
+    return true;
+  }
+
+  async function init() {
+    // Sudah login di StreamPulse pada browser ini: langsung pakai akun itu, tanpa password lagi
+    const siteToken = localStorage.getItem('streampulse_user_token');
+    if (siteToken && !localStorage.getItem(OUT)) await useToken(siteToken);
+    showLogin(!localStorage.getItem(KEY));
+
+    if (localStorage.getItem(AUTO) !== '1' || !localStorage.getItem(KEY)) return;
+    // Hanya bila izin mikrofon sudah pernah diberikan, supaya tidak memunculkan dialog sendiri
+    const permission = await navigator.permissions?.query({ name: 'microphone' }).catch(() => null);
+    if (permission?.state === 'granted') $('subToggle').click();
+  }
+
+  $('micLogin').addEventListener('submit', async event => {
+    event.preventDefault();
+    $('micLoginError').textContent = '';
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usernameOrEmail: $('micUser').value, password: $('micPassword').value })
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok || !await useToken(data.user.token)) {
+      $('micLoginError').textContent = data?.error || 'Server tidak bisa dihubungi.';
+      return;
+    }
+    $('micPassword').value = '';
+    showLogin(false);
+  });
+
+  function forget() {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(NAME);
+  }
+
+  $('micLogout').addEventListener('click', () => {
+    forget();
+    localStorage.setItem(OUT, '1');
+    location.reload();
+  });
+
+  // Kunci ditolak (misalnya password akun sudah diganti): minta masuk lagi
+  window.addEventListener('subtitle-denied', () => {
+    forget();
+    showLogin(true);
+  });
+
+  $('micAuto').checked = localStorage.getItem(AUTO) === '1';
+  $('micAuto').addEventListener('change', () => localStorage.setItem(AUTO, $('micAuto').checked ? '1' : '0'));
+
+  init();
+})();
+</script>
+</body>
+</html>

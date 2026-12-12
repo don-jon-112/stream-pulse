@@ -1,8 +1,22 @@
-/* Tes subtitle (Tahap 0) di panel admin: suara mikrofon -> teks, tanpa dikirim ke server kita. */
+/* Subtitle live: suara mikrofon -> teks -> overlay OBS. Server hanya meneruskan teks.
+   Dipakai halaman /subtitle (akun user), jendela mik, dan tab uji coba di panel admin. */
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id);
-  if (!$('tabSubtitle')) return;
+  // Elemen yang tidak ada di halaman (misalnya di jendela mik) diganti pengganti kosong
+  const stubs = {};
+  const $ = id => document.getElementById(id) || (stubs[id] ||= document.createElement('input'));
+  if (!document.getElementById('tabSubtitle')) return;
+  const micPage = document.body.hasAttribute('data-mic-page');
+  const userPage = document.body.hasAttribute('data-subtitle-user');
+  const token = () => (userPage ? localStorage.getItem('streampulse_user_token') : sessionStorage.getItem('streampulse_admin_token')) || '';
+  // Dipakai juga oleh subtitle-style.js
+  const api = window.subtitleApi = {
+    base: userPage ? '/api/subtitle' : '/api/admin/subtitle',
+    token,
+    headers: () => ({ [userPage ? 'x-user-token' : 'x-admin-key']: token() }),
+    startNow: userPage // halaman user tidak punya menu tab: langsung dimuat
+  };
+  const authKey = () => micPage ? localStorage.getItem('streampulse_subtitle_key') : token();
 
   const NO_SUPPORT = 'Browser ini tidak mendukung pengenalan suara. Buka di Chrome atau Edge.';
   const ERRORS = {
@@ -13,8 +27,9 @@
     'language-not-supported': 'Bahasa ini tidak didukung browser Anda.'
   };
 
-  const engine = () => window.SpeechRecognition || window.webkitSpeechRecognition;
-  const loggedIn = () => !!sessionStorage.getItem('streampulse_admin_token');
+  // Pengenal suara Firefox (model lokal) belum didukung: unduhannya besar dan hasilnya belum layak
+  const engine = () => /Firefox\//.test(navigator.userAgent) ? null : window.SpeechRecognition || window.webkitSpeechRecognition;
+  const loggedIn = () => !!authKey();
   let recognition = null;
   let wanted = false;
   let speechStartedAt = 0;
@@ -35,6 +50,108 @@
 
   // Hanya beberapa kata terakhir yang tampil, seperti subtitle sungguhan
   const tail = text => text.trim().split(/\s+/).slice(-14).join(' ');
+
+  // Sambungan ke server, hanya dibuat saat tombol Mulai pertama kali dipakai
+  let socket = null;
+
+  function denied() {
+    stop(true);
+    setStatus('Server menolak. Silakan login ulang.', true);
+    window.dispatchEvent(new Event('subtitle-denied'));
+  }
+
+  function claim() {
+    socket.emit('subtitle_start', { key: authKey() || '' }, reply => {
+      if (wanted && !reply?.ok) denied();
+    });
+  }
+
+  function connect() {
+    if (socket) return claim();
+    if (!window.io) return setStatus('Tidak bisa tersambung ke server. Muat ulang halaman.', true);
+    socket = window.io();
+    // Juga dipanggil setelah sambungan putus atau server restart
+    socket.on('connect', () => {
+      if (!wanted) return;
+      claim();
+      setStatus('🔴 Mendengarkan...');
+    });
+    socket.on('disconnect', () => { if (wanted) setStatus('Sambungan ke server terputus. Mencoba lagi...', true); });
+    socket.on('subtitle_denied', denied);
+    socket.on('subtitle_taken', () => {
+      stop(true);
+      setStatus('Dihentikan karena subtitle dimulai di tab lain.', true);
+    });
+  }
+
+  // Saat putus, teks lama dibuang (tidak diantrekan) supaya tidak muncul terlambat di stream
+  // done = kata yang baru saja final (dikirim sekali), live = tebakan yang masih bisa berubah
+  const send = (done, live) => {
+    if ((done.trim() || live.trim()) && socket?.connected) socket.emit('subtitle_text', { done, live });
+  };
+
+  async function loadUrl() {
+    if (micPage || $('subUrl').value || !loggedIn()) return;
+    const res = await fetch(api.base, { headers: api.headers() });
+    if (res.ok) $('subUrl').value = `${location.origin}/subtitle-overlay?id=${(await res.json()).id}`;
+  }
+
+  // Pengukur suara: menunjukkan mikrofon yang dipakai dan apakah suara benar-benar masuk
+  const QUIET = 0.05; // puncak sinyal di bawah ini dianggap tidak terdengar
+  let meter = null;
+
+  function micHint(text, ok) {
+    if ($('subMicHint').textContent !== text) $('subMicHint').textContent = text;
+    $('subMicHint').style.color = ok ? 'var(--ok-text)' : 'var(--warn-text)';
+  }
+
+  async function startMeter() {
+    stopMeter();
+    const current = meter = {};
+    const media = navigator.mediaDevices;
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!media?.getUserMedia || !Context) return;
+    try {
+      const stream = await media.getUserMedia({ audio: true });
+      // Sudah dihentikan atau diganti selagi menunggu izin
+      if (meter !== current) return stream.getTracks().forEach(t => t.stop());
+      current.stream = stream;
+      current.context = new Context();
+      current.context.resume?.();
+      const analyser = current.context.createAnalyser();
+      current.context.createMediaStreamSource(stream).connect(analyser);
+      const samples = new Float32Array(analyser.fftSize);
+      $('subMicName').textContent = stream.getAudioTracks()[0]?.label || '-';
+
+      let windowStart = performance.now();
+      let peak = 0;
+      current.timer = setInterval(() => {
+        // Tanpa klik (mulai otomatis) browser bisa menahan pengukur; jangan salah bilang mik senyap
+        if (current.context.state === 'suspended') return micHint('Klik jendela ini untuk menyalakan indikator volume.', false);
+        analyser.getFloatTimeDomainData(samples);
+        const level = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0);
+        $('subMicBar').style.width = Math.min(100, Math.round(level * 200)) + '%';
+        peak = Math.max(peak, level);
+        if (peak >= QUIET) micHint('Suara masuk.', true);
+        if (performance.now() - windowStart < 4000) return;
+        if (peak < QUIET) micHint('Suara hampir tidak terdengar. Periksa mikrofon yang dipilih dan volumenya.', false);
+        windowStart = performance.now();
+        peak = 0;
+      }, 100);
+    } catch (e) {
+      if (meter === current) micHint('Mikrofon tidak bisa dibuka. Periksa izin mikrofon di browser.', false);
+    }
+  }
+
+  function stopMeter() {
+    if (!meter) return;
+    clearInterval(meter.timer);
+    meter.stream?.getTracks().forEach(t => t.stop());
+    meter.context?.close();
+    meter = null;
+    $('subMicBar').style.width = '0%';
+    $('subMicHint').textContent = '';
+  }
 
   function start() {
     const Engine = engine();
@@ -72,6 +189,7 @@
         }
       }
       show(tail(finalText), tail(interimText));
+      send(finalText, interimText);
     };
 
     recognition.onerror = event => {
@@ -94,6 +212,8 @@
   function stop(keepStatus) {
     wanted = false;
     if (recognition) recognition.abort();
+    if (socket?.connected) socket.emit('subtitle_stop');
+    stopMeter();
     $('subToggle').textContent = '🎙️ Mulai';
     $('subToggle').style.background = '';
     if (!keepStatus) setStatus('Berhenti');
@@ -107,9 +227,29 @@
     wanted = true;
     $('subToggle').textContent = '⏹️ Berhenti';
     $('subToggle').style.background = 'rgba(220, 38, 38, 0.25)';
+    connect();
+    loadUrl();
+    startMeter();
     start();
   });
-  $('subLang').addEventListener('change', () => { if (wanted) recognition.abort(); });
+  document.querySelector('.nav-item[data-tab="tabSubtitle"]')?.addEventListener('click', loadUrl);
+  if (userPage) {
+    document.getElementById('tabSubtitle').hidden = !loggedIn();
+    document.getElementById('subGuest').hidden = loggedIn();
+    loadUrl();
+  }
+  $('subUrlCopy').addEventListener('click', async () => {
+    await loadUrl();
+    if (!$('subUrl').value) return;
+    await navigator.clipboard.writeText($('subUrl').value);
+    setStatus('URL disalin');
+  });
+  document.addEventListener('click', () => meter?.context?.resume?.());
+  $('subLang').value = localStorage.getItem('streampulse_subtitle_lang') || 'id-ID';
+  $('subLang').addEventListener('change', () => {
+    localStorage.setItem('streampulse_subtitle_lang', $('subLang').value);
+    if (wanted) recognition.abort();
+  });
   $('subClear').addEventListener('click', () => {
     $('subLog').textContent = '';
     words = restarts = hiddenResults = 0;
