@@ -37,6 +37,7 @@
     })();
   </script>
 
+  <script src="/js/i18n.js"></script>
 </head>
 
 <body>
@@ -368,7 +369,7 @@
       </svg>
       <span data-i18n="mob_channel">Channel</span>
     </button>
-    <button id="mobNavDonate" class="mob-nav-item" style="color: #f59e0b;">
+    <button id="mobNavDonate" class="mob-nav-item" style="color: var(--warn-text);">
       <svg viewBox="0 0 24 24">
         <path
           d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -539,7 +540,7 @@
               1. Buka <a href="https://www.tiktok.com" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 600;">tiktok.com</a> di browser PC dan pastikan sudah login akun TikTok Anda.<br>
               2. Tekan <code>F12</code> (DevTools) &rarr; buka tab <strong>Application</strong> (Chrome/Edge) atau <strong>Penyimpanan / Storage</strong> (Firefox/Indo).<br>
               3. Di panel kiri, buka <strong>Kuki / Cookies</strong> &rarr; pilih <code>https://www.tiktok.com</code>.<br>
-              4. Cari baris bernama <code style="color: #fe2c55; font-weight: 700;">sessionid</code>, lalu salin nilainya dan tempel di kolom di atas.<br>
+              4. Cari baris bernama <code style="color: var(--pink-text); font-weight: 700;">sessionid</code>, lalu salin nilainya dan tempel di kolom di atas.<br>
               <div style="margin-top: 8px; margin-bottom: 6px; border-radius: 6px; overflow: hidden; border: 1px solid var(--hairline); box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
                 <img src="/images/tiktok_sessionid_guide.png" alt="Panduan Ambil Session ID TikTok dari DevTools Kuki" style="width: 100%; height: auto; display: block; cursor: pointer;" title="Klik untuk memperbesar gambar" onclick="window.open(this.src, '_blank')">
               </div>
@@ -727,7 +728,7 @@
   <div id="donateModal" class="modal-backdrop">
     <div class="modal-content modal-donate-content">
       <div class="modal-header">
-        <div class="modal-title" style="color: #f59e0b;">
+        <div class="modal-title" style="color: var(--warn-text);">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <path
               d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -739,9 +740,9 @@
 
       <div class="modal-body" style="text-align: center; padding: 22px 18px;">
         <div class="donate-avatar-ring">☕</div>
-        <h2 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 8px;" data-i18n="donate_h2">Suka
+        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--ink); margin-bottom: 8px;" data-i18n="donate_h2">Suka
           Menggunakan StreamPulse?</h2>
-        <p style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; max-width: 480px; margin: 0 auto 16px;"
+        <p style="font-size: 0.85rem; color: var(--body); line-height: 1.6; max-width: 480px; margin: 0 auto 16px;"
           data-i18n-html="donate_desc_modal">
           Aplikasi ini bebas digunakan secara <strong>gratis, tanpa batas, dan tanpa iklan</strong> untuk semua
           streamer.
@@ -773,7 +774,7 @@
             </svg>
             <span data-i18n="donate_cta_btn">Traktir Kopi di SociaBuzz (joo_nathan)</span>
           </a>
-          <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 10px;" data-i18n="donate_payment_note">
+          <div style="font-size: 0.72rem; color: var(--mute); margin-top: 10px;" data-i18n="donate_payment_note">
             Mendukung QRIS, GoPay, OVO, Dana, ShopeePay, & Transfer Bank
         </div>
 
@@ -857,7 +858,7 @@
             <!-- Twitch -->
             <div class="wizard-channel-card twitch-card">
               <div class="wiz-card-head">
-                <span class="wiz-plat-icon" style="color:#a855f7;">🟣 Twitch Channel</span>
+                <span class="wiz-plat-icon" style="color:var(--violet-text);">🟣 Twitch Channel</span>
                 <span class="wiz-plat-badge">Paling Populer</span>
               </div>
               <div class="input-with-icon">
@@ -869,7 +870,7 @@
             <!-- YouTube -->
             <div class="wizard-channel-card yt-card">
               <div class="wiz-card-head">
-                <span class="wiz-plat-icon" style="color:#ef4444;">🔴 YouTube Live</span>
+                <span class="wiz-plat-icon" style="color:var(--danger-text);">🔴 YouTube Live</span>
                 <span class="wiz-plat-badge">Live Chat</span>
               </div>
               <div class="input-with-icon">
@@ -881,7 +882,7 @@
             <!-- TikTok -->
             <div class="wizard-channel-card tiktok-card">
               <div class="wiz-card-head">
-                <span class="wiz-plat-icon" style="color:#00f2fe;">🎵 TikTok Live</span>
+                <span class="wiz-plat-icon" style="color:var(--info-text);">🎵 TikTok Live</span>
                 <span class="wiz-plat-badge">Chat & Gift</span>
               </div>
               <div class="input-with-icon">

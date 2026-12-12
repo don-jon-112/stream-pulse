@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (twitchStatusTip) {
         twitchStatusTip.textContent = '✓ Terhubung via Twitch OAuth (Input dikunci)';
-        twitchStatusTip.style.color = '#10b981';
+        twitchStatusTip.style.color = 'var(--ok-text)';
       }
     } else {
       inputTwitch.readOnly = false;
@@ -208,6 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Handle postMessage dari popup Twitch & YouTube OAuth callback
   window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin && !window.Capacitor) return; // tolak pesan dari situs lain
     if (event.data && event.data.type === 'TWITCH_AUTH_SUCCESS') {
       const { twitch, displayName, avatar, token } = event.data;
       console.log(`[Twitch OAuth] Berhasil terhubung: ${twitch} (${displayName})`);
@@ -978,7 +979,7 @@ document.addEventListener('DOMContentLoaded', () => {
         drawerUserRole.textContent = 'Streamer Terdaftar • Cloud Sync';
         if (drawerUserAvatar) {
           drawerUserAvatar.innerHTML = currentUser.channels?.twitchAvatar
-            ? `<img src="${currentUser.channels.twitchAvatar}" alt="${currentUser.username}">`
+            ? `<img src="${escapeHtml(currentUser.channels.twitchAvatar)}" alt="${escapeHtml(currentUser.username)}">`
             : (currentUser.username.charAt(0).toUpperCase() || '👤');
         }
       } else {
@@ -1002,18 +1003,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (currentUser && userToken) {
         channelAuthNotice.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="color:#10b981; font-weight:700;">✓ ${window.t ? window.t('auth_connected_to') : 'Tersambung ke Akun'}: <strong style="color:#fff;">${currentUser.username}</strong></span>
-            <a href="/studio" style="font-size:0.75rem; color:#a5b4fc; text-decoration:none; font-weight:700;">${window.t ? window.t('auth_manage_obs') : 'Kelola OBS Overlay'} →</a>
+            <span style="color:var(--ok-text); font-weight:700;">✓ ${window.t ? window.t('auth_connected_to') : 'Tersambung ke Akun'}: <strong style="color:#fff;">${currentUser.username}</strong></span>
+            <a href="/studio" style="font-size:0.75rem; color:var(--accent-text); text-decoration:none; font-weight:700;">${window.t ? window.t('auth_manage_obs') : 'Kelola OBS Overlay'} →</a>
           </div>
-          <div style="color:#94a3b8; font-size:0.72rem; margin-top:3px; line-height:1.4;">
+          <div style="color:var(--mute); font-size:0.72rem; margin-top:3px; line-height:1.4;">
             ${window.t ? window.t('auth_cloud_config_desc') : 'Konfigurasi saluran Anda tersimpan otomatis di cloud. Token Twitch dienkripsi dengan standar militer AES-256-GCM.'}
           </div>
         `;
       } else {
         channelAuthNotice.innerHTML = `
-          <div style="color:#f59e0b; font-weight:700; margin-bottom:2px;">🔒 ${window.t ? window.t('auth_guest_mode_title') : 'Mode Tamu (Belum Login)'}</div>
-          <div style="color:#94a3b8; font-size:0.72rem; line-height:1.4;">
-            ${window.t ? window.t('auth_guest_mode_desc') : 'Sebagai tamu, input saluran Anda selalu default kosong dan hanya aktif di sesi ini.'} <a href="/studio?auth=1" style="color:#67e8f9; font-weight:700; text-decoration:underline;">${window.t ? window.t('auth_guest_login_link') : 'Login / Buat Akun'}</a> ${window.t ? window.t('auth_guest_mode_desc_end') : 'untuk menyimpan channel & mengamankan token Twitch secara permanen.'}
+          <div style="color:var(--warn-text); font-weight:700; margin-bottom:2px;">🔒 ${window.t ? window.t('auth_guest_mode_title') : 'Mode Tamu (Belum Login)'}</div>
+          <div style="color:var(--mute); font-size:0.72rem; line-height:1.4;">
+            ${window.t ? window.t('auth_guest_mode_desc') : 'Sebagai tamu, input saluran Anda selalu default kosong dan hanya aktif di sesi ini.'} <a href="/studio?auth=1" style="color:var(--info-text); font-weight:700; text-decoration:underline;">${window.t ? window.t('auth_guest_login_link') : 'Login / Buat Akun'}</a> ${window.t ? window.t('auth_guest_mode_desc_end') : 'untuk menyimpan channel & mengamankan token Twitch secara permanen.'}
           </div>
         `;
       }

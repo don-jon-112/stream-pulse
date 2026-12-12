@@ -60,7 +60,7 @@
       border-radius: 9999px;
       background: rgba(168, 85, 247, 0.12);
       border: 1px solid rgba(168, 85, 247, 0.25);
-      color: #a855f7;
+      color: var(--violet-text);
       font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -145,7 +145,7 @@
       padding: 2px 8px;
       border-radius: 9999px;
       background: rgba(34, 197, 94, 0.12);
-      color: #22c55e;
+      color: var(--ok-text);
       border: 1px solid rgba(34, 197, 94, 0.25);
     }
     .preview-dot {
@@ -436,7 +436,7 @@
     .btn-row-action.delete:hover {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.3);
-      color: #ef4444;
+      color: var(--danger-text);
     }
 
     /* Theme Picker Grid */
@@ -586,6 +586,7 @@
       100% { opacity: 1; transform: translateY(0); }
     }
   </style>
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
 
@@ -610,7 +611,7 @@
           <div class="brand-info">
             <div class="brand-title-row">
               <span class="brand-title">StreamPulse</span>
-              <span class="brand-badge" style="background:rgba(168,85,247,0.15); color:#a855f7; border:1px solid rgba(168,85,247,0.3);">SOCIAL ROTATOR</span>
+              <span class="brand-badge" style="background:rgba(168,85,247,0.15); color:var(--violet-text); border:1px solid rgba(168,85,247,0.3);">SOCIAL ROTATOR</span>
             </div>
           </div>
         </a>
@@ -691,7 +692,7 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
               URL OBS Browser Source
             </span>
-            <span style="font-size:0.72rem; font-weight:700; color:#a855f7;">Siap Pakai</span>
+            <span style="font-size:0.72rem; font-weight:700; color:var(--violet-text);">Siap Pakai</span>
           </div>
 
           <div class="obs-url-input-wrap">
@@ -728,7 +729,7 @@
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button type="button" id="btnImportChannels" class="btn-preview-action" style="background:rgba(168,85,247,0.1); color:#a855f7; border-color:rgba(168,85,247,0.3);" title="Ambil akun Twitch, YouTube, & TikTok yang tersimpan di halaman utama">
+              <button type="button" id="btnImportChannels" class="btn-preview-action" style="background:rgba(168,85,247,0.1); color:var(--violet-text); border-color:rgba(168,85,247,0.3);" title="Ambil akun Twitch, YouTube, & TikTok yang tersimpan di halaman utama">
                 <span>⚡ Ambil Saluran Saya</span>
               </button>
               <button type="button" id="btnAddSocialItem" class="btn-copy-url" style="padding:6px 14px; font-size:0.8rem;">
@@ -952,7 +953,7 @@
             <div class="control-group">
               <label class="control-label" for="selectDuration">
                 <span>Durasi Tampil per Akun</span>
-                <span id="labelDurationVal" style="color:#a855f7; font-weight:800;">6 Detik</span>
+                <span id="labelDurationVal" style="color:var(--violet-text); font-weight:800;">6 Detik</span>
               </label>
               <select id="selectDuration" class="control-select">
                 <option value="3">3 Detik (Cepat)</option>
@@ -968,7 +969,7 @@
             <div class="control-group">
               <label class="control-label" for="selectPause">
                 <span>Jeda Sembunyi Tiap Putaran</span>
-                <span id="labelPauseVal" style="color:#a855f7; font-weight:800;">0 Detik</span>
+                <span id="labelPauseVal" style="color:var(--violet-text); font-weight:800;">0 Detik</span>
               </label>
               <select id="selectPause" class="control-select">
                 <option value="0" selected>0 Detik (Terus berputar / Loop tiada henti)</option>
@@ -1090,7 +1091,7 @@
         const toast = document.createElement('div');
         toast.className = 'toast-msg';
         const icon = type === 'success' ? '✓' : (type === 'error' ? '✕' : 'ℹ');
-        toast.innerHTML = `<span style="color:#a855f7; font-weight:900;">${icon}</span><span>${message}</span>`;
+        toast.innerHTML = `<span style="color:var(--violet-text); font-weight:900;">${icon}</span><span>${message}</span>`;
         toastContainer.appendChild(toast);
         setTimeout(() => {
           toast.style.opacity = '0';

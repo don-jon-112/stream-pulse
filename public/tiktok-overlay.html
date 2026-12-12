@@ -975,6 +975,7 @@
       font-style: italic;
     }
   </style>
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
   <div id="overlay-root"></div>
@@ -1155,6 +1156,10 @@
         'https://api.dicebear.com/7.x/bottts/svg?seed=tiktok4',
         'https://api.dicebear.com/7.x/bottts/svg?seed=tiktok5'
       ];
+      function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
       function getAvatar(author, avatarUrl) {
         if (avatarUrl && avatarUrl.startsWith('http')) return avatarUrl;
         return `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(author || 'streamer')}`;
@@ -1219,22 +1224,6 @@
             }
           }
         } catch (e) {}
-
-        // Fallback: check /api/events for any real TikTok gifts in the current session
-        try {
-          const evRes = await fetch('/api/events', { signal: AbortSignal.timeout(3000) });
-          if (evRes.ok) {
-            const evData = await evRes.json();
-            if (Array.isArray(evData.events)) {
-              const gifts = evData.events.filter(e => (e.eventType === 'gift' || e.type === 'gift') && e.platform === 'tiktok');
-              if (gifts.length > 0) {
-                gifts.forEach(g => handleGiftEvent(g, false));
-                saveGifters();
-                renderTopGifter();
-              }
-            }
-          }
-        } catch (err) {}
       }
       syncInitialTopGifters();
 
@@ -1308,8 +1297,8 @@
               <div class="gifter-item ${idx === 0 ? 'flash-update' : ''}">
                 <div class="gifter-item-left">
                   <span class="gifter-item-rank">${rankBadges[idx] || '#' + (idx + 1)}</span>
-                  <img class="gifter-item-avatar" src="${item.avatar}" alt="${item.name}">
-                  <span class="gifter-item-name">${item.name}</span>
+                  <img class="gifter-item-avatar" src="${esc(item.avatar)}" alt="${esc(item.name)}">
+                  <span class="gifter-item-name">${esc(item.name)}</span>
                 </div>
                 <span class="gifter-item-score">💎 ${item.diamonds.toLocaleString()}</span>
               </div>
@@ -1339,10 +1328,10 @@
             <div class="podium-col rank-2">
               ${rank2 ? `
                 <div class="podium-avatar-wrap">
-                  <img class="podium-avatar" src="${rank2.avatar}" alt="${rank2.name}">
+                  <img class="podium-avatar" src="${esc(rank2.avatar)}" alt="${esc(rank2.name)}">
                   <span class="podium-rank-badge">2</span>
                 </div>
-                <div class="podium-name">${rank2.name}</div>
+                <div class="podium-name">${esc(rank2.name)}</div>
                 <div class="podium-score">💎 ${rank2.diamonds.toLocaleString()}</div>
                 <div class="podium-block">2</div>
               ` : `
@@ -1355,10 +1344,10 @@
               ${rank1 ? `
                 <div class="podium-avatar-wrap">
                   <span class="podium-crown">👑</span>
-                  <img class="podium-avatar" src="${rank1.avatar}" alt="${rank1.name}">
+                  <img class="podium-avatar" src="${esc(rank1.avatar)}" alt="${esc(rank1.name)}">
                   <span class="podium-rank-badge">1</span>
                 </div>
-                <div class="podium-name">${rank1.name}</div>
+                <div class="podium-name">${esc(rank1.name)}</div>
                 <div class="podium-score">💎 ${rank1.diamonds.toLocaleString()}</div>
                 <div class="podium-block">1</div>
               ` : `
@@ -1370,10 +1359,10 @@
             <div class="podium-col rank-3">
               ${rank3 ? `
                 <div class="podium-avatar-wrap">
-                  <img class="podium-avatar" src="${rank3.avatar}" alt="${rank3.name}">
+                  <img class="podium-avatar" src="${esc(rank3.avatar)}" alt="${esc(rank3.name)}">
                   <span class="podium-rank-badge">3</span>
                 </div>
-                <div class="podium-name">${rank3.name}</div>
+                <div class="podium-name">${esc(rank3.name)}</div>
                 <div class="podium-score">💎 ${rank3.diamonds.toLocaleString()}</div>
                 <div class="podium-block">3</div>
               ` : `
@@ -1392,8 +1381,8 @@
               <div class="gifter-item">
                 <div class="gifter-item-left">
                   <span class="gifter-item-rank">#${idx + 4}</span>
-                  <img class="gifter-item-avatar" src="${item.avatar}" alt="${item.name}">
-                  <span class="gifter-item-name">${item.name}</span>
+                  <img class="gifter-item-avatar" src="${esc(item.avatar)}" alt="${esc(item.name)}">
+                  <span class="gifter-item-name">${esc(item.name)}</span>
                 </div>
                 <span class="gifter-item-score">💎 ${item.diamonds.toLocaleString()}</span>
               </div>
@@ -1503,8 +1492,8 @@
             <div class="like-item ${idx === 0 ? 'rank-1' : ''} ${isHighlight ? 'like-item-pulse' : ''}">
               <div class="gifter-item-left">
                 <span class="gifter-item-rank">${rankPills[idx] || '#' + (idx + 1)}</span>
-                <img class="gifter-item-avatar" src="${item.avatar}" alt="${item.name}">
-                <span class="gifter-item-name">${item.name}</span>
+                <img class="gifter-item-avatar" src="${esc(item.avatar)}" alt="${esc(item.name)}">
+                <span class="gifter-item-name">${esc(item.name)}</span>
               </div>
               <span class="like-item-score">❤️ ${item.likes.toLocaleString()}</span>
             </div>
@@ -1908,9 +1897,9 @@
         burst.style.bottom = (Math.random() * 150 + 40) + 'px';
 
         burst.innerHTML = `
-          <img class="avatar-burst-pic" src="${getAvatar(author, avatar)}" alt="${author}">
+          <img class="avatar-burst-pic" src="${esc(getAvatar(author, avatar))}" alt="${esc(author)}">
           <div class="avatar-burst-text">
-            <span class="avatar-burst-name">${author}</span>
+            <span class="avatar-burst-name">${esc(author)}</span>
             <span class="avatar-burst-count">❤️ +${count} LIKES</span>
           </div>
         `;
@@ -2002,13 +1991,13 @@
 
         card.innerHTML = `
           <div class="alert-avatar-wrap">
-            <img class="alert-avatar" src="${getAvatar(cur.author, cur.avatar)}" alt="${cur.author}">
+            <img class="alert-avatar" src="${esc(getAvatar(cur.author, cur.avatar))}" alt="${esc(cur.author)}">
             <div class="alert-icon-badge">${iconBadge}</div>
           </div>
           <div class="alert-content">
             <div class="alert-title">${title}</div>
-            <div class="alert-user">${cur.author}</div>
-            <div class="alert-detail">${cur.detail || cur.text || ''}</div>
+            <div class="alert-user">${esc(cur.author)}</div>
+            <div class="alert-detail">${esc(cur.detail || cur.text || '')}</div>
           </div>
           ${cur.streak && cur.streak > 1 ? `
             <div class="alert-streak-pill">
@@ -2170,7 +2159,7 @@
           <div class="goal-header">
             <div class="goal-title-wrap">
               <span class="goal-icon">${icon}</span>
-              <span class="goal-title-text">${title}</span>
+              <span class="goal-title-text">${esc(title)}</span>
             </div>
             <span class="goal-badge">${isComplete ? '🎉 100% TERCAPAI!' : pct + '%'}</span>
           </div>
@@ -2376,6 +2365,7 @@
       // CROSS-WINDOW / IFRAME TEST SIMULATOR LISTENER
       // ========================================================
       window.addEventListener('message', (e) => {
+        if (e.origin !== window.location.origin) return; // tolak pesan dari situs lain
         const msg = e.data;
         if (!msg || typeof msg !== 'object') return;
 

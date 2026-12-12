@@ -147,7 +147,7 @@
       padding: 1px 5px;
       border-radius: 4px;
       background: rgba(16, 185, 129, 0.12);
-      color: #10b981;
+      color: var(--ok-text);
       border: 1px solid rgba(16, 185, 129, 0.25);
       line-height: 1.2;
       display: inline-block;
@@ -156,12 +156,12 @@
     }
     .dock-ping-pill.moderate {
       background: rgba(245, 158, 11, 0.12);
-      color: #f59e0b;
+      color: var(--warn-text);
       border-color: rgba(245, 158, 11, 0.25);
     }
     .dock-ping-pill.slow {
       background: rgba(239, 68, 68, 0.12);
-      color: #ef4444;
+      color: var(--danger-text);
       border-color: rgba(239, 68, 68, 0.25);
     }
 
@@ -260,7 +260,7 @@
       border-color: rgba(145, 70, 255, 0.3);
     }
     .viewer-pill.twitch svg { fill: var(--twitch-light); }
-    .viewer-pill.twitch .v-num { color: #7e22ce; font-weight: 700; }
+    .viewer-pill.twitch .v-num { color: var(--violet-text); font-weight: 700; }
 
     .viewer-pill.youtube {
       border-color: rgba(255, 0, 0, 0.3);
@@ -519,7 +519,7 @@
       bottom: 12px;
       right: 14px;
       background: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
       border: none;
       border-radius: 20px;
       padding: 6px 12px;
@@ -678,7 +678,7 @@
     }
 
     :root[data-theme="dark"] .dock-event-detail {
-      color: #cbd5e1 !important;
+      color: var(--body) !important;
     }
 
     :root[data-theme="dark"] .dock-chat-input {
@@ -723,7 +723,7 @@
     }
 
     :root[data-theme="dark"] .dock-target-note {
-      color: #94a3b8 !important;
+      color: var(--mute) !important;
     }
 
     :root[data-theme="dark"] .dock-send-btn {
@@ -732,7 +732,7 @@
     }
 
     :root[data-theme="dark"] .dock-status-msg.info {
-      color: #94a3b8 !important;
+      color: var(--mute) !important;
     }
 
     :root[data-theme="dark"] .viewer-pill {
@@ -745,13 +745,13 @@
       border-color: rgba(99, 102, 241, 0.45) !important;
     }
     :root[data-theme="dark"] .viewer-pill.total .v-num {
-      color: #a5b4fc !important;
+      color: var(--accent-text) !important;
     }
 
     :root[data-theme="dark"] .filter-chip {
       background: #18181b !important;
       border-color: #27272a !important;
-      color: #94a3b8 !important;
+      color: var(--mute) !important;
     }
     :root[data-theme="dark"] .filter-chip:hover {
       background: #27272a !important;
@@ -822,7 +822,7 @@
       padding: 6px 10px;
       background: rgba(239, 68, 68, 0.12);
       border-bottom: 1px solid rgba(239, 68, 68, 0.25);
-      color: #ef4444;
+      color: var(--danger-text);
       font-size: 0.72rem;
       line-height: 1.35;
       animation: fadeIn 0.2s ease-out;
@@ -830,7 +830,7 @@
     :root[data-theme="dark"] .dock-auth-warning {
       background: rgba(239, 68, 68, 0.2);
       border-bottom-color: rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+      color: var(--danger-text);
     }
     .dock-auth-warning .warning-content {
       display: flex;
@@ -979,7 +979,7 @@
     }
     .dock-pinned-star {
       font-size: 15px;
-      color: #f59e0b;
+      color: var(--warn-text);
       flex-shrink: 0;
     }
     .dock-pinned-text-wrap {
@@ -991,7 +991,7 @@
     .dock-pinned-tag {
       font-size: 9px;
       font-weight: 800;
-      color: #f59e0b;
+      color: var(--warn-text);
       letter-spacing: 0.4px;
       text-transform: uppercase;
     }
@@ -1003,11 +1003,11 @@
       text-overflow: ellipsis;
     }
     .dock-pinned-snippet strong {
-      color: #38bdf8;
+      color: var(--info-text);
     }
     .dock-pinned-unpin-btn {
       background: rgba(239, 68, 68, 0.15);
-      color: #ef4444;
+      color: var(--danger-text);
       border: 1px solid rgba(239, 68, 68, 0.3);
       border-radius: 6px;
       font-size: 10px;
@@ -1055,7 +1055,7 @@
     .dock-chat-item:hover .dock-pin-btn,
     .dock-pin-btn:hover {
       opacity: 1;
-      color: #f59e0b;
+      color: var(--warn-text);
       background: rgba(245, 158, 11, 0.12);
       border-color: rgba(245, 158, 11, 0.25);
       transform: scale(1.1);
@@ -1065,7 +1065,7 @@
       box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
     }
     .dock-chat-item.is-pinned .dock-pin-btn {
-      color: #f59e0b;
+      color: var(--warn-text);
       opacity: 1;
       background: rgba(245, 158, 11, 0.2);
     }
@@ -1122,6 +1122,7 @@
     })();
   </script>
 
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
   <!-- Side Drawer & Backdrop dynamically injected by /js/drawer.js -->
@@ -1302,7 +1303,7 @@
         </div>
 
         <div class="dock-form-field" style="margin-top: 8px; border-top: 1px dashed var(--border-color); padding-top: 10px;">
-          <div style="font-size: 0.73rem; font-weight: 600; color: #38bdf8; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+          <div style="font-size: 0.73rem; font-weight: 600; color: var(--info-text); display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>Otorisasi & Token Otomatis</span>
           </div>
@@ -1392,10 +1393,10 @@
 
         <!-- Quick Actions & Test -->
         <div style="display: flex; gap: 8px; margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--border-color);">
-          <button type="button" class="dock-btn-cancel" id="btn-test-spotlight-demo" style="flex:1; border-color: rgba(99,102,241,0.4); color: #818cf8; font-weight: 600;">
+          <button type="button" class="dock-btn-cancel" id="btn-test-spotlight-demo" style="flex:1; border-color: rgba(99,102,241,0.4); color: var(--accent-text); font-weight: 600;">
             🧪 Coba Pin Demo
           </button>
-          <button type="button" class="dock-btn-cancel" id="btn-unpin-spotlight-modal" style="flex:1; border-color: rgba(239,68,68,0.4); color: #ef4444; font-weight: 600;">
+          <button type="button" class="dock-btn-cancel" id="btn-unpin-spotlight-modal" style="flex:1; border-color: rgba(239,68,68,0.4); color: var(--danger-text); font-weight: 600;">
             ✕ Lepas Pin Saat Ini
           </button>
         </div>

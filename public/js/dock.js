@@ -703,7 +703,7 @@
         }
       }
     } else if (chat.platform === 'youtube') {
-      if (author.isOwner) html += `<span style="color:#f59e0b;font-weight:800;font-size:10px;">[OWNER]</span> `;
+      if (author.isOwner) html += `<span style="color:var(--warn-text);font-weight:800;font-size:10px;">[OWNER]</span> `;
       if (author.isMod) html += `<span style="color:#2563eb;font-weight:800;font-size:10px;">[MOD]</span> `; // high contrast
       if (author.memberBadge) {
         html += `<img src="${escapeHtml(author.memberBadge)}" class="dock-badge-img" title="Member" referrerpolicy="no-referrer"> `;

@@ -91,7 +91,7 @@
       margin-bottom: 8px;
     }
     [data-theme="dark"] .viewers-hero-tag {
-      color: #38bdf8;
+      color: var(--info-text);
     }
     .viewers-hero-title {
       font-size: 1.8rem;
@@ -439,7 +439,7 @@
       padding: 9px 18px;
       border-radius: var(--radius-md, 8px);
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       font-weight: 700;
       font-size: 0.85rem;
       border: none;
@@ -482,10 +482,11 @@
       background: var(--surface-soft);
       border: 1px solid var(--hairline);
     }
-    .chan-tag.twitch { color: #a855f7; border-color: rgba(168,85,247,0.3); }
-    .chan-tag.youtube { color: #ef4444; border-color: rgba(239,68,68,0.3); }
-    .chan-tag.tiktok { color: #06b6d4; border-color: rgba(6,182,212,0.3); }
+    .chan-tag.twitch { color: var(--violet-text); border-color: rgba(168,85,247,0.3); }
+    .chan-tag.youtube { color: var(--danger-text); border-color: rgba(239,68,68,0.3); }
+    .chan-tag.tiktok { color: var(--info-text); border-color: rgba(6,182,212,0.3); }
   </style>
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
 
@@ -727,8 +728,8 @@
               <button type="button" class="btn-sim" id="simTwitch">+25 Twitch</button>
               <button type="button" class="btn-sim" id="simYouTube">+50 YouTube</button>
               <button type="button" class="btn-sim" id="simTikTok">+100 TikTok</button>
-              <button type="button" class="btn-sim" id="simRaid" style="color:#f59e0b;">🔥 Simulasi Raid</button>
-              <button type="button" class="btn-sim" id="simReset" style="color:#ef4444;">Reset</button>
+              <button type="button" class="btn-sim" id="simRaid" style="color:var(--warn-text);">🔥 Simulasi Raid</button>
+              <button type="button" class="btn-sim" id="simReset" style="color:var(--danger-text);">Reset</button>
             </div>
           </div>
 

@@ -2351,7 +2351,13 @@
       const customCssEl = document.getElementById('customOverlayCss');
       const urlParams = new URLSearchParams(window.location.search);
 
-      const profileId = urlParams.get('id') || 'default';
+      // ID dibatasi supaya tidak bisa dipakai untuk mengambil "profil" dari alamat lain
+      const rawProfileId = urlParams.get('id') || '';
+      const profileId = /^[a-zA-Z0-9_-]+$/.test(rawProfileId) ? rawProfileId : 'default';
+      // Tema Khusus buatan admin. Hanya diisi dari jawaban server (bukan dari URL, pesan, atau socket)
+      let approvedThemes = {};
+      let ranThemeJs = '';
+      let themeJsReady = false;
       let config = {
         theme: urlParams.get('theme') || 'simple',
         chatAlign: urlParams.get('align') || 'left',
@@ -2391,7 +2397,6 @@
         youtube: urlParams.get('youtube') || '',
         tiktok: urlParams.get('tiktok') || '',
         customCss: '',
-        customJs: ''
       };
 
       let _previewChannelsOverridden = Boolean(urlParams.get('twitch') || urlParams.get('youtube') || urlParams.get('tiktok') || urlParams.get('preview'));
@@ -2401,6 +2406,7 @@
         const res = await fetch(`/api/overlays/${profileId}`);
         if (res.ok) {
           const profile = await res.json();
+          approvedThemes = profile.customThemes || {};
           config = {
             ...config,
             ...profile,
@@ -2469,6 +2475,26 @@
         document.body.style.fontFamily = `'${fontName}', system-ui, -apple-system, sans-serif`;
       }
 
+      // JS tema tidak bisa "dibatalkan", jadi pindah dari tema ber-JS memuat ulang overlay
+      function syncThemeJs(themeName) {
+        const wanted = (Object.prototype.hasOwnProperty.call(approvedThemes, themeName) && approvedThemes[themeName].js) || '';
+        if (ranThemeJs) {
+          if (wanted !== ranThemeJs) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('theme', themeName);
+            window.location.replace(url);
+          }
+          return;
+        }
+        if (!wanted) return;
+        ranThemeJs = wanted;
+        try {
+          new Function('config', 'socket', wanted)(config, socket);
+        } catch (err) {
+          console.error('[Tema Khusus JS Error]:', err);
+        }
+      }
+
       function applyTheme(themeName) {
         const classes = Array.from(document.body.classList);
         classes.forEach(c => {
@@ -2476,7 +2502,19 @@
             document.body.classList.remove(c);
           }
         });
-        const t = themeName || 'simple';
+        const requested = themeName || 'simple';
+        const custom = Object.prototype.hasOwnProperty.call(approvedThemes, requested) ? approvedThemes[requested] : null;
+        const t = custom ? custom.base : (requested.startsWith('custom-') ? 'simple' : requested);
+
+        let themeCss = document.getElementById('customThemeCss');
+        if (!themeCss) {
+          themeCss = document.createElement('style');
+          themeCss.id = 'customThemeCss';
+          customCssEl.before(themeCss); // Custom CSS milik user tetap menang
+        }
+        themeCss.textContent = custom ? custom.css : '';
+        if (themeJsReady) syncThemeJs(requested);
+
         const themeFonts = {
           'retro-8bit': 'family=Press+Start+2P&family=VT323',
           'manga': 'family=Bangers&family=Comic+Neue:wght@700',
@@ -2568,17 +2606,6 @@
 
         if (newCfg.customCss !== undefined && customCssEl) {
           customCssEl.textContent = newCfg.customCss;
-        }
-
-        if (newCfg.customJs !== undefined && !isInitial) {
-          if (newCfg.customJs) {
-            try {
-              const fn = new Function('config', 'socket', newCfg.customJs);
-              fn(config, socket);
-            } catch (err) {
-              console.error('[Overlay Custom JS Live Error]:', err);
-            }
-          }
         }
 
         applyVisualConfig();
@@ -3280,7 +3307,7 @@
             <div class="overlay-header">
               ${platformTagHtml}
               ${badgesHtml ? `<span class="overlay-badges-container">${badgesHtml}</span>` : ''}
-              <span class="overlay-author-name" style="color: var(--author-custom, ${escapeHtml(authorColor)});${item.platform === 'twitch' && config.useTwitchColors !== false && !isV2Theme && !['manga', 'sakura'].includes(config.theme) ? ' color: ' + escapeHtml(authorColor) + ' !important;' : ''}">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color: var(--author-custom, ${escapeHtml(authorColor)});${item.platform === 'twitch' && config.useTwitchColors !== false && !isV2Theme && !document.body.matches('.theme-manga, .theme-sakura') ? ' color: ' + escapeHtml(authorColor) + ' !important;' : ''}">${escapeHtml(authorName)}</span>
               ${item.isRedeem ? '' : ''}
             </div>
             <div class="overlay-text ${item.isRedeem ? 'is-redeem bubble-pink' : ''}">${replyHtml}${redeemPrefix}<span class="overlay-message-content">${textHtml}</span></div>
@@ -3462,7 +3489,7 @@
           }
         }
 
-        const isPaperOrLight = document.body.classList.contains('theme-paper') || document.body.classList.contains('theme-light') || config.theme === 'paper' || config.theme === 'light' || config.theme === 'manga' || config.theme === 'sakura';
+        const isPaperOrLight = document.body.classList.contains('theme-paper') || document.body.classList.contains('theme-light') || config.theme === 'paper' || config.theme === 'light' || document.body.matches('.theme-manga, .theme-sakura');
         if (isPaperOrLight) {
           if (!customAlertTextColor || customAlertTextColor.toLowerCase() === '#ffffff' || customAlertTextColor.toLowerCase() === '#fff') {
             customAlertTextColor = null; // Biarkan CSS kontras tinggi yang menghiasinya
@@ -3483,14 +3510,14 @@
             ? `💠 ${escapeHtml(authorName)} redeemed ${escapeHtml(detail)}: <i class="redeem-msg">${escapeHtml(msg)}</i>`
             : `💠 ${escapeHtml(authorName)} redeemed ${escapeHtml(detail)}`;
           if (config.alertRedeemText) {
-            formattedText = config.alertRedeemText.replace(/{author}|{user}/gi, escapeHtml(authorName)).replace(/{detail}|{reward}/gi, escapeHtml(detail)).replace(/{message}/gi, escapeHtml(msg));
+            formattedText = escapeHtml(config.alertRedeemText).replace(/{author}|{user}/gi, escapeHtml(authorName)).replace(/{detail}|{reward}/gi, escapeHtml(detail)).replace(/{message}/gi, escapeHtml(msg));
           }
           bodyContent = `
             <div class="overlay-header">
               ${platformTagHtml}
               ${badgesHtml}
               
-              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !['manga', 'sakura'].includes(config.theme) ? '!important' : ''};">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura') ? '!important' : ''};">${escapeHtml(authorName)}</span>
             </div>
             <div class="overlay-event-title" ${customAlertTextColor ? `style="color:${escapeHtml(customAlertTextColor)};"` : ''}>${escapeHtml(customTitle)}${customDetail ? ` • ${escapeHtml(customDetail)}` : ''}</div>
             <div class="overlay-text is-redeem bubble-pink" style="font-style: italic; ${customAlertTextColor ? `color:${escapeHtml(customAlertTextColor)};` : ''}">${formattedText}</div>
@@ -3548,7 +3575,7 @@
           bodyContent = `
             <div class="overlay-header">
               ${platformTagHtml}
-              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !['manga', 'sakura'].includes(config.theme) ? '!important' : ''};">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura') ? '!important' : ''};">${escapeHtml(authorName)}</span>
             </div>
             <div class="overlay-event-title" ${customAlertTextColor ? `style="color:${escapeHtml(customAlertTextColor)};"` : ''}>${escapeHtml(customTitle)}${customDetail ? ` • ${escapeHtml(customDetail)}` : ''}</div>
             ${displayMsg ? `<div class="overlay-text" style="font-style:italic; ${customAlertTextColor ? `color:${escapeHtml(customAlertTextColor)};` : ''}">"${escapeHtml(displayMsg)}"</div>` : ''}
@@ -3619,6 +3646,7 @@
         socket.on('channels_updated', () => { setTimeout(() => { try { location.reload(); } catch (e) {} }, 800); });
 
       socket.on('connect', () => {
+        socket.emit('watch_overlay', profileId);
         // Subscribe to configured channels
         const payload = socket._pendingChannelUpdate || {
           overlayId: profileId,
@@ -3671,6 +3699,7 @@
 
       // Listen for live preview simulations and config updates from Overlay Studio
       window.addEventListener('message', (e) => {
+        if (e.origin !== window.location.origin) return; // tolak pesan dari situs lain
         if (!e.data) return;
         if (e.data.type === 'clear_messages') {
           if (container) {
@@ -3746,15 +3775,9 @@
         }
       }, 60000);
 
-      // Execute Custom JS safely
-      if (config.customJs) {
-        try {
-          const fn = new Function('config', 'socket', config.customJs);
-          fn(config, socket);
-        } catch (err) {
-          console.error('[Overlay Custom JS Error]:', err);
-        }
-      }
+      // Dijalankan paling akhir, setelah socket dan container siap
+      themeJsReady = true;
+      syncThemeJs(config.theme);
     });
   </script>
 </body>

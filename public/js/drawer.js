@@ -58,7 +58,7 @@
         </a>
 
         <button id="drawerBtnSetup" class="drawer-nav-item" type="button">
-          <div class="drawer-icon-wrap" style="color:#a855f7; background:rgba(168,85,247,0.12);">
+          <div class="drawer-icon-wrap" style="color:var(--violet-text); background:rgba(168,85,247,0.12);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
             </svg>
@@ -75,7 +75,7 @@
         <div class="drawer-section-title">OBS TOOLS</div>
 
         <a href="/dock" target="_blank" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:#06b6d4; background:rgba(6,182,212,0.12);">
+          <div class="drawer-icon-wrap" style="color:var(--info-text); background:rgba(6,182,212,0.12);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10z"/>
             </svg>
@@ -87,7 +87,7 @@
         </a>
 
         <a href="/viewers" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:#38bdf8; background:rgba(56,189,248,0.12);">
+          <div class="drawer-icon-wrap" style="color:var(--info-text); background:rgba(56,189,248,0.12);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
@@ -100,13 +100,13 @@
         </a>
 
         <a href="/social-rotator" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:#a855f7; background:rgba(168,85,247,0.14);">
+          <div class="drawer-icon-wrap" style="color:var(--violet-text); background:rgba(168,85,247,0.14);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
             </svg>
           </div>
           <div class="drawer-nav-text">
-            <span class="drawer-nav-label">Social Media Rotator <span style="font-size:0.62rem; background:rgba(168,85,247,0.2); color:#a855f7; padding:1px 5px; border-radius:4px; font-weight:800; margin-left:4px;">NEW</span></span>
+            <span class="drawer-nav-label">Social Media Rotator</span>
             <span class="drawer-nav-desc">Rotator akun sosial media animasi untuk OBS</span>
           </div>
         </a>
@@ -126,13 +126,12 @@
 
       <!-- Section: Widget TikTok LIVE -->
       <div class="drawer-section">
-        <div class="drawer-section-title" style="color:#fe2c55; display:flex; align-items:center; gap:6px;">
+        <div class="drawer-section-title" style="color:var(--pink-text); display:flex; align-items:center; gap:6px;">
           <span>WIDGET TIKTOK LIVE</span>
-          <span style="font-size:0.62rem; background:rgba(254,44,85,0.15); color:#fe2c55; padding:1px 6px; border-radius:4px; font-weight:800;">NEW</span>
         </div>
 
         <a href="/tiktok-widgets" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:#fe2c55; background:rgba(254,44,85,0.12);">
+          <div class="drawer-icon-wrap" style="color:var(--pink-text); background:rgba(254,44,85,0.12);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.4a6.33 6.33 0 0 0-.86-.06A6.34 6.34 0 0 0 3.1 15.68a6.34 6.34 0 0 0 10.82 4.48c.03-.03.06-.06.09-.1V10.74a8.27 8.27 0 0 0 5.58 2.18V9.47a4.86 4.86 0 0 1-3.77-2.78z"/>
             </svg>
@@ -173,7 +172,7 @@
         </button>
 
         <a href="/privacy" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.12);">
+          <div class="drawer-icon-wrap" style="color:var(--ok-text); background:rgba(16,185,129,0.12);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
             </svg>
@@ -299,7 +298,7 @@
       modal.innerHTML = `
         <div class="modal-content modal-donate-content">
           <div class="modal-header">
-            <div class="modal-title" style="color: #f59e0b; display:flex; align-items:center; gap:8px;">
+            <div class="modal-title" style="color: var(--warn-text); display:flex; align-items:center; gap:8px;">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
               </svg>
@@ -316,7 +315,7 @@
             </p>
             <div style="background:var(--surface-soft, rgba(255,255,255,0.05)); border:1px dashed var(--hairline, rgba(255,255,255,0.1)); border-radius:12px; padding:16px; margin-bottom:20px; display:flex; flex-direction:column; align-items:center; gap:8px;">
               <span style="font-weight:700; color:var(--ink, #fff);">Traktir Kopi via SociaBuzz / QRIS</span>
-              <span style="font-size:0.8rem; color:#10b981; font-weight:600;">Gopay • OVO • Dana • ShopeePay • BCA</span>
+              <span style="font-size:0.8rem; color:var(--ok-text); font-weight:600;">Gopay • OVO • Dana • ShopeePay • BCA</span>
               <a href="https://sociabuzz.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top:8px; display:inline-flex; align-items:center; gap:6px; background:#f59e0b; border-color:#f59e0b; color:#000; font-weight:800; padding:10px 24px; border-radius:10px; text-decoration:none;">
                 ☕ Kirim Dukungan
               </a>

@@ -388,7 +388,7 @@
     :root[data-theme="dark"] .brand-badge-glow {
       background: #18181b !important;
       border-color: #27272a !important;
-      color: #94a3b8 !important;
+      color: var(--mute) !important;
     }
     :root[data-theme="dark"] .nav-btn {
       background: #18181b !important;
@@ -418,13 +418,13 @@
     :root[data-theme="dark"] .hero-tag {
       background: #18181b !important;
       border-color: #27272a !important;
-      color: #38bdf8 !important;
+      color: var(--info-text) !important;
     }
     :root[data-theme="dark"] .hero-text h1 {
       color: #f8fafc !important;
     }
     :root[data-theme="dark"] .hero-text p {
-      color: #94a3b8 !important;
+      color: var(--mute) !important;
     }
 
     /* Kanban Board & Columns */
@@ -459,7 +459,7 @@
       color: #f8fafc !important;
     }
     :root[data-theme="dark"] .card-desc {
-      color: #94a3b8 !important;
+      color: var(--mute) !important;
     }
     :root[data-theme="dark"] .card-footer {
       border-top-color: #27272a !important;
@@ -474,32 +474,32 @@
       border-color: #27272a !important;
     }
     :root[data-theme="dark"] .cat-tag.twitch {
-      color: #c084fc !important;
+      color: var(--violet-text) !important;
       background: rgba(168, 85, 247, 0.12) !important;
       border-color: rgba(168, 85, 247, 0.3) !important;
     }
     :root[data-theme="dark"] .cat-tag.youtube {
-      color: #f87171 !important;
+      color: var(--danger-text) !important;
       background: rgba(239, 68, 68, 0.12) !important;
       border-color: rgba(239, 68, 68, 0.3) !important;
     }
     :root[data-theme="dark"] .cat-tag.tiktok {
-      color: #38bdf8 !important;
+      color: var(--info-text) !important;
       background: rgba(56, 189, 248, 0.12) !important;
       border-color: rgba(56, 189, 248, 0.3) !important;
     }
     :root[data-theme="dark"] .cat-tag.overlay {
-      color: #fbbf24 !important;
+      color: var(--warn-text) !important;
       background: rgba(245, 158, 11, 0.12) !important;
       border-color: rgba(245, 158, 11, 0.3) !important;
     }
     :root[data-theme="dark"] .cat-tag.core {
-      color: #34d399 !important;
+      color: var(--ok-text) !important;
       background: rgba(16, 185, 129, 0.12) !important;
       border-color: rgba(16, 185, 129, 0.3) !important;
     }
     :root[data-theme="dark"] .cat-tag.general {
-      color: #cbd5e1 !important;
+      color: var(--body) !important;
       background: #27272a !important;
       border-color: #3f3f46 !important;
     }
@@ -533,13 +533,13 @@
       border-bottom-color: #27272a !important;
     }
     :root[data-theme="dark"] .modal-close {
-      color: #94a3b8 !important;
+      color: var(--mute) !important;
     }
     :root[data-theme="dark"] .modal-close:hover {
       color: #f8fafc !important;
     }
     :root[data-theme="dark"] .channel-label {
-      color: #94a3b8 !important;
+      color: var(--mute) !important;
     }
     :root[data-theme="dark"] .modal-content input,
     :root[data-theme="dark"] .modal-content select,
@@ -574,6 +574,7 @@
     })();
   </script>
 
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
 
@@ -638,7 +639,7 @@
       <section class="kanban-column todo">
         <div class="column-header">
           <div class="column-title-group">
-            <span style="color:#818cf8;">📋</span>
+            <span style="color:var(--accent-text);">📋</span>
             <span data-i18n="feat_col_todo">TODO / Rencana Fitur</span>
           </div>
           <span id="badgeCountTodo" class="column-badge">0</span>
@@ -652,7 +653,7 @@
       <section class="kanban-column in_progress">
         <div class="column-header">
           <div class="column-title-group">
-            <span style="color:#f59e0b;">⚡</span>
+            <span style="color:var(--warn-text);">⚡</span>
             <span data-i18n="feat_col_in_progress">Sedang Dikerjakan</span>
           </div>
           <span id="badgeCountInProgress" class="column-badge">0</span>
@@ -666,7 +667,7 @@
       <section class="kanban-column done">
         <div class="column-header">
           <div class="column-title-group">
-            <span style="color:#10b981;">✅</span>
+            <span style="color:var(--ok-text);">✅</span>
             <span data-i18n="feat_col_done">Selesai & Rilis</span>
           </div>
           <span id="badgeCountDone" class="column-badge">0</span>
@@ -720,7 +721,7 @@
       function formatDate(ts) {
         if (!ts) return '';
         const d = new Date(ts);
-        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        return d.toLocaleDateString(localStorage.getItem('streampulse_lang') === 'en' ? 'en-US' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
       }
 
       async function fetchFeedback() {
@@ -746,15 +747,15 @@
           <div class="card-top">
             <div style="display:flex; align-items:center; gap:6px;">
               <span class="cat-tag ${catClass}">${item.category || 'General'}</span>
-              ${item.pinned ? '<span style="font-size:0.65rem; color:#f59e0b; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); border-radius:4px; padding:1px 5px; font-weight:700;">⭐ Unggulan</span>' : ''}
+              ${item.pinned ? '<span style="font-size:0.65rem; color:var(--warn-text); background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); border-radius:4px; padding:1px 5px; font-weight:700;">⭐ Unggulan</span>' : ''}
             </div>
             <span style="font-size:0.68rem; color:var(--text-tertiary); font-family:var(--font-mono);">${formatDate(item.createdAt)}</span>
           </div>
           <div class="card-title">${escapeHtml(item.title)}</div>
           <div class="card-desc">${escapeHtml(item.description)}</div>
           ${item.adminNote ? `
-            <div class="card-admin-note" style="margin-top:8px; padding:6px 10px; background:rgba(99,102,241,0.1); border-left:2px solid #818cf8; border-radius:0 4px 4px 0; font-size:0.75rem; color:#c7d2fe;">
-              <strong style="color:#818cf8;">💬 Catatan Pengembang:</strong> ${escapeHtml(item.adminNote)}
+            <div class="card-admin-note" style="margin-top:8px; padding:6px 10px; background:rgba(99,102,241,0.1); border-left:2px solid #818cf8; border-radius:0 4px 4px 0; font-size:0.75rem; color:var(--accent-text);">
+              <strong style="color:var(--accent-text);">💬 Catatan Pengembang:</strong> ${escapeHtml(item.adminNote)}
             </div>
           ` : ''}
           <div class="card-footer">

@@ -440,7 +440,7 @@
         if (!widgetContainer) return;
 
         const total = getTotalViewers();
-        const labelText = optLabel ? `<span class="viewer-label">${optLabel}</span>` : '';
+        const labelText = optLabel ? `<span class="viewer-label">${String(optLabel).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span>` : '';
 
         if (optLayout === 'pills') {
           widgetContainer.innerHTML = `
@@ -642,6 +642,7 @@
 
         // Demo / simulation listener from preview parent
         window.addEventListener('message', (event) => {
+          if (event.origin !== window.location.origin) return; // tolak pesan dari situs lain
           if (event.data && event.data.type === 'SIMULATE_VIEWERS') {
             viewerCounts = { ...viewerCounts, ...event.data.counts };
             updateDOM();

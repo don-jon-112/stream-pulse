@@ -317,7 +317,7 @@ body {
 }
 :root[data-theme="dark"] .brand-badge.badge-studio,
 body.dark-mode .brand-badge.badge-studio {
-  color: #fbbf24;
+  color: var(--warn-text);
 }
 
 .brand-badge.badge-roadmap {
@@ -328,13 +328,13 @@ body.dark-mode .brand-badge.badge-studio {
 
 .brand-badge.badge-privacy {
   background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
+  color: var(--ok-text);
   border-color: rgba(16, 185, 129, 0.3);
 }
 
 .brand-badge.badge-viewers {
   background: rgba(6, 182, 212, 0.15);
-  color: #06b6d4;
+  color: var(--info-text);
   border-color: rgba(6, 182, 212, 0.3);
 }
 
@@ -796,7 +796,7 @@ body.dark-mode .brand-badge.badge-studio {
   padding: 8px 14px;
   border-radius: 8px;
   background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  color: var(--danger-text);
   border: 1px solid rgba(239, 68, 68, 0.25);
   font-size: 0.8rem;
   font-weight: 700;
@@ -1216,7 +1216,7 @@ body.hide-avatars .chat-item {
 #btnToggleAvatars.active {
   background: rgba(16, 185, 129, 0.2);
   border-color: #10b981;
-  color: #34d399;
+  color: var(--ok-text);
 }
 
 /* ==========================================================================
@@ -2326,7 +2326,7 @@ body.obs-mode #exitObsBtn {
 }
 
 .demo-btn {
-  background: #ffffff;
+  background: var(--surface-card);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-full);
   padding: 8px 12px;
@@ -3091,18 +3091,18 @@ body.dark-mode {
 }
 
 :root[data-theme="dark"] .mob-nav-item {
-  color: #94a3b8;
+  color: var(--mute);
 }
 
 :root[data-theme="dark"] .mob-nav-item.active {
-  color: #38bdf8 !important;
+  color: var(--info-text) !important;
 }
 
 :root[data-theme="dark"] .btn-icon,
 :root[data-theme="dark"] .filter-btn {
   background: #1c1f2b !important;
   border-color: #353b4e !important;
-  color: #cbd5e1 !important;
+  color: var(--body) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
 }
 
@@ -3148,7 +3148,7 @@ body.dark-mode {
 :root[data-theme="dark"] .btn-icon.active {
   background: rgba(99, 102, 241, 0.25) !important;
   border-color: #818cf8 !important;
-  color: #c7d2fe !important;
+  color: var(--accent-text) !important;
 }
 
 :root[data-theme="dark"] .density-toggle,
@@ -3160,7 +3160,7 @@ body.dark-mode {
 }
 
 :root[data-theme="dark"] .density-btn {
-  color: #94a3b8 !important;
+  color: var(--mute) !important;
 }
 
 :root[data-theme="dark"] .density-btn.active {
@@ -3354,7 +3354,7 @@ body.dark-mode .sp-toast.toast-error {
 
 :root[data-theme="dark"] .sp-toast.toast-error span:first-child,
 body.dark-mode .sp-toast.toast-error span:first-child {
-  color: #ff5f56 !important;
+  color: var(--danger-text) !important;
 }
 
 :root[data-theme="dark"] .sp-toast.toast-info,
@@ -3365,7 +3365,7 @@ body.dark-mode .sp-toast.toast-info {
 
 :root[data-theme="dark"] .sp-toast.toast-info span:first-child,
 body.dark-mode .sp-toast.toast-info span:first-child {
-  color: #38bdf8 !important;
+  color: var(--info-text) !important;
 }
 
 :root[data-theme="dark"] .sp-popup-card,
@@ -3383,7 +3383,7 @@ body.dark-mode .sp-popup-title {
 
 :root[data-theme="dark"] .sp-popup-body,
 body.dark-mode .sp-popup-body {
-  color: #94a3b8 !important;
+  color: var(--mute) !important;
 }
 
 :root[data-theme="dark"] .sp-popup-input,
@@ -3420,7 +3420,7 @@ body.dark-mode .sp-popup-icon-wrap {
 .btn-wizard-pill {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(56, 189, 248, 0.15)) !important;
   border: 1px solid rgba(16, 185, 129, 0.35) !important;
-  color: #10b981 !important;
+  color: var(--ok-text) !important;
   font-weight: 700 !important;
   padding: 6px 14px !important;
   border-radius: 9999px !important;
@@ -3517,7 +3517,7 @@ body.dark-mode .sp-popup-icon-wrap {
 }
 .wizard-step-tab.active .step-num {
   background: var(--primary, #6366f1);
-  color: #ffffff;
+  color: var(--on-primary);
   border-color: var(--primary, #6366f1);
   box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
 }
@@ -3762,7 +3762,7 @@ body.dark-mode .sp-popup-icon-wrap {
 }
 .wizard-theme-card.active .wiz-theme-radio {
   background: var(--primary, #6366f1);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 /* Step 3 OBS Box */
@@ -3830,7 +3830,7 @@ body.dark-mode .sp-popup-icon-wrap {
   height: 20px;
   border-radius: 50%;
   background: var(--primary, #6366f1);
-  color: #fff;
+  color: var(--on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3890,4 +3890,28 @@ body.dark-mode .sp-popup-icon-wrap {
 :root[data-theme="dark"] .wizard-step-tab.active .step-num {
   background: #6366f1 !important;
   color: #fff !important;
+}
+/* Warna teks aksen: versi gelap di latar terang, versi terang di latar gelap */
+:root {
+  --warn-text: #b45309;
+  --info-text: #0e7490;
+  --ok-text: #047857;
+  --danger-text: #b91c1c;
+  --accent-text: #4338ca;
+  --violet-text: #7e22ce;
+  --pink-text: #be123c;
+}
+:root[data-theme="dark"] {
+  --warn-text: #fbbf24;
+  --info-text: #67e8f9;
+  --ok-text: #34d399;
+  --danger-text: #fca5a5;
+  --accent-text: #c7d2fe;
+  --violet-text: #c084fc;
+  --pink-text: #fb7185;
+}
+
+/* Preview overlay harus tetap tembus pandang di mode gelap */
+iframe {
+  color-scheme: normal;
 }

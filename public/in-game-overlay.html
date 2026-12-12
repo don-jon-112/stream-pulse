@@ -440,6 +440,7 @@
       transform: translateX(-50%) translateY(-4px);
     }
   </style>
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
   <div class="hud-window unlocked" id="hud-window">
@@ -943,6 +944,7 @@
 
       // Handle callback Twitch OAuth dari popup
       window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin && !window.Capacitor) return; // tolak pesan dari situs lain
         if (event.data && event.data.type === 'TWITCH_AUTH_SUCCESS') {
           const { twitch, displayName, avatar, token } = event.data;
           console.log(`[HUD] Twitch OAuth Berhasil: ${twitch} (${displayName})`);
@@ -1085,29 +1087,34 @@
       }
 
       // Render Chat Message
+      function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
       socket.on('new_chat', (chat) => {
         if (!chat) return;
         const msgDiv = document.createElement('div');
         msgDiv.className = 'chat-msg';
+        msgDiv.dataset.noI18n = '';
 
         const authorName = (chat.author && (chat.author.nickname || chat.author.name || chat.author.username)) || 'Anon';
         const pIcon = getPlatformSvg(chat.platform);
 
-        let content = chat.text || '';
+        let content = esc(chat.text);
         // Jika ada formatted messageParts (emotes)
         if (Array.isArray(chat.messageParts) && chat.messageParts.length > 0) {
           content = chat.messageParts.map(p => {
             if (p.type === 'emoji' && p.url) {
-              return `<img class="chat-emote" src="${p.url}" alt="${p.alt || ''}">`;
+              return `<img class="chat-emote" src="${esc(p.url)}" alt="${esc(p.alt)}">`;
             }
-            return p.text || '';
+            return esc(p.text);
           }).join('');
         }
 
         msgDiv.innerHTML = `
           <div class="msg-header">
             ${pIcon}
-            <span class="msg-author">${authorName}:</span>
+            <span class="msg-author">${esc(authorName)}:</span>
           </div>
           <div class="msg-text">${content}</div>
         `;
@@ -1124,15 +1131,15 @@
         evtDiv.className = `event-msg ${isGift ? 'tiktok-gift' : ''} ${isSuperchat ? 'superchat' : ''} ${isRedeem ? 'twitch-redeem' : ''}`;
 
         const pIcon = getPlatformSvg(evt.platform);
-        const badgeText = evt.badge ? `<span style="font-size:9px; background:rgba(255,255,255,0.2); padding:1px 4px; border-radius:3px; margin-left:4px;">${evt.badge}</span>` : '';
+        const badgeText = evt.badge ? `<span style="font-size:9px; background:rgba(255,255,255,0.2); padding:1px 4px; border-radius:3px; margin-left:4px;">${esc(evt.badge)}</span>` : '';
 
         evtDiv.innerHTML = `
           <div class="event-title">
             ${pIcon}
-            <span>${evt.title || 'Event Baru'}</span>
+            <span>${esc(evt.title || 'Event Baru')}</span>
             ${badgeText}
           </div>
-          <div class="event-detail">${evt.author || 'User'}: ${evt.detail || ''}</div>
+          <div class="event-detail">${esc(evt.author || 'User')}: ${esc(evt.detail)}</div>
         `;
         appendItem(evtDiv);
       });

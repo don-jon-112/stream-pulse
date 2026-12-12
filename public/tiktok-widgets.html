@@ -441,7 +441,7 @@
       grid-column: 1 / -1;
     }
     .btn-sim-danger {
-      color: #ef4444;
+      color: var(--danger-text);
       border-color: rgba(239, 68, 68, 0.3);
     }
     .btn-sim-danger:hover {
@@ -634,6 +634,7 @@
       transform: translateY(0);
     }
   </style>
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
 
@@ -796,7 +797,7 @@
                     <span class="tt-side-sub">Target Penonton Live</span>
                   </div>
                 </div>
-                <span class="tt-tab-badge" style="background:rgba(16,185,129,0.15); color:#10b981;">Penonton</span>
+                <span class="tt-tab-badge" style="background:rgba(16,185,129,0.15); color:var(--ok-text);">Penonton</span>
               </button>
               <button class="tt-tab-btn tt-side-item" data-widget="goal-gift" type="button">
                 <div class="tt-side-item-main">
@@ -806,7 +807,7 @@
                     <span class="tt-side-sub">Target Koin Hadiah</span>
                   </div>
                 </div>
-                <span class="tt-tab-badge" style="background:rgba(245,158,11,0.15); color:#f59e0b;">Koin</span>
+                <span class="tt-tab-badge" style="background:rgba(245,158,11,0.15); color:var(--warn-text);">Koin</span>
               </button>
             </div>
           </div>
@@ -1027,6 +1028,10 @@
       }
 
       // Check User Token and Channel for OBS Browser Source URL
+      function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
       function getTikTokAuthInfo() {
         const urlP = new URLSearchParams(window.location.search);
         let token = urlP.get('token') || localStorage.getItem('streampulse_user_token') || '';
@@ -1097,9 +1102,9 @@
         const obsAuthBadge = document.getElementById('obsAuthBadge');
         if (obsAuthBadge) {
           if (channel) {
-            obsAuthBadge.innerHTML = `<span style="color:#10b981;">🟢 TikTok: <strong>@${channel}</strong></span> ${token ? '<span style="opacity:0.75; font-size:0.7rem;">(Token Aktif)</span>' : ''}`;
+            obsAuthBadge.innerHTML = `<span style="color:var(--ok-text);">🟢 TikTok: <strong>@${esc(channel)}</strong></span> ${token ? '<span style="opacity:0.75; font-size:0.7rem;">(Token Aktif)</span>' : ''}`;
           } else {
-            obsAuthBadge.innerHTML = `<span style="color:#f59e0b;">⚠️ Belum ada channel TikTok di <a href="/" style="color:var(--tt-pink); text-decoration:underline;">Beranda</a></span>`;
+            obsAuthBadge.innerHTML = `<span style="color:var(--warn-text);">⚠️ Belum ada channel TikTok di <a href="/" style="color:var(--tt-pink); text-decoration:underline;">Beranda</a></span>`;
           }
         }
 
@@ -1493,7 +1498,7 @@
                 <span>🔥</span>
                 <span>+${stepVal * 5} ${labelMap[type]}</span>
               </button>
-              <button class="btn-sim" id="btnGoalFinish" style="background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.4); color:#10b981;">
+              <button class="btn-sim" id="btnGoalFinish" style="background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.4); color:var(--ok-text);">
                 <span>🎉</span>
                 <span>Capai 100% Target (Rayakan!)</span>
               </button>
@@ -1666,7 +1671,7 @@
                 <label class="form-label">Pencocokan Ikon Hadiah Asli</label>
                 <div class="form-desc">Ikon fisik bola toples otomatis cocok dengan gift TikTok asli (Rose, Donut, Coffee, Whale, Lion + Gambar Resmi)</div>
                 <div style="margin-top:6px;">
-                  <span class="obs-res-badge" style="color:#10b981; border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.1); padding:8px 12px; font-size:0.82rem;">
+                  <span class="obs-res-badge" style="color:var(--ok-text); border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.1); padding:8px 12px; font-size:0.82rem;">
                     ✅ Exact Gift Match & CDN Picture Active
                   </span>
                 </div>
@@ -1706,7 +1711,7 @@
                 <label class="form-label">Pop-up Profil Penonton Spam</label>
                 <div class="form-desc">Kartu foto profil melayang saat penonton spam tap layar</div>
                 <div style="margin-top:6px;">
-                  <span class="obs-res-badge" style="color:#fe2c55; border-color:rgba(254,44,85,0.3); background:rgba(254,44,85,0.1); padding:8px 12px; font-size:0.82rem;">
+                  <span class="obs-res-badge" style="color:var(--pink-text); border-color:rgba(254,44,85,0.3); background:rgba(254,44,85,0.1); padding:8px 12px; font-size:0.82rem;">
                     ❤️ Avatar Burst Throttled Active
                   </span>
                 </div>
@@ -1717,7 +1722,7 @@
               <label class="form-label">Mode Anti-Lag (Spam Safe)</label>
               <div class="form-desc">Sprite heart pre-rendered tanpa shadowBlur CPU bottleneck, aman saat serbuan like ribuan tap bertubi-tubi</div>
               <div style="margin-top:6px;">
-                <span class="obs-res-badge" style="color:#10b981; border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.1); padding:8px 12px; font-size:0.82rem;">
+                <span class="obs-res-badge" style="color:var(--ok-text); border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.1); padding:8px 12px; font-size:0.82rem;">
                   ⚡ 60 FPS Locked Sprite Engine
                 </span>
               </div>
@@ -1835,7 +1840,7 @@
               <div class="form-group">
                 <label class="form-label">Judul Kustom Bar (Goal Title)</label>
                 <div class="form-desc">Teks judul yang ditampilkan di atas progress bar</div>
-                <input type="text" class="form-control" id="cfgGoalTitleInput" placeholder="Misal: TARGET 10K LIKES" value="${g.title}">
+                <input type="text" class="form-control" id="cfgGoalTitleInput" placeholder="Misal: TARGET 10K LIKES" value="${esc(g.title)}">
               </div>
             </div>
           `;

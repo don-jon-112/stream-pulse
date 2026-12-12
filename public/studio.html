@@ -463,7 +463,7 @@
     }
 
     .form-input::placeholder {
-      color: #94a3b8;
+      color: var(--mute);
     }
 
     .form-select option, .form-select optgroup {
@@ -729,7 +729,7 @@
       background: rgba(16, 185, 129, 0.08);
     }
     .btn-slot-copy-link:hover {
-      color: #10b981;
+      color: var(--ok-text);
       border-color: #34d399;
       background: rgba(16, 185, 129, 0.16);
     }
@@ -752,19 +752,19 @@
       padding: 5px 7px;
     }
     .btn-slot-delete:hover {
-      color: #ef4444;
+      color: var(--danger-text);
       border-color: #f87171;
       background: rgba(239, 68, 68, 0.16);
     }
 
     /* Dark Mode nuances */
     :root[data-theme="dark"] .btn-slot-rename {
-      color: #cbd5e1;
+      color: var(--body);
       border-color: rgba(148, 163, 184, 0.22);
       background: rgba(255, 255, 255, 0.05);
     }
     :root[data-theme="dark"] .btn-slot-rename:hover {
-      color: #c7d2fe;
+      color: var(--accent-text);
       border-color: rgba(129, 140, 248, 0.6);
       background: rgba(99, 102, 241, 0.2);
     }
@@ -789,7 +789,7 @@
       background: rgba(14, 165, 233, 0.22);
     }
     :root[data-theme="dark"] .btn-slot-delete {
-      color: #fca5a5;
+      color: var(--danger-text);
       border-color: rgba(248, 113, 113, 0.28);
       background: rgba(239, 68, 68, 0.1);
     }
@@ -1245,7 +1245,7 @@
     }
 
     :root[data-theme="dark"] .btn-preview-fit {
-      color: #38bdf8 !important;
+      color: var(--info-text) !important;
       border-color: rgba(56, 189, 248, 0.5) !important;
       background: rgba(56, 189, 248, 0.1) !important;
     }
@@ -1270,6 +1270,7 @@
     })();
   </script>
 
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
 
@@ -1405,7 +1406,7 @@
       
       <!-- 0. GUEST LOCKED BANNER (Ditampilkan saat pengguna belum login) -->
       <div id="guestOverlayLockedCard" style="display:none; background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.3); border-radius:var(--radius-md); padding:16px;">
-        <div class="box-title" style="color:#f87171;" data-i18n="studio_guest_lock_title">
+        <div class="box-title" style="color:var(--danger-text);" data-i18n="studio_guest_lock_title">
           🔒 OBS Overlay Cloud Manager Terkunci
         </div>
         <p class="box-desc" style="color:var(--ink); margin-top:6px; line-height:1.5;" data-i18n-html="studio_guest_lock_desc">
@@ -1448,7 +1449,7 @@
           <span style="font-size:0.75rem; color:var(--text-secondary);" data-i18n="studio_editing_badge">Sedang Mengedit:</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <span id="activeOverlayNameBadge" style="font-size:0.82rem; font-weight:700; color:var(--ink); display:none;"></span>
-            <span id="activeOverlayIdBadge" style="font-family:var(--font-mono); font-size:0.8rem; font-weight:800; color:#fbbf24; background:rgba(245,158,11,0.15); padding:2px 8px; border-radius:6px; border:1px solid rgba(245,158,11,0.3);">default</span>
+            <span id="activeOverlayIdBadge" style="font-family:var(--font-mono); font-size:0.8rem; font-weight:800; color:var(--warn-text); background:rgba(245,158,11,0.15); padding:2px 8px; border-radius:6px; border:1px solid rgba(245,158,11,0.3);">default</span>
           </div>
         </div>
 
@@ -1493,7 +1494,7 @@
               <span>💾 Terapkan ke Preview</span>
             </button>
           </div>
-          <span id="channelSyncStatus" style="font-size:0.72rem; color:#10b981; font-weight:700;" data-i18n="status_channel_synced">🔒 Terkunci (Sinkron Akun OBS)</span>
+          <span id="channelSyncStatus" style="font-size:0.72rem; color:var(--ok-text); font-weight:700;" data-i18n="status_channel_synced">🔒 Terkunci (Sinkron Akun OBS)</span>
         </div>
       </div>
 
@@ -1501,7 +1502,7 @@
       <div class="studio-card">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--hairline); padding-bottom:8px;">
           <div class="section-title" style="border-bottom:none; padding-bottom:0;" data-i18n="sec_visual">🎨 Gaya & Tampilan Chat</div>
-          <button type="button" id="btnResetVisualsSection" class="btn-icon" style="font-size:0.72rem; padding:4px 8px; border-color:rgba(239, 68, 68, 0.4); color:#fca5a5;" title="Kembalikan tampilan visual ke nilai bawaan">
+          <button type="button" id="btnResetVisualsSection" class="btn-icon" style="font-size:0.72rem; padding:4px 8px; border-color:rgba(239, 68, 68, 0.4); color:var(--danger-text);" title="Kembalikan tampilan visual ke nilai bawaan">
             <span data-i18n="studio_btn_reset">🔄 Reset</span>
           </button>
         </div>
@@ -1623,11 +1624,11 @@
                 <input type="color" id="settingNeonTwitchColor" value="#9146ff" class="color-swatch-input" style="width:100%;">
               </div>
               <div>
-                <div style="font-size:0.72rem; font-weight:700; color:#ef4444; margin-bottom:2px;">YouTube</div>
+                <div style="font-size:0.72rem; font-weight:700; color:var(--danger-text); margin-bottom:2px;">YouTube</div>
                 <input type="color" id="settingNeonYtColor" value="#ef4444" class="color-swatch-input" style="width:100%;">
               </div>
               <div>
-                <div style="font-size:0.72rem; font-weight:700; color:#06b6d4; margin-bottom:2px;">TikTok</div>
+                <div style="font-size:0.72rem; font-weight:700; color:var(--info-text); margin-bottom:2px;">TikTok</div>
                 <input type="color" id="settingNeonTiktokColor" value="#ffffff" class="color-swatch-input" style="width:100%;">
               </div>
             </div>
@@ -1657,11 +1658,11 @@
                 <input type="color" id="settingAuthorTwitchColor" value="#a855f7" class="color-swatch-input" style="width:100%;">
               </div>
               <div>
-                <div style="font-size:0.72rem; font-weight:700; color:#ef4444; margin-bottom:2px;">YouTube</div>
+                <div style="font-size:0.72rem; font-weight:700; color:var(--danger-text); margin-bottom:2px;">YouTube</div>
                 <input type="color" id="settingAuthorYtColor" value="#ef4444" class="color-swatch-input" style="width:100%;">
               </div>
               <div>
-                <div style="font-size:0.72rem; font-weight:700; color:#06b6d4; margin-bottom:2px;">TikTok</div>
+                <div style="font-size:0.72rem; font-weight:700; color:var(--info-text); margin-bottom:2px;">TikTok</div>
                 <input type="color" id="settingAuthorTiktokColor" value="#ffffff" class="color-swatch-input" style="width:100%;">
               </div>
             </div>
@@ -1914,7 +1915,7 @@
 
         <!-- Twitch Section -->
         <div style="background: rgba(168, 85, 247, 0.05); border: 1px solid rgba(168, 85, 247, 0.2); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-          <div style="font-size:0.75rem; font-weight:800; color:#c084fc; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:6px;">
+          <div style="font-size:0.75rem; font-weight:800; color:var(--violet-text); text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:6px;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="#a855f7"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
             <span data-i18n="sec_twitch_settings">Pengaturan Twitch</span>
           </div>
@@ -1953,7 +1954,7 @@
 
           <!-- Kustomisasi Alert Streaming Twitch -->
           <div style="margin-top:8px; padding-top:10px; border-top:1px dashed rgba(168, 85, 247, 0.3);">
-            <div style="font-size:0.75rem; font-weight:800; color:#c084fc; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;" data-i18n="sec_alert_custom">
+            <div style="font-size:0.75rem; font-weight:800; color:var(--violet-text); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;" data-i18n="sec_alert_custom">
               🔔 Kustomisasi Alert Streaming (Twitch)
             </div>
             <div style="font-size:0.72rem; color:var(--text-tertiary); margin-bottom:10px; line-height:1.4;">
@@ -1962,7 +1963,7 @@
 
             <!-- Subscription Alert Customizer -->
             <div style="background:rgba(145,70,255,0.06); border:1px solid rgba(145,70,255,0.25); border-radius:var(--radius-sm); padding:10px; margin-bottom:8px;">
-              <div style="font-size:0.8rem; font-weight:800; color:#c084fc; margin-bottom:6px;">⭐ Subscription / Langganan</div>
+              <div style="font-size:0.8rem; font-weight:800; color:var(--violet-text); margin-bottom:6px;">⭐ Subscription / Langganan</div>
               <div class="alert-card-grid">
                 <div>
                   <label style="font-size:0.72rem; color:var(--text-secondary); display:block; margin-bottom:3px;">Background</label>
@@ -1994,7 +1995,7 @@
 
             <!-- Cheer / Bits Alert Customizer -->
             <div style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.25); border-radius:var(--radius-sm); padding:10px; margin-bottom:8px;">
-              <div style="font-size:0.8rem; font-weight:800; color:#fbbf24; margin-bottom:6px;">💎 Bits / Cheer Alert</div>
+              <div style="font-size:0.8rem; font-weight:800; color:var(--warn-text); margin-bottom:6px;">💎 Bits / Cheer Alert</div>
               <div class="alert-card-grid">
                 <div>
                   <label style="font-size:0.72rem; color:var(--text-secondary); display:block; margin-bottom:3px;">Background</label>
@@ -2026,7 +2027,7 @@
 
             <!-- Raid Alert Customizer -->
             <div style="background:rgba(244,63,94,0.06); border:1px solid rgba(244,63,94,0.25); border-radius:var(--radius-sm); padding:10px; margin-bottom:8px;">
-              <div style="font-size:0.8rem; font-weight:800; color:#fb7185; margin-bottom:6px;">🚀 Raid Alert</div>
+              <div style="font-size:0.8rem; font-weight:800; color:var(--pink-text); margin-bottom:6px;">🚀 Raid Alert</div>
               <div class="alert-card-grid">
                 <div>
                   <label style="font-size:0.72rem; color:var(--text-secondary); display:block; margin-bottom:3px;">Background</label>
@@ -2058,7 +2059,7 @@
 
             <!-- Channel Points Redeem Alert Customizer -->
             <div style="background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.25); border-radius:var(--radius-sm); padding:10px; margin-bottom:8px;">
-              <div style="font-size:0.8rem; font-weight:800; color:#34d399; margin-bottom:6px;">💠 Channel Points Redeem</div>
+              <div style="font-size:0.8rem; font-weight:800; color:var(--ok-text); margin-bottom:6px;">💠 Channel Points Redeem</div>
               <div class="alert-card-grid">
                 <div>
                   <label style="font-size:0.72rem; color:var(--text-secondary); display:block; margin-bottom:3px;">Background</label>
@@ -2096,7 +2097,7 @@
 
         <!-- YouTube Section -->
         <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-          <div style="font-size:0.75rem; font-weight:800; color:#f87171; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:6px;">
+          <div style="font-size:0.75rem; font-weight:800; color:var(--danger-text); text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:6px;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="#ef4444"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
             <span data-i18n="sec_yt_settings">Pengaturan YouTube</span>
           </div>
@@ -2118,7 +2119,7 @@
 
         <!-- TikTok Section -->
         <div style="background: rgba(6, 182, 212, 0.05); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-          <div style="font-size:0.75rem; font-weight:800; color:#22d3ee; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:6px;">
+          <div style="font-size:0.75rem; font-weight:800; color:var(--info-text); text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:6px;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="#06b6d4"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.4a6.33 6.33 0 0 0-.86-.06A6.34 6.34 0 0 0 3.1 15.68a6.34 6.34 0 0 0 10.82 4.48c.03-.03.06-.06.09-.1V10.74a8.27 8.27 0 0 0 5.58 2.18V9.47a4.86 4.86 0 0 1-3.77-2.78z"/></svg>
             <span data-i18n="sec_tiktok_settings">Integrasi TikTok LIVE</span>
           </div>
@@ -2158,7 +2159,7 @@
 
           <!-- Kustomisasi Warna & Alert Event TikTok -->
           <div style="margin-top:6px; padding-top:8px; border-top:1px dashed rgba(6, 182, 212, 0.3);">
-            <div style="font-size:0.75rem; font-weight:800; color:#22d3ee; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;" data-i18n="sec_tiktok_alert_colors">
+            <div style="font-size:0.75rem; font-weight:800; color:var(--info-text); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;" data-i18n="sec_tiktok_alert_colors">
               🎨 Kustomisasi Warna Event TikTok (Likes, Gift, Follow)
             </div>
             <div style="font-size:0.72rem; color:var(--text-tertiary); margin-bottom:8px; line-height:1.4;">
@@ -2167,7 +2168,7 @@
 
             <!-- 1. Likes Event Customizer -->
             <div style="background:rgba(244,63,94,0.06); border:1px solid rgba(244,63,94,0.25); border-radius:var(--radius-sm); padding:10px; margin-bottom:8px;">
-              <div style="font-size:0.8rem; font-weight:800; color:#fb7185; margin-bottom:6px;">❤️ TikTok Likes Event</div>
+              <div style="font-size:0.8rem; font-weight:800; color:var(--pink-text); margin-bottom:6px;">❤️ TikTok Likes Event</div>
               <div class="alert-card-grid">
                 <div>
                   <label style="font-size:0.72rem; color:var(--text-secondary); display:block; margin-bottom:3px;">Background</label>
@@ -2231,7 +2232,7 @@
 
             <!-- 3. Follow Event Customizer -->
             <div style="background:rgba(6,182,212,0.06); border:1px solid rgba(6,182,212,0.25); border-radius:var(--radius-sm); padding:10px;">
-              <div style="font-size:0.8rem; font-weight:800; color:#22d3ee; margin-bottom:6px;">➕ TikTok Follow Event</div>
+              <div style="font-size:0.8rem; font-weight:800; color:var(--info-text); margin-bottom:6px;">➕ TikTok Follow Event</div>
               <div class="alert-card-grid">
                 <div>
                   <label style="font-size:0.72rem; color:var(--text-secondary); display:block; margin-bottom:3px;">Background</label>
@@ -2266,19 +2267,17 @@
 
       <!-- 4. Custom CSS & JS Editor Card -->
       <div class="studio-card">
-        <div class="section-title" data-i18n="sec_custom_css">💻 Custom CSS & JS Editor</div>
+        <div class="section-title" data-i18n="sec_custom_css">💻 Custom CSS Editor</div>
         <p style="font-size:0.75rem; color:var(--text-tertiary); margin:0;" data-i18n="desc_custom_css">
           Ubah warna font, shadow, border radius, atau animasi sesuai gaya streaming Anda:
         </p>
         <textarea id="settingCustomCss" class="form-textarea" rows="10" placeholder="/* Masukkan CSS kustom Anda di sini */&#10;.overlay-item {&#10;  border-radius: 12px;&#10;}" data-i18n-ph="ph_custom_css"></textarea>
 
-        <div style="font-size:0.8rem; font-weight:700; color:var(--ink); margin-top:4px;" data-i18n="sec_custom_js">⚡ Custom JavaScript (Opsional)</div>
-        <textarea id="settingCustomJs" class="form-textarea" rows="6" placeholder="// Kode JS kustom yang dieksekusi saat overlay dimuat" data-i18n-ph="ph_custom_js"></textarea>
 
-        <!-- Single Save Reminder for Custom CSS & JS -->
-        <div style="margin-top:10px; padding:9px 12px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.25); border-radius:8px; font-size:0.75rem; color:#c7d2fe; display:flex; align-items:center; gap:8px;">
+        <!-- Single Save Reminder for Custom CSS -->
+        <div style="margin-top:10px; padding:9px 12px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.25); border-radius:8px; font-size:0.75rem; color:var(--accent-text); display:flex; align-items:center; gap:8px;">
           <span style="font-size:1rem;">💾</span>
-          <span>Perubahan CSS &amp; JS otomatis teruji di preview. Klik tombol <strong>"Simpan Pengaturan"</strong> di kanan atas untuk menyimpan ke cloud.</span>
+          <span>Perubahan CSS otomatis teruji di preview. Klik tombol <strong>"Simpan Pengaturan"</strong> di kanan atas untuk menyimpan ke cloud.</span>
         </div>
       </div>
 
@@ -2299,7 +2298,7 @@
       <div class="obs-link-card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span style="font-size:0.9rem; font-weight:800; color:var(--ink);" data-i18n="obs_link_title">🔗 Link OBS Browser Source Anda</span>
-          <span id="obsUrlStatusBadge" style="font-size:0.75rem; color:#10b981;" data-i18n="studio_obs_ready">✓ Siap Digunakan di OBS</span>
+          <span id="obsUrlStatusBadge" style="font-size:0.75rem; color:var(--ok-text);" data-i18n="studio_obs_ready">✓ Siap Digunakan di OBS</span>
         </div>
         <div class="obs-link-row">
           <input type="text" id="obsFinalUrl" readonly class="obs-link-input" value="">
@@ -2409,7 +2408,7 @@
           <div>
             <label style="font-size:0.72rem; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:4px;">Platform Chat</label>
             <div class="sandbox-platform-selector" style="display:flex; gap:6px;">
-              <button type="button" class="btn-sandbox-platform active" data-platform="twitch" style="flex:1; padding:6px 6px; border-radius:8px; font-size:0.74rem; font-weight:700; border:1px solid #9146ff; background:rgba(145,70,255,0.15); color:#a855f7; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;">
+              <button type="button" class="btn-sandbox-platform active" data-platform="twitch" style="flex:1; padding:6px 6px; border-radius:8px; font-size:0.74rem; font-weight:700; border:1px solid #9146ff; background:rgba(145,70,255,0.15); color:var(--violet-text); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;">
                 🟣 Twitch
               </button>
               <button type="button" class="btn-sandbox-platform" data-platform="youtube" style="flex:1; padding:6px 6px; border-radius:8px; font-size:0.74rem; font-weight:700; border:1px solid var(--hairline); background:var(--surface-soft); color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;">
@@ -2515,7 +2514,7 @@
         <!-- Kode Verifikasi 6-Digit (Hanya muncul saat Daftar Baru) -->
         <div id="authCodeGroup" class="form-group" style="display:none;">
           <label class="form-label" for="authCode" data-i18n="auth_code_label">Kode Verifikasi 6-Digit</label>
-          <input type="text" id="authCode" maxlength="6" class="form-input" placeholder="123456" style="letter-spacing:4px; font-size:1.1rem; text-align:center; font-family:var(--font-mono); font-weight:800; color:#fbbf24;">
+          <input type="text" id="authCode" maxlength="6" class="form-input" placeholder="123456" style="letter-spacing:4px; font-size:1.1rem; text-align:center; font-family:var(--font-mono); font-weight:800; color:var(--warn-text);">
           <span style="font-size:0.68rem; color:var(--text-tertiary);" data-i18n="auth_code_help">Periksa kotak masuk/spam email Anda. Kode berlaku 15 menit.</span>
         </div>
 
@@ -2534,8 +2533,8 @@
           <span>Keluarkan semua perangkat lain. Centang jika akun dipakai orang lain; link Dock OBS harus disalin ulang.</span>
         </label>
 
-        <div id="authErrorMsg" style="font-size:0.75rem; color:#ef4444; display:none; line-height:1.4;"></div>
-        <div id="authSuccessMsg" style="font-size:0.75rem; color:#10b981; display:none; line-height:1.4;"></div>
+        <div id="authErrorMsg" style="font-size:0.75rem; color:var(--danger-text); display:none; line-height:1.4;"></div>
+        <div id="authSuccessMsg" style="font-size:0.75rem; color:var(--ok-text); display:none; line-height:1.4;"></div>
         <button type="submit" id="btnSubmitAuth" class="btn-icon btn-primary" style="justify-content:center; padding:10px; font-weight:800;">
           <span data-i18n="auth_submit_login">Masuk ke Akun 🚀</span>
         </button>
@@ -2582,7 +2581,6 @@
       const settingShowTikTokGifts = document.getElementById('settingShowTikTokGifts');
       const settingShowTikTokFollow = document.getElementById('settingShowTikTokFollow');
       const settingCustomCss = document.getElementById('settingCustomCss');
-      const settingCustomJs = document.getElementById('settingCustomJs');
       const btnSaveCustomCode = document.getElementById('btnSaveCustomCode');
 
       // Sandbox Elements
@@ -2858,12 +2856,12 @@
             btnSaveStudio.innerHTML = '<span>💾 Terapkan ke Preview</span>';
           }
           if (channelModeNotice) {
-            channelModeNotice.innerHTML = `🧪 <strong style="color:#fbbf24;">Mode Uji Coba Preview Aktif:</strong> Anda dapat mengganti username di bawah untuk mencoba preview di sebelah kanan. Pengaturan ini <em>TIDAK akan disimpan ke OBS</em> sehingga link OBS Anda tetap aman.`;
+            channelModeNotice.innerHTML = `🧪 <strong style="color:var(--warn-text);">Mode Uji Coba Preview Aktif:</strong> Anda dapat mengganti username di bawah untuk mencoba preview di sebelah kanan. Pengaturan ini <em>TIDAK akan disimpan ke OBS</em> sehingga link OBS Anda tetap aman.`;
           }
           if (channelSyncStatus) {
             channelSyncStatus.style.display = 'inline';
             channelSyncStatus.textContent = '🧪 Mode Uji Coba Preview';
-            channelSyncStatus.style.color = '#fbbf24';
+            channelSyncStatus.style.color = 'var(--warn-text)';
           }
           settingTwitch.value = previewTestingChannels.twitch !== undefined && previewTestingChannels.twitch !== '' ? previewTestingChannels.twitch : settingTwitch.value;
           settingYouTube.value = previewTestingChannels.youtube !== undefined && previewTestingChannels.youtube !== '' ? previewTestingChannels.youtube : settingYouTube.value;
@@ -2886,7 +2884,7 @@
           if (channelSyncStatus) {
             channelSyncStatus.style.display = 'inline';
             channelSyncStatus.textContent = '🔒 Terkunci (Sinkron Akun OBS)';
-            channelSyncStatus.style.color = '#10b981';
+            channelSyncStatus.style.color = 'var(--ok-text)';
           }
           syncInputsWithOfficialChannels();
         }
@@ -2906,7 +2904,7 @@
           const count = (currentUser.overlayIds || []).length;
           accountPillContainer.innerHTML = `
             <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:0.8rem; background:rgba(99,102,241,0.2); border:1px solid rgba(99,102,241,0.4); padding:4px 10px; border-radius:999px; color:#a5b4fc; font-weight:700;">
+              <span style="font-size:0.8rem; background:rgba(99,102,241,0.2); border:1px solid rgba(99,102,241,0.4); padding:4px 10px; border-radius:999px; color:var(--accent-text); font-weight:700;">
                 👤 ${currentUser.username} (${count}/5 ${window.t ? window.t('studio_slots_used_text') : 'Slot'})
               </span>
             </div>
@@ -2918,7 +2916,7 @@
           btnSaveOverlay.style.display = 'inline-flex';
           btnCopyObsUrl.style.display = 'inline-flex';
           obsUrlStatusBadge.textContent = window.t ? window.t('studio_obs_ready') : '✓ Siap Digunakan di OBS';
-          obsUrlStatusBadge.style.color = '#10b981';
+          obsUrlStatusBadge.style.color = 'var(--ok-text)';
           obsUrlHelpText.innerHTML = window.t ? window.t('obs_help_text') : '💡 <em>Di OBS Studio: Tambah Source → pilih <strong>Browser</strong> → tempel link di atas → atur Width: 600, Height: 800.</em>';
 
           slotCounter.textContent = `${count} / 5 ${window.t ? window.t('studio_slots_used_text') : 'Slot Terpakai'}`;
@@ -2939,7 +2937,7 @@
           btnCopyObsUrl.style.display = 'none';
           obsFinalUrl.value = window.t ? window.t('studio_guest_obs_url') : '🔒 Khusus Pengguna Login - Silakan Login / Daftar untuk Mendapatkan & Menyalin URL OBS';
           obsUrlStatusBadge.textContent = window.t ? window.t('studio_obs_login_req') : '🔒 Memerlukan Login';
-          obsUrlStatusBadge.style.color = '#f87171';
+          obsUrlStatusBadge.style.color = 'var(--danger-text)';
           obsUrlHelpText.innerHTML = window.t ? window.t('studio_guest_help_text') : '🔒 <em>Tombol Simpan, Salin URL, dan Kuota 5 Slot OBS hanya tersedia untuk streamer yang telah login. Silakan daftar/login untuk menggunakan fitur ini.</em>';
 
           activeOverlayIdBadge.textContent = window.t ? window.t('studio_guest_badge') : 'preview (guest)';
@@ -3043,7 +3041,7 @@
           if (res.ok && data.success) {
             emailNotice.textContent = data.message;
             if (data.isDevMode && data.devCode) {
-              emailNotice.innerHTML = `${data.message}<br><strong style="color:#fbbf24;">(Dev Mode Test Code: ${data.devCode})</strong>`;
+              emailNotice.innerHTML = `${data.message}<br><strong style="color:var(--warn-text);">(Dev Mode Test Code: ${data.devCode})</strong>`;
               authCode.value = data.devCode;
             }
             emailNotice.style.display = 'block';
@@ -3255,7 +3253,7 @@
             <div class="slot-meta" style="overflow:hidden; text-overflow:ellipsis; max-width:210px; pointer-events:none;">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <strong style="color:${isActive ? '#f59e0b' : 'var(--ink)'}; font-family:var(--font-mono); font-size:0.86rem; letter-spacing:-0.01em;">${escapeHtml(sName)}</strong>
-                ${isActive ? `<span style="display:inline-flex; align-items:center; gap:4px; font-size:0.65rem; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); color:#f59e0b; padding:1px 6px; border-radius:999px; font-weight:700;"><span style="width:5px; height:5px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>${window.t ? window.t('active_badge_text') : 'Aktif'}</span>` : ''}
+                ${isActive ? `<span style="display:inline-flex; align-items:center; gap:4px; font-size:0.65rem; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); color:var(--warn-text); padding:1px 6px; border-radius:999px; font-weight:700;"><span style="width:5px; height:5px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>${window.t ? window.t('active_badge_text') : 'Aktif'}</span>` : ''}
               </div>
               ${sName !== sId ? `<span style="font-size:0.68rem; color:var(--text-tertiary); display:block; margin-top:2px; font-family:var(--font-mono);">ID: ${sId}</span>` : ''}
             </div>
@@ -3346,7 +3344,7 @@
                   </svg>
                   <span>Disalin!</span>
                 `;
-                copyLinkBtn.style.color = '#10b981';
+                copyLinkBtn.style.color = 'var(--ok-text)';
                 copyLinkBtn.style.borderColor = '#10b981';
                 setTimeout(() => {
                   copyLinkBtn.innerHTML = originalContent;
@@ -3504,9 +3502,12 @@
               updateUrl();
             }
 
+            renderCustomThemes(data.customThemes);
             if (data.theme !== undefined) {
-              settingTheme.value = data.theme;
-              setActiveThemeNav(data.theme);
+              // Tema Khusus yang aksesnya sudah dicabut kembali ke tema dasar
+              const theme = String(data.theme).startsWith('custom-') && !customThemes[data.theme] ? 'simple' : data.theme;
+              settingTheme.value = theme;
+              setActiveThemeNav(theme);
             }
             if (data.chatAlign !== undefined) settingChatAlign.value = data.chatAlign;
             if (data.chatDirection !== undefined) setSelectedChatDirection(data.chatDirection);
@@ -3635,7 +3636,6 @@
             if (data.alertTikTokFollowText !== undefined) settingTikTokFollowText.value = data.alertTikTokFollowText;
 
             if (data.customCss !== undefined) settingCustomCss.value = data.customCss;
-            if (data.customJs !== undefined) settingCustomJs.value = data.customJs;
             updateLabels();
             updateUrl();
             refreshPreview();
@@ -3753,7 +3753,6 @@
           alertTikTokFollowTextColor: settingTikTokFollowTextColor ? settingTikTokFollowTextColor.value : '#ffffff',
           alertTikTokFollowText: settingTikTokFollowText ? settingTikTokFollowText.value.trim() : '',
           customCss: settingCustomCss.value,
-          customJs: settingCustomJs.value
         };
       }
 
@@ -3801,7 +3800,7 @@
         if (channelSyncStatus) {
           channelSyncStatus.style.display = 'inline';
           channelSyncStatus.textContent = isPreviewTestingMode ? 'Menghubungkan Uji Coba Preview...' : 'Menghubungkan...';
-          channelSyncStatus.style.color = '#f59e0b';
+          channelSyncStatus.style.color = 'var(--warn-text)';
         }
         clearTimeout(channelSyncTimer);
         channelSyncTimer = setTimeout(() => {
@@ -3818,7 +3817,7 @@
             if (channelSyncStatus) {
               channelSyncStatus.style.display = 'inline';
               channelSyncStatus.textContent = '🧪 Mode Uji Coba Preview';
-              channelSyncStatus.style.color = '#fbbf24';
+              channelSyncStatus.style.color = 'var(--warn-text)';
             }
           } else {
             officialChannels = {
@@ -3831,7 +3830,7 @@
             if (channelSyncStatus) {
               channelSyncStatus.style.display = 'inline';
               channelSyncStatus.textContent = '✓ Terhubung ke Saluran Akun';
-              channelSyncStatus.style.color = '#10b981';
+              channelSyncStatus.style.color = 'var(--ok-text)';
             }
           }
         }, 400);
@@ -3881,7 +3880,7 @@
             if (channelSyncStatus && !isPreviewTestingMode) {
               channelSyncStatus.style.display = 'inline';
               channelSyncStatus.textContent = '🔒 Terkunci (Sinkron Akun OBS)';
-              channelSyncStatus.style.color = '#10b981';
+              channelSyncStatus.style.color = 'var(--ok-text)';
             }
           } catch (err) {}
         }
@@ -4271,14 +4270,6 @@
         }, 800);
       });
 
-      if (settingCustomJs) {
-        settingCustomJs.addEventListener('input', () => {
-          clearTimeout(window._jsTimer);
-          window._jsTimer = setTimeout(() => {
-            refreshPreview();
-          }, 800);
-        });
-      }
 
       if (btnSaveCustomCode) {
         btnSaveCustomCode.addEventListener('click', () => saveProfile(true));
@@ -4455,7 +4446,8 @@
         }
       }
 
-      const themeNavItems = document.querySelectorAll('#themesList .theme-nav-item:not(.disabled)');
+      let themeNavItems = Array.from(document.querySelectorAll('#themesList .theme-nav-item:not(.disabled)'));
+      let customThemes = {}; // Tema Khusus dari admin untuk akun pemilik overlay ini
       function normalizeThemeKey(k) {
         let n = (k || 'classic').toLowerCase().replace(/_/g, '-');
         if (n === 'light') return 'paper';
@@ -4518,7 +4510,7 @@
         }
       }
 
-      themeNavItems.forEach(btn => {
+      function bindThemeButton(btn) {
         btn.addEventListener('click', () => {
           const chosenTheme = btn.dataset.theme;
           const normKey = normalizeThemeKey(chosenTheme);
@@ -4532,7 +4524,7 @@
           setActiveThemeNav(normKey);
 
           // 3. Reset konfigurasi visual ke default bawaan tema
-          applyThemeDefaults(normKey);
+          applyThemeDefaults(customThemes[normKey] ? customThemes[normKey].base : normKey);
 
           // 4. Bersihkan chat kontainer di preview iframe agar tidak ada bubble lama yang tertinggal
           try {
@@ -4553,7 +4545,47 @@
           const titleText = themeNameEl ? themeNameEl.textContent.trim() : chosenTheme;
           spToast(`Tema beralih ke "${titleText}" (Pengaturan direset ke default tema)`, 'success');
         });
-      });
+      }
+      themeNavItems.forEach(bindThemeButton);
+
+      // Tambahkan Tema Khusus ke daftar tema (hanya pilih, tanpa editor kode)
+      function renderCustomThemes(themes) {
+        customThemes = themes || {};
+        const list = document.getElementById('themesList');
+        list.querySelectorAll('[data-custom-theme]').forEach(el => el.remove());
+        settingTheme.querySelectorAll('option[data-custom-theme]').forEach(el => el.remove());
+        themeNavItems = themeNavItems.filter(btn => btn.isConnected);
+        const entries = Object.entries(customThemes);
+        if (!entries.length) return;
+
+        const header = document.createElement('div');
+        header.dataset.customTheme = 'header';
+        header.textContent = 'TEMA KHUSUS';
+        header.style.cssText = 'margin:10px 4px 4px; border-top:1px solid var(--hairline); padding-top:8px; font-size:10px; font-weight:700; color:var(--mute); letter-spacing:0.08em;';
+        list.appendChild(header);
+
+        for (const [id, theme] of entries) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-nav-item';
+          btn.dataset.theme = id;
+          btn.dataset.customTheme = id;
+          const name = document.createElement('span');
+          name.className = 'theme-nav-name';
+          name.textContent = theme.name;
+          const sub = document.createElement('span');
+          sub.className = 'theme-nav-sub';
+          sub.textContent = 'khusus untukmu';
+          btn.append(name, sub);
+          list.appendChild(btn);
+          bindThemeButton(btn);
+          themeNavItems.push(btn);
+
+          const option = new Option(theme.name, id);
+          option.dataset.customTheme = id;
+          settingTheme.add(option);
+        }
+      }
 
       // Synchronize initial theme selection
       if (settingTheme) {
@@ -4644,6 +4676,16 @@
       const btnToggleSimLoop = document.getElementById('btnToggleSimLoop');
       const simLoopStatus = document.getElementById('simLoopStatus');
 
+      // Contoh chat / alert untuk preview mengikuti bahasa yang dipilih
+      function localizeDemo(data) {
+        if (!window.translateText || !data) return data;
+        const copy = { ...data };
+        ['text', 'title', 'detail', 'message'].forEach(k => {
+          if (typeof copy[k] === 'string') copy[k] = window.translateText(copy[k]);
+        });
+        return copy;
+      }
+
       function sendNextSimMessage() {
         if (!isPreviewSimPlaying || !previewIframe || !previewIframe.contentWindow) return;
         const iframeWin = previewIframe.contentWindow;
@@ -4668,7 +4710,7 @@
             iframeWin.postMessage({
               type: 'socket_sim',
               subType: 'event',
-              data: {
+              data: localizeDemo({
                 id: 'sim_evt_' + Date.now(),
                 isSim: true,
                 platform: 'twitch',
@@ -4680,7 +4722,7 @@
                 title: 'subscribed for 6 months!',
                 detail: '',
                 message: ''
-              }
+              })
             }, '*');
           } catch (_) {}
           return;
@@ -4712,7 +4754,7 @@
           iframeWin.postMessage({
             type: 'socket_sim',
             subType: 'chat',
-            data: simData
+            data: localizeDemo(simData)
           }, '*');
         } catch (_) {}
       }
@@ -4752,6 +4794,7 @@
       // Helper function to dispatch simulated test chat and events to preview iframe via CustomEvent & postMessage
       function sendSimToOverlay(type, data) {
         if (!previewIframe || !previewIframe.contentWindow) return;
+        data = localizeDemo(data);
         try {
           const event = new CustomEvent('socket_sim', {
             detail: { type, data }
@@ -5038,11 +5081,11 @@
           if (plat === 'twitch') {
             btn.style.borderColor = '#9146ff';
             btn.style.background = 'rgba(145, 70, 255, 0.18)';
-            btn.style.color = '#a855f7';
+            btn.style.color = 'var(--violet-text)';
           } else if (plat === 'youtube') {
             btn.style.borderColor = '#ef4444';
             btn.style.background = 'rgba(239, 68, 68, 0.18)';
-            btn.style.color = '#f87171';
+            btn.style.color = 'var(--danger-text)';
           } else if (plat === 'tiktok') {
             btn.style.borderColor = '#06b6d4';
             btn.style.background = 'rgba(6, 182, 212, 0.18)';

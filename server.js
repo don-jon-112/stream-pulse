@@ -60,6 +60,7 @@ import feedbackRouter from './routes/feedback.js';
 import socialRotatorRouter from './routes/socialRotator.js';
 import overlaysRouter, { setOverlaysIo } from './routes/overlays.js';
 import { createAuthRouter } from './routes/auth.js';
+import themesRouter from './routes/themes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -211,6 +212,11 @@ io.on('connection', (socket) => {
   socket.on('spotlight_clear', (data) => {
     if (!data || !isValidSpotlightUser(data.userToken)) return;
     clearServerSpotlight();
+  });
+
+  // Update setting overlay hanya dikirim ke overlay yang memakai ID itu, bukan ke semua orang
+  socket.on('watch_overlay', (id) => {
+    if (typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id)) socket.join(`overlay:${id}`);
   });
 
   socket.on('get_spotlight', (callback) => {
@@ -531,14 +537,6 @@ app.get('/api/admin/connections', (req, res) => {
   });
 });
 
-app.get('/api/events', (req, res) => {
-  const events = Array.isArray(streamManager.eventHistory) ? streamManager.eventHistory : [];
-  res.json({
-    total: events.length,
-    events: events
-  });
-});
-
 app.get('/api/tiktok/top-gifters', (req, res) => {
   const channel = req.query.channel || '';
   const topGifters = streamManager.getTikTokTopGifters ? streamManager.getTikTokTopGifters(channel) : [];
@@ -603,6 +601,7 @@ app.use('/api', createSpotlightRouter({
 app.use('/api', feedbackRouter);
 app.use('/api', socialRotatorRouter);
 app.use('/api', overlaysRouter);
+app.use('/api', themesRouter);
 app.use(createAuthRouter(streamManager));
 
 // Start HTTP Server

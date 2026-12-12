@@ -365,6 +365,7 @@
       }
     }
   </style>
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
 
@@ -424,6 +425,36 @@
         const div = document.createElement('div');
         div.textContent = str;
         return div.innerHTML;
+      }
+
+      // Teks pin berasal dari browser user lain: sisakan teks dan gambar emote saja
+      function sanitizeRich(html) {
+        const source = new DOMParser().parseFromString(String(html), 'text/html').body;
+        const clean = document.createDocumentFragment();
+        const copy = (from, to) => {
+          from.childNodes.forEach(node => {
+            if (node.nodeType === 3) return to.appendChild(document.createTextNode(node.textContent));
+            if (node.nodeType !== 1) return;
+            const tag = node.tagName.toLowerCase();
+            if (['script', 'style', 'iframe'].includes(tag)) return;
+            if (tag === 'img') {
+              const src = node.getAttribute('src') || '';
+              if (!/^https:\/\//i.test(src)) return;
+              const img = document.createElement('img');
+              img.src = src;
+              img.alt = node.getAttribute('alt') || '';
+              img.className = node.className;
+              return to.appendChild(img);
+            }
+            if (!['span', 'i', 'b'].includes(tag)) return copy(node, to);
+            const el = document.createElement(tag);
+            el.className = node.className;
+            to.appendChild(el);
+            copy(node, el);
+          });
+        };
+        copy(source, clean);
+        return clean;
       }
 
       function hideSpotlight() {
@@ -500,7 +531,7 @@
 
         // Message Text (Support raw formatted text with HTML emotes if provided)
         if (data.formattedText) {
-          textEl.innerHTML = data.formattedText;
+          textEl.replaceChildren(sanitizeRich(data.formattedText));
         } else {
           textEl.textContent = data.text || '';
         }

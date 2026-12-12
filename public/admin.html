@@ -25,7 +25,7 @@
       --surface-soft: #f1f5f9;
       --surface-card: #ffffff;
       --text-secondary: #64748b;
-      --text-tertiary: #94a3b8;
+      --text-tertiary: #64748b;
       --border-color: #e2e8f0;
       --primary: #6366f1;
       --primary-hover: #4f46e5;
@@ -303,6 +303,18 @@
       height: 36px;
     }
 
+    /* Kotak multi-baris: sudut biasa dan tinggi mengikuti jumlah baris, bukan bentuk pil */
+    textarea.search-input {
+      width: 100%;
+      height: auto;
+      min-height: 60px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+
     .select-filter:focus, .search-input:focus {
       border-color: var(--primary);
       outline: 2px solid var(--focus-ring);
@@ -417,7 +429,7 @@
     .btn-action-sm.danger {
       background: rgba(239, 68, 68, 0.08);
       border-color: rgba(239, 68, 68, 0.25);
-      color: #ef4444;
+      color: var(--danger-text);
     }
     .btn-action-sm.danger:hover {
       background: rgba(239, 68, 68, 0.16);
@@ -459,7 +471,7 @@
       color: #0284c7;
     }
     :root[data-theme="dark"] .cell-overlay-id {
-      color: #38bdf8 !important;
+      color: var(--info-text) !important;
     }
 
     .overlay-chip {
@@ -476,7 +488,7 @@
     :root[data-theme="dark"] .overlay-chip {
       background: rgba(99, 102, 241, 0.2) !important;
       border-color: rgba(99, 102, 241, 0.35) !important;
-      color: #a5b4fc !important;
+      color: var(--accent-text) !important;
     }
 
     /* Admin Panel Settings Box (Tab 4 & Tab 5) */
@@ -582,7 +594,7 @@
     :root[data-theme="dark"] .btn-action-sm.danger {
       background: rgba(239, 68, 68, 0.12) !important;
       border-color: rgba(239, 68, 68, 0.35) !important;
-      color: #fca5a5 !important;
+      color: var(--danger-text) !important;
     }
     :root[data-theme="dark"] .btn-action-sm.danger:hover {
       background: rgba(239, 68, 68, 0.25) !important;
@@ -622,6 +634,7 @@
     })();
   </script>
 
+  <script src="/js/i18n.js"></script>
 </head>
 <body>
   <!-- Side Drawer & Backdrop dynamically injected by /js/drawer.js -->
@@ -683,7 +696,7 @@
         <div class="password-input-wrap">
           <input type="password" id="inputPassword" placeholder="Masukkan Password Admin..." data-i18n-ph="ph_admin_pass" required autocomplete="current-password" class="search-input" style="width:100%; text-align:center; padding:12px; font-size:0.95rem; box-sizing:border-box;">
         </div>
-        <div id="loginError" style="font-size:0.75rem; color:#ef4444; display:none;"></div>
+        <div id="loginError" style="font-size:0.75rem; color:var(--danger-text); display:none;"></div>
         <button type="submit" class="btn-icon btn-primary" style="justify-content:center; padding:12px; font-weight:800;">
           <span data-i18n="admin_btn_login_submit">Buka Panel Admin 🚀</span>
         </button>
@@ -704,6 +717,9 @@
       <button class="nav-item" data-tab="tabOverlays">
         <span>🖥️</span> <span data-i18n="admin_tab_all_overlays">Semua OBS Overlay</span>
       </button>
+      <button class="nav-item" data-tab="tabThemes">
+        <span>🎨</span> <span>Tema Khusus</span>
+      </button>
       <button class="nav-item" data-tab="tabUsers">
         <span>👥</span> <span data-i18n="admin_tab_users_quota">Akun & Kuota User</span>
       </button>
@@ -717,7 +733,7 @@
       </button>
 
       <div style="margin-top:auto; padding-top:14px; border-top:1px solid var(--hairline);">
-        <button id="btnSideLogout" class="nav-item" style="color:#ef4444;">
+        <button id="btnSideLogout" class="nav-item" style="color:var(--danger-text);">
           <span>🚪</span> <span data-i18n="admin_side_logout">Keluar Panel Admin</span>
         </button>
       </div>
@@ -854,6 +870,36 @@
         </div>
       </section>
 
+      <section id="tabThemes" class="tab-content">
+        <div class="admin-panel-box">
+          <h2 style="font-size:1.2rem; font-weight:800; color:var(--ink); margin:0 0 6px;">🎨 Tema Khusus</h2>
+          <p style="font-size:0.82rem; color:var(--text-secondary); margin:0 0 16px;">
+            CSS dan JavaScript di sini berjalan di overlay user yang kamu pilih. Hanya tempel kode yang kamu pahami.
+            Setelah mengubah tema, refresh Browser Source di OBS.
+          </p>
+          <form id="themeForm" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="hidden" id="themeId">
+            <input type="text" id="themeName" class="search-input" placeholder="Nama tema" maxlength="40" required>
+            <label style="font-size:0.78rem;">Tema dasar
+              <select id="themeBase" class="search-input"></select>
+            </label>
+            <input type="text" id="themeUsers" class="search-input" placeholder="Username yang mendapat tema ini (pisah koma)">
+            <input type="text" id="themeImport" class="search-input" placeholder="Opsional: ambil CSS & JS dari ID overlay (mis. ovl_abc123)">
+            <textarea id="themeCss" class="search-input" rows="8" placeholder="CSS" spellcheck="false" style="font-family:var(--font-mono);"></textarea>
+            <textarea id="themeJs" class="search-input" rows="10" placeholder="JavaScript (opsional)" spellcheck="false" style="font-family:var(--font-mono);"></textarea>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" class="btn-icon">💾 Simpan Tema</button>
+              <button type="button" id="themeReset" class="btn-icon">➕ Tema Baru</button>
+            </div>
+            <div id="themeError" style="font-size:0.8rem; color:var(--danger-text);"></div>
+          </form>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Nama</th><th>Tema Dasar</th><th>Dipakai Oleh</th><th>Aksi</th></tr></thead>
+          <tbody id="themesTableBody"></tbody>
+        </table>
+      </section>
+
       <!-- TAB 4: GANTI PASSWORD ADMIN -->
       <section id="tabSecurity" class="tab-content">
         <div class="admin-panel-box" style="max-width:560px;">
@@ -877,7 +923,7 @@
               </div>
             </div>
 
-            <div id="tabPassError" style="font-size:0.8rem; color:#ef4444; display:none;"></div>
+            <div id="tabPassError" style="font-size:0.8rem; color:var(--danger-text); display:none;"></div>
 
             <button type="submit" class="btn-icon btn-primary" style="justify-content:center; padding:12px; font-weight:800; margin-top:6px;">
               <span data-i18n="admin_btn_save_pass">💾 Simpan Password Baru</span>
@@ -901,7 +947,7 @@
         <div class="stats-grid">
           <div class="stat-card">
             <span class="stat-label" data-i18n="admin_stat_uptime">Waktu Aktif (Uptime)</span>
-            <span id="sysUptime" class="stat-val" style="font-size:1.2rem; color:#10b981;">0m</span>
+            <span id="sysUptime" class="stat-val" style="font-size:1.2rem; color:var(--ok-text);">0m</span>
           </div>
           <div class="stat-card">
             <span class="stat-label" data-i18n="admin_stat_ram_rss">RAM Node.js (RSS)</span>
@@ -993,7 +1039,7 @@
 
         <div style="display:flex; align-items:center; gap:8px;">
           <input type="checkbox" id="editPinned" style="width:16px; height:16px; accent-color:#f59e0b;">
-          <label for="editPinned" style="font-size:0.85rem; color:#fbbf24; cursor:pointer; font-weight:700;">⭐ Pin Fitur Unggulan (Tampil di atas)</label>
+          <label for="editPinned" style="font-size:0.85rem; color:var(--warn-text); cursor:pointer; font-weight:700;">⭐ Pin Fitur Unggulan (Tampil di atas)</label>
         </div>
 
         <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
@@ -1086,7 +1132,7 @@
       function formatDate(ts) {
         if (!ts) return '-';
         const d = new Date(ts);
-        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        return d.toLocaleDateString(localStorage.getItem('streampulse_lang') === 'en' ? 'en-US' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
       }
 
       // Check Authentication
@@ -1214,7 +1260,7 @@
             <div class="admin-card-header">
               <div style="display:flex; align-items:center; gap:6px;">
                 <span class="cat-tag ${item.category || 'general'}">${catName}</span>
-                ${item.pinned ? '<span style="font-size:0.75rem; color:#fbbf24;" title="Disematkan di atas">⭐ Pinned</span>' : ''}
+                ${item.pinned ? '<span style="font-size:0.75rem; color:var(--warn-text);" title="Disematkan di atas">⭐ Pinned</span>' : ''}
               </div>
               <select class="status-select ${item.status}" data-id="${item.id}">
                 <option value="todo" ${item.status === 'todo' ? 'selected' : ''}>📋 Todo</option>
@@ -1612,6 +1658,90 @@
     })();
   </script>
 
+  <script>
+    (() => {
+      const BASES = ['simple', 'glitch', 'bubbles', 'classic', 'compact', 'high-contrast', 'glass', 'minimal-outline',
+        'neon', 'paper', 'glass-v2', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura'];
+      const $ = id => document.getElementById(id);
+      BASES.forEach(b => $('themeBase').add(new Option(b, b)));
+
+      async function api(path, options = {}) {
+        const res = await fetch('/api/admin/themes' + path, {
+          ...options,
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': sessionStorage.getItem('streampulse_admin_token') || '' }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Gagal menghubungi server');
+        return data;
+      }
+
+      function fill(theme) {
+        $('themeId').value = theme?.id || '';
+        $('themeName').value = theme?.name || '';
+        $('themeBase').value = theme?.base || 'simple';
+        $('themeUsers').value = (theme?.users || []).join(', ');
+        $('themeImport').value = '';
+        $('themeCss').value = theme?.css || '';
+        $('themeJs').value = theme?.js || '';
+        $('themeError').textContent = '';
+      }
+
+      async function load() {
+        try {
+          const themes = await api('');
+          const body = $('themesTableBody');
+          body.replaceChildren();
+          if (!themes.length) body.insertRow().insertCell().textContent = 'Belum ada tema khusus.';
+          themes.forEach(theme => {
+            const row = body.insertRow();
+            [theme.name, theme.base, theme.users.join(', ') || '-'].forEach(v => { row.insertCell().textContent = v; });
+            const actions = row.insertCell();
+            const button = (label, onClick) => {
+              const el = document.createElement('button');
+              el.type = 'button';
+              el.className = 'btn-action-sm';
+              el.textContent = label;
+              el.addEventListener('click', onClick);
+              actions.appendChild(el);
+            };
+            button('✏️ Edit', () => { fill(theme); $('themeName').focus(); });
+            button('🗑️ Hapus', async () => {
+              if (!confirm(`Hapus tema "${theme.name}"?`)) return;
+              try { await api('/' + encodeURIComponent(theme.id), { method: 'DELETE' }); fill(null); load(); }
+              catch (e) { $('themeError').textContent = e.message; }
+            });
+          });
+        } catch (e) {
+          $('themeError').textContent = e.message;
+        }
+      }
+
+      $('themeForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        try {
+          const { theme } = await api('', {
+            method: 'POST',
+            body: JSON.stringify({
+              id: $('themeId').value || undefined,
+              name: $('themeName').value,
+              base: $('themeBase').value,
+              users: $('themeUsers').value,
+              importOverlayId: $('themeImport').value,
+              css: $('themeCss').value,
+              js: $('themeJs').value
+            })
+          });
+          fill(theme);
+          load();
+          $('themeError').textContent = '✅ Tersimpan';
+        } catch (e) {
+          $('themeError').textContent = e.message;
+        }
+      });
+      $('themeReset').addEventListener('click', () => fill(null));
+      document.querySelector('.nav-item[data-tab="tabThemes"]').addEventListener('click', load);
+    })();
+  </script>
   <script src="/js/drawer.js?v=fresh_214"></script>
 </body>
 </html>

@@ -727,6 +727,7 @@
 
       // Listen for parent messages (for instant live preview in Editor iframe)
       window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return; // tolak pesan dari situs lain
         try {
           const data = event.data;
           if (data && data.type === 'UPDATE_CONFIG') {

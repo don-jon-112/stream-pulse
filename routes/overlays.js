@@ -1,5 +1,6 @@
 import express from 'express';
 import { getOwnerChannels } from '../lib/overlayChannels.js';
+import { getThemesForUser } from '../lib/customThemes.js';
 import { readJsonFile, writeJsonFile, OVERLAYS_FILE, USERS_FILE, ADMIN_FILE } from '../lib/db.js';
 import { checkAdminAuth } from '../lib/adminAuth.js';
 import { getUserFromReq } from '../lib/security.js';
@@ -15,25 +16,15 @@ export function setOverlaysIo(io) {
 // ==========================================
 // OBS OVERLAY PROFILES API
 // ==========================================
-router.get('/overlays', (req, res) => {
-  const overlays = readJsonFile(OVERLAYS_FILE, {});
-  const list = Object.keys(overlays).map(id => ({
-    id,
-    theme: overlays[id].theme || 'glass',
-    twitch: overlays[id].twitch || '',
-    youtube: overlays[id].youtube || '',
-    tiktok: overlays[id].tiktok || '',
-    updatedAt: overlays[id].updatedAt || 0
-  }));
-  res.json(list);
-});
-
 router.get('/overlays/:id', (req, res) => {
   const { id } = req.params;
   const overlays = readJsonFile(OVERLAYS_FILE, {});
   const profile = overlays[id] || (id === 'default' ? overlays['default'] : null);
   if (profile) {
     const clone = { ...profile };
+    // Kode milik user tidak pernah dikirim; hanya Tema Khusus buatan admin
+    clone.customJs = '';
+    clone.customThemes = getThemesForUser(clone.owner);
     if (clone.owner) {
       const users = readJsonFile(USERS_FILE, {});
       // Channel akun menimpa yang tersimpan di slot (slot bisa basi)
@@ -52,6 +43,8 @@ router.post('/overlays', (req, res) => {
   }
 
   const data = req.body || {};
+  delete data.customJs; // JS hanya lewat Tema Khusus buatan admin
+  delete data.customThemes;
   const currentUser = users[user.username] || user;
   if (!currentUser.overlayIds) currentUser.overlayIds = [];
 
@@ -117,7 +110,7 @@ router.post('/overlays', (req, res) => {
 
   writeJsonFile(OVERLAYS_FILE, overlays);
   if (ioInstance) {
-    ioInstance.emit('overlay_updated', { id, overlay: overlays[id] });
+    ioInstance.to(`overlay:${id}`).emit('overlay_updated', { id, overlay: overlays[id] });
   }
   res.json({ success: true, id, overlay: overlays[id], overlayIds: currentUser.overlayIds });
 });

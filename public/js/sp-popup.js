@@ -57,6 +57,9 @@
       ph_search_chat: "Cari chat...",
 
       // Empty State & Alerts
+      tip_fullscreen_chat: "Layar Penuh Chat (Fullscreen Mode)",
+      empty_events_title: "Belum Ada Event",
+      empty_events_desc: "Gift TikTok, Super Chat YouTube, dan Sub/Bits Twitch akan tercatat di sini.",
       empty_chat_title: "Menunggu Chat Masuk...",
       empty_chat_desc: "Klik tombol \"Atur Channel\" di pojok kanan atas untuk memasukkan username Twitch, YouTube, atau TikTok LIVE. Anda juga dapat mencoba klik \"Test Demo\" untuk simulasi event secara instan!",
       scroll_paused: "⬇️ Scroll Dijeda (Ada Chat Baru Masuk) — Ketuk untuk Mengikuti",
@@ -82,7 +85,7 @@
       label_twitch: "🟣 Twitch Channel",
       tip_twitch: "Contoh: shroud atau windah_basudara",
       ph_twitch_input: "Masukkan username Twitch...",
-      tip_redeem_desc: "<div style=\"font-weight: 700; color: #c084fc; margin-bottom: 2px;\">💠 Tips Deteksi Channel Points Redeem:</div>Secara bawaan Twitch IRC hanya menyiarkan redeem yang disertai pesan. Agar reward Anda (seperti <em>Minum Air, Sound Alert, dll.</em>) terdeteksi otomatis, aktifkan opsi <strong>\"Require viewer to enter text\" (Wajibkan penonton memasukkan teks)</strong> di Twitch Dashboard saat membuat reward.",
+      tip_redeem_desc: "<div style=\"font-weight: 700; color: var(--violet-text); margin-bottom: 2px;\">💠 Tips Deteksi Channel Points Redeem:</div>Secara bawaan Twitch IRC hanya menyiarkan redeem yang disertai pesan. Agar reward Anda (seperti <em>Minum Air, Sound Alert, dll.</em>) terdeteksi otomatis, aktifkan opsi <strong>\"Require viewer to enter text\" (Wajibkan penonton memasukkan teks)</strong> di Twitch Dashboard saat membuat reward.",
       oauth_summary: "⚙️ Opsi Lanjutan: Twitch OAuth Token (Deteksi Redeem Tanpa Teks)",
       label_youtube: "🔴 YouTube Live Stream",
       tip_youtube: "Handle (@channel) atau URL Live",
@@ -434,6 +437,9 @@
       ph_search_chat: "Search chat...",
 
       // Empty State & Alerts
+      tip_fullscreen_chat: "Full Screen Chat (Fullscreen Mode)",
+      empty_events_title: "No Events Yet",
+      empty_events_desc: "TikTok gifts, YouTube Super Chats, and Twitch Subs/Bits are recorded here.",
       empty_chat_title: "Waiting for Incoming Chat...",
       empty_chat_desc: "Click \"Channels Setup\" at the top to enter your Twitch, YouTube, or TikTok LIVE username. You can also click \"Test Demo\" to simulate live events instantly!",
       scroll_paused: "⬇️ Auto-Scroll Paused (New chat arrived) — Tap to follow",
@@ -459,7 +465,7 @@
       label_twitch: "🟣 Twitch Channel",
       tip_twitch: "e.g.: shroud or windah_basudara",
       ph_twitch_input: "Enter Twitch username...",
-      tip_redeem_desc: "<div style=\"font-weight: 700; color: #c084fc; margin-bottom: 2px;\">💠 Channel Points Redeem Detection Tip:</div>By default Twitch IRC only broadcasts redemptions that include a message. For automatic detection of your rewards (e.g. <em>Hydrate, Sound Alerts, etc.</em>), check the option <strong>\"Require viewer to enter text\"</strong> in Twitch Creator Dashboard when creating rewards.",
+      tip_redeem_desc: "<div style=\"font-weight: 700; color: var(--violet-text); margin-bottom: 2px;\">💠 Channel Points Redeem Detection Tip:</div>By default Twitch IRC only broadcasts redemptions that include a message. For automatic detection of your rewards (e.g. <em>Hydrate, Sound Alerts, etc.</em>), check the option <strong>\"Require viewer to enter text\"</strong> in Twitch Creator Dashboard when creating rewards.",
       oauth_summary: "⚙️ Advanced Option: Twitch OAuth Token (Detect No-Text Redeems)",
       label_youtube: "🔴 YouTube Live Stream",
       tip_youtube: "Handle (@channel) or Live URL",
@@ -1167,7 +1173,7 @@
       initPopupDom();
       popupTitle.textContent = title || 'Input';
       popupMsg.innerHTML = `
-        <div style="margin-bottom:10px; font-size:0.88rem; color:#cbd5e1;">${String(message || '').replace(/\n/g, '<br>')}</div>
+        <div style="margin-bottom:10px; font-size:0.88rem; color:var(--body);">${String(message || '').replace(/\n/g, '<br>')}</div>
         <input type="text" id="spPopupInput" class="sp-popup-input" value="${String(defaultValue).replace(/"/g, '&quot;')}" style="width:100%; padding:9px 12px; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.25); border-radius:6px; color:#fff; font-size:0.9rem; box-sizing:border-box; outline:none;">
       `;
 
