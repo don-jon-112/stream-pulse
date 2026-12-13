@@ -27,6 +27,8 @@
     @keyframes kilas { 0% { opacity: 0.9; } 100% { opacity: 0; } }
     #welcome { position: absolute; left: 1.2em; right: 1.2em; bottom: 13.5em; padding: 0.5em 0 0.4em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); border-color: #4ade80; }
     #welcome .h { font-size: 1.35em; font-weight: 700; color: #a7f3d0; }
+    #spots { position: absolute; left: 1.2em; right: 1.2em; bottom: 13.6em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+    .spot { padding: 0.35em 0.9em; font-weight: 700; border-color: #ffd83d; animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
     #welcomeView { display: block; width: 100%; aspect-ratio: 5 / 2; }
     #welcome .n { font-size: 1em; font-weight: 700; padding: 0 0.6em; }
     .tagname.me b { color: #111827; background: #ffd83d; border-radius: 0.5em; padding: 0 0.4em; text-shadow: none; max-width: 11em; font-size: 1.25em; }
@@ -76,6 +78,7 @@
     </div>
     <div id="log"></div>
     <div id="welcome" class="panel"><div class="h"></div><canvas id="welcomeView"></canvas><div class="n"></div></div>
+    <div id="spots"></div>
     <div id="show"><div id="rays"></div><div id="card" class="panel"><div class="r"></div><canvas id="model"></canvas><div class="f"></div><div class="w"></div><div class="p"></div></div></div>
     <div id="msg" class="panel"></div>
   </div>
@@ -311,7 +314,9 @@
     function fillPond() {
       for (const p of players.values()) addAngler(p);
       const ponds = new Set([...players.values()].map(p => p.pond)).size || 1;
-      $('count').textContent = `📍 Kolam ${viewPond + 1} · ${theme.name}  |  ${ponds} kolam, ${players.size} pemancing`;
+      $('count').textContent = settings.maxPonds === 1
+        ? `📍 ${theme.name}  |  ${players.size} pemancing`
+        : `📍 Kolam ${viewPond + 1} · ${theme.name}  |  ${ponds} kolam, ${players.size} pemancing`;
       applyHighlight();
     }
 
@@ -334,8 +339,26 @@
       }
     }
 
-    function renderNext(names) {
-      $('next').textContent = names.length ? 'Berikutnya: ' + names.map(n => n.slice(0, 12)).join(', ') : 'Ketik !saya untuk menyorot karaktermu';
+    let nextNames = [];
+    let line = { total: 0, next: [] };
+    const short = (names) => names.map(n => n.slice(0, 12)).join(', ');
+    const inPond = (pond) => (settings.maxPonds === 1 ? '' : `· Kolam ${pond + 1}`);
+    function renderNext(names = nextNames) {
+      nextNames = names;
+      $('next').textContent = line.total ? `⏳ Antre ${line.total} · giliran ${settings.turnMinutes} menit · ${short(line.next)}`
+        : names.length ? 'Berikutnya: ' + short(names) : 'Ketik !saya untuk menyorot karaktermu';
+    }
+    function renderLine(info) { line = info; renderNext(); }
+
+    // Jawaban !saya untuk yang masih antre
+    function showPosition(p) {
+      const el = document.createElement('div');
+      el.className = 'panel spot';
+      const rod = p.rod ? ` · 🎁 Pancingan ${RODS[p.rod].name}` : '';
+      el.textContent = `⏳ ${p.name.slice(0, 14)}: antrean ke-${p.position} · ±${p.minutes} menit${rod}`;
+      $('spots').append(el);
+      while ($('spots').children.length > 4) $('spots').firstChild.remove();
+      setTimeout(() => el.remove(), 5000);
     }
 
     function applyCamera(shot, instant = false) {
@@ -418,9 +441,9 @@
       const one = list[0];
       el.style.borderColor = upgrade ? RODS[one.rod].color : '';
       el.querySelector('.h').textContent = upgrade ? `🎁 ${one.name.slice(0, 16)} upgrade ke Pancingan ${RODS[one.rod].name}!` : list.length === 1
-        ? `🎉 ${one.name.slice(0, 16)} ${one.returning ? 'kembali mancing!' : 'ikut mancing!'} · Kolam ${one.pond + 1}`
+        ? `🎉 ${one.name.slice(0, 16)} ${one.returning ? 'kembali mancing!' : 'ikut mancing!'} ${inPond(one.pond)}`
         : `🎉 ${list.length + rest} pemancing baru!`;
-      el.querySelector('.n').textContent = upgrade ? `Kolam ${one.pond + 1} · lebih cepat digigit, ikan langka lebih sering` : list.length === 1 ? 'Ketik !saya untuk melihatnya lagi'
+      el.querySelector('.n').textContent = upgrade ? `Lebih cepat digigit, ikan langka lebih sering` : list.length === 1 ? 'Ketik !saya untuk melihatnya lagi'
         : list.map(p => `${p.name.slice(0, 10)} (K${p.pond + 1})`).join(' · ');
       el.style.display = 'none';
       void el.offsetWidth;
@@ -504,7 +527,7 @@
       const el = document.createElement('div');
       el.className = 'entry panel';
       const span = (cls, text, color) => Object.assign(document.createElement('span'), { className: cls, textContent: text, style: color ? 'color:' + color : '' });
-      el.append(span('tag2', `K${entry.pond + 1}`), span('who', entry.name), span('', 'dapat'), span('what', `${c.name} ${fmtKg(c.weight)}`, c.rarityColor), span('tag', c.points ? `${c.rarityLabel} +${c.points}` : c.rarityLabel));
+      el.append(...(settings.maxPonds === 1 ? [] : [span('tag2', `K${entry.pond + 1}`)]), span('who', entry.name), span('', 'dapat'), span('what', `${c.name} ${fmtKg(c.weight)}`, c.rarityColor), span('tag', c.points ? `${c.rarityLabel} +${c.points}` : c.rarityLabel));
       const log = $('log');
       log.append(el);
       while (log.children.length > 5) log.firstChild.remove();
@@ -568,7 +591,7 @@
       el.style.setProperty('--c', c.rarityColor);
       el.querySelector('.r').textContent = `✨ ${c.rarityLabel.toUpperCase()}! ✨`;
       el.querySelector('.f').textContent = `${c.name} · ${fmtKg(c.weight)}`;
-      el.querySelector('.w').textContent = `${entry.name} · Kolam ${entry.pond + 1}`;
+      el.querySelector('.w').textContent = `${entry.name} ${inPond(entry.pond)}`;
       el.querySelector('.p').textContent = `+${c.points} poin`;
       const size = $('model').clientWidth;
       stageRenderer.setSize(size, size * 0.75, false);
@@ -608,6 +631,7 @@
       for (const id of [...anglers.keys()]) removeAngler(id);
       players.clear();
       for (const p of snap.players) players.set(p.id, p);
+      line = snap.line;
       applyCamera(snap.camera, true);
       renderHow();
       renderPending(snap.pending);
@@ -642,6 +666,8 @@
     });
     socket.on('fish:camera', (shot) => applyCamera(shot));
     socket.on('fish:next', renderNext);
+    socket.on('fish:line', renderLine);
+    socket.on('fish:position', showPosition);
     socket.on('fish:leave', ({ id }) => { players.delete(id); removeAngler(id); fillPond(); });
     socket.on('fish:update', (p) => { players.set(p.id, p); updateTag(p.id); });
     socket.on('fish:cast', (p) => {
