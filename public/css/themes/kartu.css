@@ -52,3 +52,4 @@ body.theme-kartu .overlay-reply-text { color: var(--text-custom, #2a2014) !impor
 body.theme-kartu:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 700; font-size: 1.02rem; }
 body.theme-kartu:not([style*="font-family"]) .overlay-author-name,
 body.theme-kartu:not([style*="font-family"]) .overlay-event-title { font-family: 'Bree Serif', Georgia, serif; font-weight: 400; }
+body.theme-kartu .overlay-event-title { font-size: 1rem; }

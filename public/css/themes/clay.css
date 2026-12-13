@@ -35,3 +35,4 @@ body.theme-clay .overlay-reply-text { color: var(--text-custom, #2f2752) !import
 body.theme-clay:not([style*="font-family"]) .overlay-text,
 body.theme-clay:not([style*="font-family"]) .overlay-author-name,
 body.theme-clay:not([style*="font-family"]) .overlay-event-title { font-family: 'Fredoka', 'Segoe UI', sans-serif; font-weight: 600; }
+body.theme-clay .overlay-event-title { font-size: 1rem; }

@@ -59,3 +59,10 @@ body.theme-batik .overlay-event-title { color: #ffd978 !important; }
 body.theme-batik:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 500; font-size: 1.02rem; }
 body.theme-batik:not([style*="font-family"]) .overlay-author-name,
 body.theme-batik:not([style*="font-family"]) .overlay-event-title { font-family: 'Alegreya', Georgia, serif; }
+/* Angka nominal harus mudah dibaca */
+body.theme-batik .overlay-item { font-variant-numeric: lining-nums; }
+body.theme-batik:not([style*="font-family"]) .overlay-event-title { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 700; font-size: 1rem; }
+/* Avatar disembunyikan: jarak tepi tetap, agar hiasan tidak menimpa teks */
+body.hide-avatars.theme-batik #overlayChatContainer .overlay-item { padding-left: 32px !important; }
+body.hide-avatars.theme-batik #overlayChatContainer.align-right .overlay-item { padding-left: 20px !important; }
+body.hide-avatars.theme-batik #overlayChatContainer.direction-horizontal .overlay-item { padding-left: 30px !important; }

@@ -51,3 +51,9 @@ body.theme-rpg .overlay-event-title { color: #ffd23f !important; }
 body.theme-rpg:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 500; }
 body.theme-rpg:not([style*="font-family"]) .overlay-author-name,
 body.theme-rpg:not([style*="font-family"]) .overlay-event-title { font-family: 'Cinzel', Georgia, serif; }
+/* Nama panjang dipotong dengan elipsis agar papan nama tidak menutupi pesan */
+body.theme-rpg #overlayChatContainer:not(.direction-horizontal) .overlay-header { max-width: calc(100% - 28px); flex-wrap: nowrap; box-sizing: border-box; }
+body.theme-rpg #overlayChatContainer:not(.direction-horizontal) .overlay-author-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Angka nominal harus mudah dibaca */
+body.theme-rpg .overlay-item { font-variant-numeric: lining-nums; }
+body.theme-rpg:not([style*="font-family"]) .overlay-event-title { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 700; font-size: 1rem; }

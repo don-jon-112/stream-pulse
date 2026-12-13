@@ -44,3 +44,6 @@ body.theme-songket .overlay-author-name { text-shadow: 0 1px 3px rgba(0, 0, 0, 0
 body.theme-songket:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 500; font-size: 1.04rem; }
 body.theme-songket:not([style*="font-family"]) .overlay-author-name,
 body.theme-songket:not([style*="font-family"]) .overlay-event-title { font-family: 'Marcellus', Georgia, serif; }
+/* Angka nominal harus mudah dibaca */
+body.theme-songket .overlay-item { font-variant-numeric: lining-nums; }
+body.theme-songket:not([style*="font-family"]) .overlay-event-title { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 700; font-size: 1rem; }

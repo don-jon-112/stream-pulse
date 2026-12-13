@@ -65,3 +65,8 @@ body.theme-akuarium .overlay-author-name { text-shadow: 0 1px 3px rgba(0, 25, 60
 body.theme-akuarium:not([style*="font-family"]) .overlay-text,
 body.theme-akuarium:not([style*="font-family"]) .overlay-author-name,
 body.theme-akuarium:not([style*="font-family"]) .overlay-event-title { font-family: 'Baloo 2', 'Segoe UI', sans-serif; }
+body.theme-akuarium .overlay-event-title { font-size: 1rem; }
+/* Avatar disembunyikan: jarak tepi tetap, agar hiasan tidak menimpa teks */
+body.hide-avatars.theme-akuarium #overlayChatContainer .overlay-item { padding-left: 14px !important; }
+body.hide-avatars.theme-akuarium #overlayChatContainer.align-right .overlay-item { padding-left: 36px !important; }
+body.hide-avatars.theme-akuarium #overlayChatContainer.direction-horizontal .overlay-item { padding-left: 12px !important; }

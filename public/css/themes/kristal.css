@@ -66,3 +66,10 @@ body.theme-kristal .overlay-message-content { color: var(--text-custom, #f1efff)
 body.theme-kristal:not([style*="font-family"]) .overlay-text { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 1.15rem; }
 body.theme-kristal:not([style*="font-family"]) .overlay-author-name,
 body.theme-kristal:not([style*="font-family"]) .overlay-event-title { font-family: 'Cinzel Decorative', Georgia, serif; }
+/* Angka nominal harus mudah dibaca */
+body.theme-kristal .overlay-item { font-variant-numeric: lining-nums; }
+body.theme-kristal:not([style*="font-family"]) .overlay-event-title { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 700; font-size: 1rem; }
+/* Avatar disembunyikan: jarak tepi tetap, agar hiasan tidak menimpa teks */
+body.hide-avatars.theme-kristal #overlayChatContainer .overlay-item { padding-left: 40px !important; }
+body.hide-avatars.theme-kristal #overlayChatContainer.align-right .overlay-item { padding-left: 26px !important; }
+body.hide-avatars.theme-kristal #overlayChatContainer.direction-horizontal .overlay-item { padding-left: 40px !important; }

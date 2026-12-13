@@ -52,3 +52,10 @@ body.theme-wayang .overlay-reply-text { color: var(--text-custom, #2b1408) !impo
 body.theme-wayang:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya', Georgia, serif; font-weight: 500; font-size: 1.04rem; }
 body.theme-wayang:not([style*="font-family"]) .overlay-author-name,
 body.theme-wayang:not([style*="font-family"]) .overlay-event-title { font-family: 'Almendra', Georgia, serif; }
+/* Angka nominal harus mudah dibaca */
+body.theme-wayang .overlay-item { font-variant-numeric: lining-nums; }
+body.theme-wayang:not([style*="font-family"]) .overlay-event-title { font-family: 'Alegreya', 'Segoe UI', sans-serif; font-weight: 700; font-size: 1rem; }
+/* Avatar disembunyikan: jarak tepi tetap, agar hiasan tidak menimpa teks */
+body.hide-avatars.theme-wayang #overlayChatContainer .overlay-item { padding-left: 46px !important; }
+body.hide-avatars.theme-wayang #overlayChatContainer.align-right .overlay-item { padding-left: 18px !important; }
+body.hide-avatars.theme-wayang #overlayChatContainer.direction-horizontal .overlay-item { padding-left: 44px !important; }

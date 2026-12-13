@@ -44,3 +44,4 @@ body.theme-senja .overlay-author-name { text-shadow: 0 1px 4px rgba(30, 8, 45, 0
 body.theme-senja:not([style*="font-family"]) .overlay-text,
 body.theme-senja:not([style*="font-family"]) .overlay-author-name,
 body.theme-senja:not([style*="font-family"]) .overlay-event-title { font-family: 'Josefin Sans', 'Segoe UI', sans-serif; }
+body.theme-senja .overlay-event-title { font-size: 1rem; }

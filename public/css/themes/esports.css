@@ -68,3 +68,7 @@ body.theme-esports #overlayChatContainer.direction-horizontal .overlay-event-tit
 body.theme-esports:not([style*="font-family"]) .overlay-text,
 body.theme-esports:not([style*="font-family"]) .overlay-author-name,
 body.theme-esports:not([style*="font-family"]) .overlay-event-title { font-family: 'Rajdhani', 'Segoe UI', sans-serif; }
+/* Avatar disembunyikan: jarak tepi tetap, agar hiasan tidak menimpa teks */
+body.hide-avatars.theme-esports #overlayChatContainer .overlay-item { padding-left: 0px !important; }
+body.hide-avatars.theme-esports #overlayChatContainer.align-right .overlay-item { padding-left: 0px !important; }
+body.hide-avatars.theme-esports #overlayChatContainer.direction-horizontal .overlay-item { padding-left: 0px !important; }

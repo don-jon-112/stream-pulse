@@ -58,3 +58,7 @@ body.theme-hud .overlay-message-content { color: var(--text-custom, #e6f7ff) !im
 body.theme-hud:not([style*="font-family"]) .overlay-text { font-family: 'Exo 2', 'Segoe UI', sans-serif; font-weight: 500; }
 body.theme-hud:not([style*="font-family"]) .overlay-author-name,
 body.theme-hud:not([style*="font-family"]) .overlay-event-title { font-family: 'Orbitron', 'Segoe UI', sans-serif; }
+/* Avatar disembunyikan: jarak tepi tetap, agar hiasan tidak menimpa teks */
+body.hide-avatars.theme-hud #overlayChatContainer .overlay-item { padding-left: 14px !important; }
+body.hide-avatars.theme-hud #overlayChatContainer.align-right .overlay-item { padding-left: 26px !important; }
+body.hide-avatars.theme-hud #overlayChatContainer.direction-horizontal .overlay-item { padding-left: 14px !important; }

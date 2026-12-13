@@ -35,4 +35,4 @@ body.theme-papan .overlay-event-title,
 body.theme-papan .overlay-author-name { text-shadow: 0 0 2px rgba(255, 255, 255, 0.45); }
 body.theme-papan:not([style*="font-family"]) .overlay-text,
 body.theme-papan:not([style*="font-family"]) .overlay-author-name,
-body.theme-papan:not([style*="font-family"]) .overlay-event-title { font-family: 'Schoolbell', 'Comic Sans MS', cursive; font-size: 1.18rem; letter-spacing: 0.02em; }
+body.theme-papan:not([style*="font-family"]) .overlay-event-title { font-family: 'Patrick Hand', 'Comic Sans MS', cursive; font-size: 1.18rem; letter-spacing: 0.02em; }
