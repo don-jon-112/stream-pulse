@@ -1,0 +1,39 @@
+/* Tema overlay "balok" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Bongkah tanah berumput kotak-kotak; alert memakai batu berurat emas */
+body.theme-balok #overlayChatContainer { gap: 12px; }
+body.theme-balok .overlay-item {
+  --rumput: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='14' viewBox='0 0 32 14' shape-rendering='crispEdges'%3E%3Cpath fill='%235fb14a' d='M0 0H32V8H28V12H24V8H20V10H16V8H12V14H8V8H4V10H0Z'/%3E%3Cpath fill='%2383cf62' d='M0 0H8V4H4V2H0ZM16 0H24V2H20V4H16ZM28 2H32V6H28Z'/%3E%3Cpath fill='%23438a37' d='M8 4H12V6H8ZM24 4H28V8H24ZM16 6H20V8H16Z'/%3E%3C/svg%3E");
+  --tanah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' fill-opacity='.22' d='M0 0H4V4H0ZM12 4H16V8H12ZM4 12H8V16H4ZM20 12H24V16H20ZM12 20H16V24H12Z'/%3E%3Cpath fill='%23fff' fill-opacity='.1' d='M8 0H12V4H8ZM20 4H24V8H20ZM0 16H4V20H0ZM16 16H20V20H16Z'/%3E%3C/svg%3E");
+  position: relative;
+  padding: 19px 18px 11px 14px;
+  background: var(--rumput) left top / 32px 14px repeat-x, var(--tanah) 0 0 / 24px 24px, var(--bg-custom, #7a5236);
+  border: 3px solid #2a1b10;
+  border-radius: 0;
+  box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.28), 5px 5px 0 rgba(0, 0, 0, 0.35);
+  backdrop-filter: none;
+  image-rendering: pixelated;
+}
+body.theme-balok #overlayChatContainer.direction-horizontal .overlay-item { padding: 18px 16px 8px !important; }
+body.theme-balok .overlay-item.overlay-event,
+body.theme-balok .overlay-item.is-redeem {
+  background:
+    radial-gradient(#ffd43b 0 0) 2% 14% / 8px 8px no-repeat, radial-gradient(#ffd43b 0 0) 4% 80% / 6px 6px no-repeat,
+    radial-gradient(#ffe980 0 0) 98% 84% / 10px 10px no-repeat, radial-gradient(#ffd43b 0 0) 96% 60% / 6px 6px no-repeat,
+    radial-gradient(#ffe980 0 0) 97% 10% / 8px 8px no-repeat, radial-gradient(#ffd43b 0 0) 52% 98% / 6px 6px no-repeat,
+    var(--tanah) 0 0 / 24px 24px, var(--bg-custom, #6d737c) !important;
+  padding-top: 11px;
+  border: 3px solid #ffd43b !important;
+  box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.28), 0 0 18px 3px rgba(255, 212, 59, 0.6);
+}
+body.theme-balok .overlay-avatar { border-radius: 0; border: 3px solid #2a1b10; image-rendering: pixelated; }
+body.theme-balok .overlay-author-name { color: #ffec8b !important; font-weight: 700; }
+body.theme-balok .overlay-event-title { color: #fff3bf !important; }
+body.theme-balok .overlay-text,
+body.theme-balok .overlay-message-content { color: var(--text-custom, #ffffff) !important; }
+body.theme-balok .overlay-text,
+body.theme-balok .overlay-event-title,
+body.theme-balok .overlay-author-name { text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75); }
+body.theme-balok:not([style*="font-family"]) .overlay-text,
+body.theme-balok:not([style*="font-family"]) .overlay-author-name,
+body.theme-balok:not([style*="font-family"]) .overlay-event-title { font-family: 'Jersey 15', 'Courier New', monospace; font-size: 1.3rem; font-weight: 400; letter-spacing: 0.03em; }

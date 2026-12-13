@@ -1,0 +1,68 @@
+/* Tema overlay "kristal" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Panel nila bersudut potong dengan bingkai cahaya dan permata di sisi */
+body.theme-kristal .overlay-item {
+  --kristal: #6ee7ff;
+  --potong: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  position: relative;
+  isolation: isolate;
+  padding: 11px 26px 11px 40px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  filter: drop-shadow(0 0 7px var(--kristal));
+}
+body.theme-kristal .overlay-item.platform-twitch { --kristal: #b794ff; }
+body.theme-kristal .overlay-item.platform-youtube { --kristal: #ff7a9c; }
+body.theme-kristal .overlay-item.platform-tiktok { --kristal: #5cf2e3; }
+/* Lapisan bingkai, lalu isi di atasnya */
+body.theme-kristal .overlay-item::before,
+body.theme-kristal .overlay-item .overlay-body::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--potong);
+}
+body.theme-kristal .overlay-item::before { inset: 0; background: linear-gradient(135deg, #ffffff, var(--kristal) 30%, #3b2a7a 60%, var(--kristal)); }
+body.theme-kristal .overlay-item .overlay-body::before {
+  inset: 2px;
+  background:
+    linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, 0.12) 58% 68%, transparent 68%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 45%),
+    var(--bg-custom, #171445);
+}
+/* Permata */
+body.theme-kristal .overlay-item::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 14px;
+  height: 22px;
+  transform: translateY(-50%);
+  background: linear-gradient(160deg, #ffffff 0 30%, var(--kristal) 30% 65%, #4c3aa8 65%);
+  clip-path: polygon(50% 0, 100% 32%, 50% 100%, 0 32%);
+}
+body.theme-kristal #overlayChatContainer.align-right .overlay-item { padding: 11px 40px 11px 26px; }
+body.theme-kristal #overlayChatContainer.align-right .overlay-item::after { left: auto; right: 15px; }
+body.theme-kristal #overlayChatContainer.direction-horizontal .overlay-item { padding: 9px 26px 9px 40px !important; }
+body.theme-kristal .overlay-item.overlay-event,
+body.theme-kristal .overlay-item.is-redeem {
+  --kristal: #ffd96a;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none;
+  filter: drop-shadow(0 0 12px var(--kristal));
+}
+body.theme-kristal .overlay-item.overlay-event .overlay-body::before,
+body.theme-kristal .overlay-item.is-redeem .overlay-body::before { background-color: #4a2a6e; }
+body.theme-kristal .overlay-avatar { border: 2px solid var(--kristal); }
+body.theme-kristal .overlay-author-name { color: var(--kristal) !important; font-weight: 700; text-shadow: 0 0 8px rgba(0, 0, 0, 0.8); }
+body.theme-kristal .overlay-event-title { color: #ffe7a3 !important; }
+body.theme-kristal .overlay-text,
+body.theme-kristal .overlay-message-content { color: var(--text-custom, #f1efff) !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+body.theme-kristal:not([style*="font-family"]) .overlay-text { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 1.15rem; }
+body.theme-kristal:not([style*="font-family"]) .overlay-author-name,
+body.theme-kristal:not([style*="font-family"]) .overlay-event-title { font-family: 'Cinzel Decorative', Georgia, serif; }

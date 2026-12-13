@@ -1,0 +1,42 @@
+/* Tema overlay "arcade" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Kabinet arcade: tabung neon ganda dan deretan lampu marquee */
+body.theme-arcade #overlayChatContainer { gap: 16px; }
+body.theme-arcade .overlay-item {
+  --tabung: #ff3df2;
+  --lampu: #38f6ff;
+  position: relative;
+  padding: 16px 18px 12px 14px;
+  background: radial-gradient(circle, var(--lampu) 2px, transparent 3px) 4px 3px / 14px 8px repeat-x, var(--bg-custom, #0d0221);
+  border: 2px solid var(--tabung);
+  border-radius: 8px;
+  box-shadow: 0 0 10px var(--tabung), inset 0 0 10px var(--tabung), 0 0 0 5px #0d0221, 0 0 0 7px var(--lampu), 0 0 18px 6px rgba(56, 246, 255, 0.35);
+  backdrop-filter: none;
+  margin: 0 7px;
+}
+body.theme-arcade .overlay-item.platform-twitch { --tabung: #a970ff; --lampu: #ff3df2; }
+body.theme-arcade .overlay-item.platform-youtube { --tabung: #ff2e4c; --lampu: #ffb02e; }
+body.theme-arcade .overlay-item.platform-tiktok { --tabung: #25f4ee; --lampu: #fe2c55; }
+body.theme-arcade #overlayChatContainer.direction-horizontal { gap: 24px !important; padding: 16px 12px !important; }
+body.theme-arcade #overlayChatContainer.direction-horizontal .overlay-item { padding: 14px 16px 10px !important; }
+body.theme-arcade .overlay-item.overlay-event,
+body.theme-arcade .overlay-item.is-redeem {
+  --tabung: #ffe600;
+  --lampu: #ffffff;
+  background:
+    radial-gradient(circle, #ffe600 2px, transparent 3px) 4px 3px / 14px 8px repeat-x,
+    radial-gradient(circle, #ffe600 2px, transparent 3px) 11px calc(100% - 3px) / 14px 8px repeat-x,
+    var(--bg-custom, #2a0650) !important;
+  padding-bottom: 16px;
+  border: 2px solid var(--tabung) !important;
+  animation: arcadeKedip 0.8s steps(1) infinite;
+}
+@keyframes arcadeKedip { 50% { box-shadow: 0 0 4px var(--tabung), inset 0 0 4px var(--tabung), 0 0 0 5px #0d0221, 0 0 0 7px var(--tabung), 0 0 26px 9px rgba(255, 230, 0, 0.55); } }
+body.theme-arcade .overlay-avatar { border-radius: 4px; border: 2px solid var(--tabung); }
+body.theme-arcade .overlay-author-name { color: var(--lampu) !important; font-size: 0.88rem; line-height: 1.5; text-shadow: 0 0 8px var(--tabung); }
+body.theme-arcade .overlay-event-title { color: #ffe600 !important; font-size: 0.82rem; line-height: 1.5; }
+body.theme-arcade .overlay-text,
+body.theme-arcade .overlay-message-content { color: var(--text-custom, #ffffff) !important; font-size: 1.05rem; text-shadow: 0 0 6px rgba(255, 255, 255, 0.45); }
+body.theme-arcade:not([style*="font-family"]) .overlay-text { font-family: 'Chakra Petch', 'Segoe UI', sans-serif; font-weight: 600; }
+body.theme-arcade:not([style*="font-family"]) .overlay-author-name,
+body.theme-arcade:not([style*="font-family"]) .overlay-event-title { font-family: 'Bungee', 'Arial Black', sans-serif; font-weight: 400; }

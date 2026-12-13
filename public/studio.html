@@ -1471,6 +1471,31 @@
           <span class="theme-nav-name">Janur</span>
           <span class="theme-nav-sub">young coconut leaf</span>
         </button>
+
+        <button type="button" class="theme-nav-item" data-theme="kristal">
+          <span class="theme-nav-name">Fantasi Kristal</span>
+          <span class="theme-nav-sub">glowing crystal frame</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="hud">
+          <span class="theme-nav-name">HUD Luar Angkasa</span>
+          <span class="theme-nav-sub">spaceship instrument panel</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="balok">
+          <span class="theme-nav-name">Dunia Balok</span>
+          <span class="theme-nav-sub">blocky grass and dirt</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="kartu">
+          <span class="theme-nav-name">Kartu Koleksi</span>
+          <span class="theme-nav-sub">collectible card frame</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="arcade">
+          <span class="theme-nav-name">Arcade Neon</span>
+          <span class="theme-nav-sub">neon arcade cabinet</span>
+        </button>
       </div>
     </aside>
 
@@ -1599,6 +1624,11 @@
               <option value="angkringan">Angkringan</option>
               <option value="becak">Becak Lukis</option>
               <option value="janur">Janur</option>
+              <option value="kristal">Fantasi Kristal</option>
+              <option value="hud">HUD Luar Angkasa</option>
+              <option value="balok">Dunia Balok</option>
+              <option value="kartu">Kartu Koleksi</option>
+              <option value="arcade">Arcade Neon</option>
               <option value="bubbles">Bubbles</option>
               <option value="classic">Classic</option>
               <option value="compact">Compact</option>
@@ -4354,6 +4384,41 @@
 
       // Simulation Test Users: Mencakup Twitch Custom Colors, Random Colors, Mod, Sub, Member, VIP, Host
       const THEME_DEFAULTS = {
+        'kristal': {
+          bgColor: '#171445',
+          bgOpacity: 100,
+          textColor: '#f1efff',
+          authorColor: '#6ee7ff',
+          showAvatars: true
+        },
+        'hud': {
+          bgColor: '#061222',
+          bgOpacity: 100,
+          textColor: '#e6f7ff',
+          authorColor: '#38e8ff',
+          showAvatars: true
+        },
+        'balok': {
+          bgColor: '#7a5236',
+          bgOpacity: 100,
+          textColor: '#ffffff',
+          authorColor: '#ffec8b',
+          showAvatars: true
+        },
+        'kartu': {
+          bgColor: '#2d3250',
+          bgOpacity: 100,
+          textColor: '#2a2014',
+          authorColor: '#ffffff',
+          showAvatars: true
+        },
+        'arcade': {
+          bgColor: '#0d0221',
+          bgOpacity: 100,
+          textColor: '#ffffff',
+          authorColor: '#38f6ff',
+          showAvatars: true
+        },
         'wayang': {
           bgColor: '#e9b65a',
           bgOpacity: 100,
@@ -4601,7 +4666,7 @@
         }
 
         // Tema berbentuk khusus memakai sudutnya sendiri (overlay mengabaikan slider)
-        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur'].includes(normKey);
+        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade'].includes(normKey);
         const roundedBox = document.getElementById('wrapperChatRounded');
         if (roundedBox) {
           roundedBox.querySelectorAll('input, button').forEach(el => {
@@ -4691,7 +4756,8 @@
       const THEME_GROUPS = [
         ['Dasar', ['simple', 'classic', 'compact', 'high-contrast', 'minimal-outline']],
         ['Modern', ['glass', 'glass-v2', 'bubbles', 'bubbles-v2', 'paper', 'paper-v2', 'neon']],
-        ['Gaya & Game', ['glitch', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg']],
+        ['Gaya', ['glitch', 'manga', 'sakura', 'terminal', 'sticky']],
+        ['Game', ['retro-8bit', 'rpg', 'esports', 'kristal', 'hud', 'balok', 'kartu', 'arcade']],
         ['Nusantara', ['batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur']]
       ];
       const themesList = document.getElementById('themesList');
