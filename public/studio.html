@@ -1391,6 +1391,31 @@
           <span class="theme-nav-name">Sakura Glow</span>
           <span class="theme-nav-sub">pastel aesthetic</span>
         </button>
+
+        <button type="button" class="theme-nav-item" data-theme="terminal">
+          <span class="theme-nav-name">Terminal</span>
+          <span class="theme-nav-sub">hacker console</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="sticky">
+          <span class="theme-nav-name">Sticky Note</span>
+          <span class="theme-nav-sub">taped paper notes</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="esports">
+          <span class="theme-nav-name">Esports</span>
+          <span class="theme-nav-sub">tournament broadcast bar</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="rpg">
+          <span class="theme-nav-name">RPG Dialog</span>
+          <span class="theme-nav-sub">adventure dialog box</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="batik">
+          <span class="theme-nav-name">Batik</span>
+          <span class="theme-nav-sub">sogan and gold motif</span>
+        </button>
       </div>
     </aside>
 
@@ -1509,6 +1534,11 @@
               <option value="retro-8bit">Retro 8-bit</option>
               <option value="manga">Manga / Comic</option>
               <option value="sakura">Sakura Glow</option>
+              <option value="terminal">Terminal</option>
+              <option value="sticky">Sticky Note</option>
+              <option value="esports">Esports</option>
+              <option value="rpg">RPG Dialog</option>
+              <option value="batik">Batik</option>
               <option value="bubbles">Bubbles</option>
               <option value="classic">Classic</option>
               <option value="compact">Compact</option>
@@ -1743,7 +1773,7 @@
             <button type="button" class="btn-action-sm btn-rounded-preset" data-val="9999" style="padding:4px 2px; font-size:0.7rem; text-align:center;">Pill (Full)</button>
           </div>
           <div style="font-size:0.68rem; color:var(--text-tertiary); margin-top:5px;">
-            💡 <em id="hintChatRounded">Tidak berlaku untuk tema berbentuk khusus: Cyber Glitch, Compact, Bubbles v2, Paper v2, Retro 8-bit, Manga, Sakura.</em>
+            💡 <em id="hintChatRounded">Tidak berlaku untuk tema berbentuk khusus: Cyber Glitch, Compact, Bubbles v2, Paper v2, Retro 8-bit, Manga, Sakura, Terminal, Sticky Note, Esports, RPG Dialog, Batik.</em>
           </div>
         </div>
 
@@ -4264,6 +4294,41 @@
 
       // Simulation Test Users: Mencakup Twitch Custom Colors, Random Colors, Mod, Sub, Member, VIP, Host
       const THEME_DEFAULTS = {
+        'terminal': {
+          bgColor: '#06100a',
+          bgOpacity: 90,
+          textColor: '#d1fae5',
+          authorColor: '#4ade80',
+          showAvatars: false
+        },
+        'sticky': {
+          bgColor: '#fff3a3',
+          bgOpacity: 100,
+          textColor: '#2b2620',
+          authorColor: '#2b2620',
+          showAvatars: true
+        },
+        'esports': {
+          bgColor: '#0c0e16',
+          bgOpacity: 92,
+          textColor: '#ffffff',
+          authorColor: '#ffffff',
+          showAvatars: true
+        },
+        'rpg': {
+          bgColor: '#15224a',
+          bgOpacity: 96,
+          textColor: '#f8f4e6',
+          authorColor: '#ffe9a8',
+          showAvatars: true
+        },
+        'batik': {
+          bgColor: '#3b2314',
+          bgOpacity: 96,
+          textColor: '#fbf0d9',
+          authorColor: '#f2c14e',
+          showAvatars: true
+        },
         'glass-v2': {
           bgColor: '#101828',
           bgOpacity: 55,
@@ -4441,7 +4506,7 @@
         }
 
         // Tema berbentuk khusus memakai sudutnya sendiri (overlay mengabaikan slider)
-        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura'].includes(normKey);
+        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik'].includes(normKey);
         const roundedBox = document.getElementById('wrapperChatRounded');
         if (roundedBox) {
           roundedBox.querySelectorAll('input, button').forEach(el => {

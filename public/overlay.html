@@ -2339,6 +2339,296 @@
     body.theme-sakura:not([style*="font-family"]) .overlay-author-name,
     body.theme-sakura:not([style*="font-family"]) .overlay-event-title { font-family: 'M PLUS Rounded 1c', 'Segoe UI', sans-serif; }
 
+    /* ====================================================================
+       TERMINAL: baris konsol monospace dengan prompt dan kursor berkedip
+       ==================================================================== */
+    body.theme-terminal .overlay-item {
+      --term: #4ade80;
+      padding: 6px 14px 6px 12px;
+      gap: 10px;
+      background: var(--bg-custom, rgba(6, 16, 10, 0.9));
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-left: 3px solid var(--term);
+      border-radius: 3px;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.18);
+      backdrop-filter: none;
+    }
+    body.theme-terminal .overlay-item.platform-twitch { --term: #a78bfa; }
+    body.theme-terminal .overlay-item.platform-youtube { --term: #f87171; }
+    body.theme-terminal .overlay-item.platform-tiktok { --term: #22d3ee; }
+    body.theme-terminal #overlayChatContainer.align-right .overlay-header { flex-direction: row !important; }
+    body.theme-terminal .overlay-item .overlay-body { display: block; }
+    body.theme-terminal .overlay-header { display: inline-flex; vertical-align: middle; margin: 0 8px 0 0; }
+    body.theme-terminal .overlay-header::before { content: '>'; color: #4ade80; font-weight: 700; }
+    body.theme-terminal .overlay-item:not(.overlay-event) .overlay-author-name::after { content: ':'; color: #86a893; }
+    body.theme-terminal .overlay-item:not(.overlay-event) .overlay-text { display: inline; vertical-align: middle; }
+    body.theme-terminal .overlay-text,
+    body.theme-terminal .overlay-message-content { color: var(--text-custom, #d1fae5) !important; }
+    body.theme-terminal .overlay-item:last-child .overlay-message-content::after {
+      content: '';
+      display: inline-block;
+      width: 0.55em;
+      height: 1.05em;
+      margin-left: 4px;
+      vertical-align: text-bottom;
+      background: #4ade80;
+      animation: terminalCursor 1s steps(1) infinite;
+    }
+    @keyframes terminalCursor { 50% { opacity: 0; } }
+    body.theme-terminal .overlay-item.overlay-event,
+    body.theme-terminal .overlay-item.is-redeem {
+      --term: #fbbf24;
+      background: var(--bg-custom, rgba(6, 16, 10, 0.92)) !important;
+      border: 1px dashed #fbbf24 !important;
+      border-left: 3px solid #fbbf24 !important;
+    }
+    body.theme-terminal .overlay-event-title { color: #fbbf24 !important; }
+    body.theme-terminal .overlay-event-title::before { content: '[!] '; }
+    body.theme-terminal .overlay-avatar { border-radius: 3px; border: 1px solid var(--term); }
+    body.theme-terminal:not([style*="font-family"]) .overlay-text,
+    body.theme-terminal:not([style*="font-family"]) .overlay-author-name,
+    body.theme-terminal:not([style*="font-family"]) .overlay-event-title { font-family: 'JetBrains Mono', Consolas, monospace; }
+
+    /* ====================================================================
+       STICKY NOTE: kertas tempel berselotip, warna mengikuti platform
+       ==================================================================== */
+    body.theme-sticky #overlayChatContainer { gap: 18px; }
+    body.theme-sticky #overlayChatContainer.direction-horizontal { gap: 20px !important; padding: 18px 14px !important; }
+    body.theme-sticky .overlay-item {
+      --note: #fff3a3;
+      position: relative;
+      margin: 0 10px;
+      padding: 14px 18px 11px 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%), var(--note);
+      border: none;
+      border-radius: 2px 2px 14px 2px;
+      box-shadow: 3px 6px 12px rgba(0, 0, 0, 0.32);
+      backdrop-filter: none;
+      transform: rotate(var(--tilt, -1deg));
+    }
+    body.theme-sticky .overlay-item.platform-twitch { --note: #e6d5ff; }
+    body.theme-sticky .overlay-item.platform-youtube { --note: #ffd5d0; }
+    body.theme-sticky .overlay-item.platform-tiktok { --note: #c8f3f4; }
+    body.theme-sticky .overlay-item::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 58px;
+      height: 17px;
+      transform: translateX(-50%) rotate(-3deg);
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    body.theme-sticky .overlay-item.overlay-event,
+    body.theme-sticky .overlay-item.is-redeem {
+      --note: #ffd84d;
+      background: repeating-linear-gradient(0deg, transparent 0 21px, rgba(0, 0, 0, 0.07) 21px 22px), var(--note) !important;
+      border: none !important;
+    }
+    body.theme-sticky .overlay-item.overlay-event::before,
+    body.theme-sticky .overlay-item.is-redeem::before { background: rgba(255, 120, 150, 0.75); width: 74px; }
+    body.theme-sticky .overlay-avatar { border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+    body.theme-sticky .overlay-author-name,
+    body.theme-sticky .overlay-event-title,
+    body.theme-sticky .overlay-text,
+    body.theme-sticky .overlay-message-content,
+    body.theme-sticky .redeem-msg,
+    body.theme-sticky .overlay-reply-quote,
+    body.theme-sticky .overlay-reply-author,
+    body.theme-sticky .overlay-reply-text {
+      color: #2b2620 !important;
+      text-shadow: none !important;
+    }
+    body.theme-sticky .overlay-author-name { font-size: 1.08rem; font-weight: 800; text-decoration: underline 2px rgba(43, 38, 32, 0.3); text-underline-offset: 3px; }
+    body.theme-sticky .overlay-text { font-size: 1.12rem; }
+    body.theme-sticky .overlay-event-title { font-size: 1.1rem; }
+    body.theme-sticky:not([style*="font-family"]) .overlay-text,
+    body.theme-sticky:not([style*="font-family"]) .overlay-author-name,
+    body.theme-sticky:not([style*="font-family"]) .overlay-event-title { font-family: 'Patrick Hand', 'Comic Sans MS', cursive; }
+
+    /* ====================================================================
+       ESPORTS: bar siaran turnamen, nama di blok warna platform
+       ==================================================================== */
+    body.theme-esports .overlay-item {
+      --esp: #f59e0b;
+      padding: 0;
+      gap: 0;
+      align-items: stretch;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+    body.theme-esports .overlay-item.platform-twitch { --esp: #7c3aed; }
+    body.theme-esports .overlay-item.platform-youtube { --esp: #dc2626; }
+    body.theme-esports .overlay-item.platform-tiktok { --esp: #0e7490; }
+    body.theme-esports .overlay-avatar {
+      width: 46px;
+      height: auto;
+      min-height: 46px;
+      align-self: stretch;
+      object-fit: cover;
+      border-radius: 0;
+      border: none;
+      border-bottom: 4px solid var(--esp);
+    }
+    body.theme-esports .overlay-body { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+    body.theme-esports .overlay-header {
+      margin: 0;
+      padding: 2px 22px 2px 10px;
+      background: var(--esp);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    }
+    body.theme-esports .overlay-text,
+    body.theme-esports .overlay-event-title {
+      margin: 0;
+      padding: 5px 24px 6px 10px;
+      background: var(--bg-custom, rgba(12, 14, 22, 0.92));
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    }
+    body.theme-esports .overlay-event-title { background: #ffd23f; color: #111111 !important; text-transform: uppercase; text-shadow: none; }
+    body.theme-esports .overlay-author-name { color: #ffffff !important; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    body.theme-esports .overlay-text,
+    body.theme-esports .overlay-message-content { color: var(--text-custom, #ffffff) !important; font-weight: 600; font-size: 1.05rem; }
+    body.theme-esports .overlay-platform-tag { background: rgba(0, 0, 0, 0.28); color: #ffffff; border: none; }
+    body.theme-esports .overlay-item.overlay-event,
+    body.theme-esports .overlay-item.is-redeem { background: transparent !important; border: none !important; box-shadow: none; }
+    body.theme-esports #overlayChatContainer.align-right .overlay-body { align-items: flex-end; }
+    body.theme-esports #overlayChatContainer.align-right .overlay-header {
+      padding: 2px 10px 2px 22px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%);
+    }
+    body.theme-esports #overlayChatContainer.align-right .overlay-text,
+    body.theme-esports #overlayChatContainer.align-right .overlay-event-title {
+      padding: 5px 10px 6px 24px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%);
+    }
+    body.theme-esports #overlayChatContainer.direction-horizontal .overlay-item { padding: 0 !important; align-items: stretch !important; }
+    body.theme-esports #overlayChatContainer.direction-horizontal .overlay-body { gap: 0 !important; align-items: stretch !important; }
+    body.theme-esports #overlayChatContainer.direction-horizontal .overlay-avatar { width: 42px !important; height: auto !important; min-height: 38px; }
+    body.theme-esports #overlayChatContainer.direction-horizontal .overlay-header,
+    body.theme-esports #overlayChatContainer.direction-horizontal .overlay-text,
+    body.theme-esports #overlayChatContainer.direction-horizontal .overlay-event-title { display: flex !important; align-items: center; margin: 0; }
+    body.theme-esports:not([style*="font-family"]) .overlay-text,
+    body.theme-esports:not([style*="font-family"]) .overlay-author-name,
+    body.theme-esports:not([style*="font-family"]) .overlay-event-title { font-family: 'Rajdhani', 'Segoe UI', sans-serif; }
+
+    /* ====================================================================
+       DIALOG RPG: kotak percakapan berbingkai ganda dengan papan nama
+       ==================================================================== */
+    body.theme-rpg #overlayChatContainer { gap: 22px; padding-top: 16px; }
+    body.theme-rpg .overlay-item {
+      position: relative;
+      min-width: 230px;
+      margin: 0 6px;
+      padding: 18px 22px 11px 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%), var(--bg-custom, #15224a);
+      border: 3px solid #e8d9a8;
+      border-radius: 6px;
+      box-shadow: 0 0 0 2px #5a4a22, inset 0 0 0 2px rgba(232, 217, 168, 0.3), 0 8px 18px rgba(0, 0, 0, 0.4);
+      backdrop-filter: none;
+    }
+    body.theme-rpg #overlayChatContainer:not(.direction-horizontal) .overlay-header {
+      position: absolute;
+      top: -15px;
+      left: 14px;
+      margin: 0;
+      padding: 2px 12px 2px 6px;
+      white-space: nowrap;
+      background: #3d3115;
+      border: 2px solid #e8d9a8;
+      border-radius: 4px;
+    }
+    body.theme-rpg #overlayChatContainer.align-right:not(.direction-horizontal) .overlay-header { left: auto; right: 14px; }
+    body.theme-rpg .overlay-avatar { border-radius: 4px; border: 2px solid #e8d9a8; }
+    body.theme-rpg .overlay-author-name { color: #ffe9a8 !important; font-weight: 700; }
+    body.theme-rpg .overlay-text,
+    body.theme-rpg .overlay-message-content { color: var(--text-custom, #f8f4e6) !important; font-size: 1.02rem; }
+    body.theme-rpg .overlay-item:last-child::after {
+      content: '▼';
+      position: absolute;
+      right: 7px;
+      bottom: 1px;
+      font-size: 0.65rem;
+      color: #ffd23f;
+      animation: rpgNext 0.9s ease-in-out infinite;
+    }
+    @keyframes rpgNext { 50% { transform: translateY(-3px); } }
+    body.theme-rpg .overlay-item.overlay-event,
+    body.theme-rpg .overlay-item.is-redeem {
+      background: radial-gradient(ellipse at 50% 0%, rgba(255, 210, 63, 0.4), rgba(255, 210, 63, 0) 70%), var(--bg-custom, #15224a) !important;
+      border: 3px solid #ffd23f !important;
+      box-shadow: 0 0 0 2px #5a4a22, 0 0 22px 4px rgba(255, 210, 63, 0.45);
+    }
+    body.theme-rpg .overlay-event-title { color: #ffd23f !important; }
+    body.theme-rpg:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 500; }
+    body.theme-rpg:not([style*="font-family"]) .overlay-author-name,
+    body.theme-rpg:not([style*="font-family"]) .overlay-event-title { font-family: 'Cinzel', Georgia, serif; }
+
+    /* ====================================================================
+       BATIK: kain sogan dengan motif kawung dan garis emas
+       ==================================================================== */
+    body.theme-batik .overlay-item {
+      --batik-strip: #8a5a1f;
+      --kawung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23e8b84a' stroke-width='1.1'%3E%3Cellipse cx='6' cy='6' rx='7' ry='3.4' transform='rotate(45 6 6)'/%3E%3Cellipse cx='18' cy='6' rx='7' ry='3.4' transform='rotate(-45 18 6)'/%3E%3Cellipse cx='6' cy='18' rx='7' ry='3.4' transform='rotate(-45 6 18)'/%3E%3Cellipse cx='18' cy='18' rx='7' ry='3.4' transform='rotate(45 18 18)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23e8b84a'/%3E%3C/svg%3E");
+      position: relative;
+      overflow: hidden;
+      padding: 10px 20px 10px 32px;
+      background: var(--bg-custom, #3b2314);
+      border: 2px solid #d4a63f;
+      border-radius: 16px 4px 16px 4px;
+      box-shadow: inset 0 0 0 2px rgba(59, 35, 20, 0.9), inset 0 0 0 3px rgba(212, 166, 63, 0.55), 0 6px 16px rgba(0, 0, 0, 0.4);
+      backdrop-filter: none;
+    }
+    body.theme-batik .overlay-item.platform-twitch { --batik-strip: #56307c; }
+    body.theme-batik .overlay-item.platform-youtube { --batik-strip: #8e2a20; }
+    body.theme-batik .overlay-item.platform-tiktok { --batik-strip: #155e63; }
+    /* Lis samping bermotif */
+    body.theme-batik .overlay-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 20px;
+      background: var(--kawung) center top / 20px 20px, var(--batik-strip);
+      border-right: 2px solid #d4a63f;
+    }
+    /* Motif samar di sisi kanan kain */
+    body.theme-batik .overlay-item::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 0 45%;
+      background: var(--kawung) right top / 30px 30px;
+      opacity: 0.14;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000);
+      mask-image: linear-gradient(90deg, transparent, #000);
+    }
+    body.theme-batik .overlay-item > * { position: relative; z-index: 1; }
+    body.theme-batik #overlayChatContainer.align-right .overlay-item { padding: 10px 32px 10px 20px; }
+    body.theme-batik #overlayChatContainer.align-right .overlay-item::before { left: auto; right: 0; border-right: none; border-left: 2px solid #d4a63f; }
+    body.theme-batik #overlayChatContainer.direction-horizontal .overlay-item { padding: 8px 16px 8px 30px !important; }
+    body.theme-batik .overlay-avatar { border: 2px solid #d4a63f; }
+    body.theme-batik .overlay-author-name { color: #f2c14e !important; font-weight: 800; }
+    body.theme-batik .overlay-text,
+    body.theme-batik .overlay-message-content { color: var(--text-custom, #fbf0d9) !important; }
+    body.theme-batik .overlay-item.overlay-event,
+    body.theme-batik .overlay-item.is-redeem {
+      background: var(--kawung) 0 0 / 30px 30px, linear-gradient(rgba(110, 24, 24, 0.93), rgba(110, 24, 24, 0.93)) !important;
+      background-blend-mode: soft-light, normal;
+      border: 3px solid #f2c14e !important;
+      box-shadow: inset 0 0 40px 14px rgba(90, 16, 16, 0.95), 0 0 18px 3px rgba(242, 193, 78, 0.45);
+    }
+    body.theme-batik .overlay-event-title { color: #ffd978 !important; }
+    body.theme-batik:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 500; font-size: 1.02rem; }
+    body.theme-batik:not([style*="font-family"]) .overlay-author-name,
+    body.theme-batik:not([style*="font-family"]) .overlay-event-title { font-family: 'Alegreya', Georgia, serif; }
+
     /* Default hide cartoon role badges in standard themes */
     .cartoon-role-badge {
       display: none;
@@ -2554,7 +2844,12 @@
         const themeFonts = {
           'retro-8bit': 'family=Silkscreen&family=VT323',
           'manga': 'family=Bangers&family=Comic+Neue:wght@700',
-          'sakura': 'family=M+PLUS+Rounded+1c:wght@500;700'
+          'sakura': 'family=M+PLUS+Rounded+1c:wght@500;700',
+          'terminal': 'family=JetBrains+Mono:wght@500;700',
+          'sticky': 'family=Patrick+Hand',
+          'esports': 'family=Rajdhani:wght@600;700',
+          'rpg': 'family=Cinzel:wght@700&family=Alegreya+Sans:wght@500;700',
+          'batik': 'family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@500;700'
         };
         if (themeFonts[t] && !document.getElementById(`themeFonts_${t}`)) {
           const link = document.createElement('link');
@@ -3136,7 +3431,7 @@
 
       function keepReadable(el) {
         // Tema ini mengatur warna namanya sendiri di atas latar khusus
-        if (document.body.matches('.theme-glitch, .theme-neon, .theme-cyberpunk, .theme-manga, .theme-sakura')) return;
+        if (document.body.matches('.theme-glitch, .theme-neon, .theme-cyberpunk, .theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik')) return;
         if (Object.prototype.hasOwnProperty.call(approvedThemes, config.theme)) return;
 
         el.querySelectorAll('.overlay-author-name').forEach(name => {
@@ -3388,13 +3683,14 @@
             <div class="overlay-header">
               ${platformTagHtml}
               ${badgesHtml ? `<span class="overlay-badges-container">${badgesHtml}</span>` : ''}
-              <span class="overlay-author-name" style="color: var(--author-custom, ${escapeHtml(authorColor)});${item.platform === 'twitch' && config.useTwitchColors !== false && !isV2Theme && !document.body.matches('.theme-manga, .theme-sakura') ? ' color: ' + escapeHtml(authorColor) + ' !important;' : ''}">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color: var(--author-custom, ${escapeHtml(authorColor)});${item.platform === 'twitch' && config.useTwitchColors !== false && !isV2Theme && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik') ? ' color: ' + escapeHtml(authorColor) + ' !important;' : ''}">${escapeHtml(authorName)}</span>
               ${item.isRedeem ? '' : ''}
             </div>
             <div class="overlay-text ${item.isRedeem ? 'is-redeem bubble-pink' : ''}">${replyHtml}${redeemPrefix}<span class="overlay-message-content">${textHtml}</span></div>
           </div>
         `;
 
+        el.style.setProperty('--tilt', `${(Math.random() * 2.4 - 1.2).toFixed(2)}deg`);
         container.appendChild(el);
         keepReadable(el);
 
@@ -3571,7 +3867,7 @@
           }
         }
 
-        const isPaperOrLight = document.body.classList.contains('theme-paper') || document.body.classList.contains('theme-light') || config.theme === 'paper' || config.theme === 'light' || document.body.matches('.theme-manga, .theme-sakura');
+        const isPaperOrLight = document.body.classList.contains('theme-paper') || document.body.classList.contains('theme-light') || config.theme === 'paper' || config.theme === 'light' || document.body.matches('.theme-manga, .theme-sakura, .theme-sticky');
         if (isPaperOrLight) {
           if (!customAlertTextColor || customAlertTextColor.toLowerCase() === '#ffffff' || customAlertTextColor.toLowerCase() === '#fff') {
             customAlertTextColor = null; // Biarkan CSS kontras tinggi yang menghiasinya
@@ -3599,7 +3895,7 @@
               ${platformTagHtml}
               ${badgesHtml}
               
-              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura') ? '!important' : ''};">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik') ? '!important' : ''};">${escapeHtml(authorName)}</span>
             </div>
             <div class="overlay-event-title" ${customAlertTextColor ? `style="color:${escapeHtml(customAlertTextColor)};"` : ''}>${escapeHtml(customTitle)}${customDetail ? ` • ${escapeHtml(customDetail)}` : ''}</div>
             <div class="overlay-text is-redeem bubble-pink" style="font-style: italic; ${customAlertTextColor ? `color:${escapeHtml(customAlertTextColor)};` : ''}">${formattedText}</div>
@@ -3657,7 +3953,7 @@
           bodyContent = `
             <div class="overlay-header">
               ${platformTagHtml}
-              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura') ? '!important' : ''};">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik') ? '!important' : ''};">${escapeHtml(authorName)}</span>
             </div>
             <div class="overlay-event-title" ${customAlertTextColor ? `style="color:${escapeHtml(customAlertTextColor)};"` : ''}>${escapeHtml(customTitle)}${customDetail ? ` • ${escapeHtml(customDetail)}` : ''}</div>
             ${displayMsg ? `<div class="overlay-text" style="font-style:italic; ${customAlertTextColor ? `color:${escapeHtml(customAlertTextColor)};` : ''}">"${escapeHtml(displayMsg)}"</div>` : ''}
@@ -3689,6 +3985,7 @@
           `;
         }
 
+        el.style.setProperty('--tilt', `${(Math.random() * 2.4 - 1.2).toFixed(2)}deg`);
         container.appendChild(el);
         keepReadable(el);
 
