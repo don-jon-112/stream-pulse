@@ -1743,7 +1743,7 @@
             <button type="button" class="btn-action-sm btn-rounded-preset" data-val="9999" style="padding:4px 2px; font-size:0.7rem; text-align:center;">Pill (Full)</button>
           </div>
           <div style="font-size:0.68rem; color:var(--text-tertiary); margin-top:5px;">
-            💡 <em>Berlaku untuk tema: Simple Single-Line, Bubble, Classic, Compact, High Contrast, Glass, Minimal Outline, Neon, Paper, Glass v2.</em>
+            💡 <em id="hintChatRounded">Tidak berlaku untuk tema berbentuk khusus: Cyber Glitch, Compact, Bubbles v2, Paper v2, Retro 8-bit, Manga, Sakura.</em>
           </div>
         </div>
 
@@ -4438,6 +4438,17 @@
         if (settingTheme && settingTheme.value !== normKey) {
           const opt = Array.from(settingTheme.options).find(o => o.value === normKey);
           if (opt) settingTheme.value = normKey;
+        }
+
+        // Tema berbentuk khusus memakai sudutnya sendiri (overlay mengabaikan slider)
+        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura'].includes(normKey);
+        const roundedBox = document.getElementById('wrapperChatRounded');
+        if (roundedBox) {
+          roundedBox.querySelectorAll('input, button').forEach(el => {
+            el.disabled = fixedShape;
+            el.style.opacity = fixedShape ? '0.4' : '';
+            el.style.cursor = fixedShape ? 'not-allowed' : '';
+          });
         }
 
         // Cyber Glitch rules:
