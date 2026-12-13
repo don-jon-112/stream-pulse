@@ -391,18 +391,18 @@
       box-sizing: border-box;
     }
 
-    .controls-panel::-webkit-scrollbar {
-      width: 6px;
+    /* Scrollbar disembunyikan agar rapi; area tetap bisa digulir */
+    html,
+    .themes-sidebar,
+    .controls-panel,
+    #previewCanvasOuterWrap {
+      scrollbar-width: none;
     }
-    .controls-panel::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .controls-panel::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
-    }
-    .controls-panel::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+    html::-webkit-scrollbar,
+    .themes-sidebar::-webkit-scrollbar,
+    .controls-panel::-webkit-scrollbar,
+    #previewCanvasOuterWrap::-webkit-scrollbar {
+      display: none;
     }
 
     @media (max-width: 1080px) {
@@ -1087,9 +1087,6 @@
       background: var(--bg-canvas) !important;
     }
 
-    :root[data-theme="dark"] .controls-panel::-webkit-scrollbar-thumb {
-      background: var(--hairline-strong) !important;
-    }
 
     :root[data-theme="dark"] .studio-card {
       background: var(--bg-card) !important;
