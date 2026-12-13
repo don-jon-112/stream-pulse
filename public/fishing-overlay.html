@@ -20,11 +20,21 @@
     .wait i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 110, 150, 0.6); }
     .wait span { position: relative; }
     #top { margin-top: 0.4em; font-size: 0.88em; color: #ffe27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #count { font-size: 0.82em; opacity: 0.85; margin-top: 0.2em; }
+    #count { font-size: 0.95em; font-weight: 600; margin-top: 0.2em; }
+    #next { font-size: 0.82em; color: #a7f3d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #flash { position: absolute; inset: 0; background: #0b2239; opacity: 0; }
+    #flash.go { animation: kilas 0.55s ease-out; }
+    @keyframes kilas { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+    #welcome { position: absolute; left: 1.2em; right: 1.2em; bottom: 13.5em; padding: 0.5em 0 0.4em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); border-color: #4ade80; }
+    #welcome .h { font-size: 1.35em; font-weight: 700; color: #a7f3d0; }
+    #welcomeView { display: block; width: 100%; aspect-ratio: 5 / 2; }
+    #welcome .n { font-size: 1em; font-weight: 700; padding: 0 0.6em; }
+    .tagname.me b { color: #111827; background: #ffd83d; border-radius: 0.5em; padding: 0 0.4em; text-shadow: none; max-width: 11em; font-size: 1.25em; }
     #log { position: absolute; left: 1.2em; right: 1.2em; bottom: 1.2em; display: flex; flex-direction: column; gap: 0.3em; }
     .entry { padding: 0.35em 0.8em; display: flex; gap: 0.5em; align-items: baseline; animation: masuk 0.3s ease-out; white-space: nowrap; overflow: hidden; }
     .entry .who { font-weight: 700; color: #ffe27a; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
     .entry .what { font-weight: 700; }
+    .entry .tag2 { font-size: 0.75em; opacity: 0.7; }
     .entry .tag { margin-left: auto; font-size: 0.85em; opacity: 0.85; }
     @keyframes masuk { from { transform: translateX(-3em); opacity: 0; } }
     #show { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
@@ -55,14 +65,17 @@
 <body>
   <div id="ui">
     <div id="tags"></div>
+    <div id="flash"></div>
     <div id="head" class="panel">
       <div id="title">🎣 MANCING BARENG</div>
       <div id="how"></div>
       <div id="pending"></div>
       <div id="top" hidden></div>
       <div id="count"></div>
+      <div id="next"></div>
     </div>
     <div id="log"></div>
+    <div id="welcome" class="panel"><div class="h"></div><canvas id="welcomeView"></canvas><div class="n"></div></div>
     <div id="show"><div id="rays"></div><div id="card" class="panel"><div class="r"></div><canvas id="model"></canvas><div class="f"></div><div class="w"></div><div class="p"></div></div></div>
     <div id="msg" class="panel"></div>
   </div>
@@ -82,7 +95,8 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#7ec8f2');
     const camera = new THREE.PerspectiveCamera(36, 1, 1, 200);
-    scene.add(new THREE.HemisphereLight('#ffffff', '#4a6b3a', 1.6));
+    const hemi = new THREE.HemisphereLight('#ffffff', '#4a6b3a', 1.6);
+    scene.add(hemi);
     const sun = new THREE.DirectionalLight('#fff3d6', 1.5);
     sun.position.set(-8, 20, 12);
     scene.add(sun);
@@ -130,24 +144,44 @@
       scene.add(m);
       return m;
     }
-    disc(60, 60, -0.3, '#6fbf4a');
-    disc(POND_X + 2.6, POND_Z + 2.6, -0.2, '#b98a55');
-    disc(POND_X + 0.35, POND_Z + 0.35, -0.12, '#6b4a2b');
-    const water = disc(POND_X, POND_Z, 0, '#2b9fd9', new THREE.MeshLambertMaterial({ color: '#2b9fd9', transparent: true, opacity: 0.88 }));
-    disc(POND_X * 0.6, POND_Z * 0.6, -0.05, '#1b6f9e');
+    // Bahan lingkungan dibuat terpisah supaya warnanya bisa diganti per kolam
+    const env = Object.fromEntries(['ground', 'deck', 'rim', 'post', 'deep', 'fishShade', 'trunk', 'leaf', 'leaf2'].map(k => [k, new THREE.MeshLambertMaterial()]));
+    env.water = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.88 });
+    const THEMES = [
+      { name: 'Hutan', sky: '#7ec8f2', ground: '#6fbf4a', deck: '#b98a55', rim: '#6b4a2b', post: '#8a5a32', water: '#2b9fd9', deep: '#1b6f9e', fishShade: '#145a82', trunk: '#7a4a24', leaf: '#3f8f3a', leaf2: '#4fa845', hemi: 1.6, sun: ['#fff3d6', 1.5] },
+      { name: 'Pantai', sky: '#9fe3ff', ground: '#f2d58c', deck: '#c99b62', rim: '#8a6a3f', post: '#a9784a', water: '#22c7c9', deep: '#149aa6', fishShade: '#0f7b86', trunk: '#9a6b3a', leaf: '#2fae5a', leaf2: '#52c96b', hemi: 1.8, sun: ['#fff1c1', 1.7] },
+      { name: 'Senja', sky: '#ff9e6b', ground: '#a7783f', deck: '#8c5a3c', rim: '#5a3522', post: '#70442c', water: '#7a5fb5', deep: '#54418a', fishShade: '#3d2f6b', trunk: '#5a3520', leaf: '#c2572b', leaf2: '#e07b2f', hemi: 1.3, sun: ['#ffb36b', 1.8] },
+      { name: 'Salju', sky: '#cfe8ff', ground: '#eef5fb', deck: '#9c7a5c', rim: '#5f4a38', post: '#7b5e44', water: '#5aa9d6', deep: '#3b7fab', fishShade: '#2f6689', trunk: '#6b4a32', leaf: '#dbeefa', leaf2: '#ffffff', hemi: 1.5, sun: ['#eaf4ff', 1.2] },
+      { name: 'Malam', sky: '#14213d', ground: '#2f5a44', deck: '#6f5640', rim: '#3f2f22', post: '#584030', water: '#1f4f8f', deep: '#163a6b', fishShade: '#0f2a50', trunk: '#4a3322', leaf: '#1f5c46', leaf2: '#2b7458', hemi: 1.05, sun: ['#a9c1ff', 1.1] }
+    ];
+    let theme = null;
+    function setTheme(pond) {
+      theme = THEMES[pond % THEMES.length];
+      for (const k of Object.keys(env)) env[k].color.set(theme[k]);
+      scene.background.set(theme.sky);
+      hemi.intensity = theme.hemi;
+      sun.color.set(theme.sun[0]);
+      sun.intensity = theme.sun[1];
+    }
+    setTheme(0);
+    disc(60, 60, -0.3, '#000', env.ground);
+    disc(POND_X + 2.6, POND_Z + 2.6, -0.2, '#000', env.deck);
+    disc(POND_X + 0.35, POND_Z + 0.35, -0.12, '#000', env.rim);
+    const water = disc(POND_X, POND_Z, 0, '#000', env.water);
+    disc(POND_X * 0.6, POND_Z * 0.6, -0.05, '#000', env.deep);
     for (let i = 0; i < 48; i++) {
       const a = (i / 48) * Math.PI * 2;
-      box(scene, 0.35, 0.55, 0.35, '#8a5a32', Math.cos(a) * (POND_X + 0.35), 0, Math.sin(a) * (POND_Z + 0.35));
+      box(scene, 0.35, 0.55, 0.35, '#000', Math.cos(a) * (POND_X + 0.35), 0, Math.sin(a) * (POND_Z + 0.35), env.post);
     }
     // Pohon dan batu di sudut layar
     for (const [x, z, s] of [[-10, -13, 1.4], [10, -12, 1.2], [-11, 2, 1], [11, 6, 1.1], [-10, 14, 1.3], [10, 15, 1], [0, -17, 1.5]]) {
-      box(scene, 0.6 * s, 2 * s, 0.6 * s, '#7a4a24', x, s, z);
-      box(scene, 2.6 * s, 1.4 * s, 2.6 * s, '#3f8f3a', x, 2.6 * s, z);
-      box(scene, 1.6 * s, 1.1 * s, 1.6 * s, '#4fa845', x, 3.8 * s, z);
+      box(scene, 0.6 * s, 2 * s, 0.6 * s, '#000', x, s, z, env.trunk);
+      box(scene, 2.6 * s, 1.4 * s, 2.6 * s, '#000', x, 2.6 * s, z, env.leaf);
+      box(scene, 1.6 * s, 1.1 * s, 1.6 * s, '#000', x, 3.8 * s, z, env.leaf2);
     }
     // Bayangan ikan berenang di bawah air
     const shadows = Array.from({ length: 14 }, (_, i) => {
-      const m = box(scene, 0.9, 0.04, 0.34, '#145a82', 0, 0.03, 0);
+      const m = box(scene, 0.9, 0.04, 0.34, '#000', 0, 0.03, 0, env.fishShade);
       return { m, r: 0.15 + (i % 7) * 0.11, speed: (i % 2 ? 1 : -1) * (0.12 + (i % 5) * 0.03), phase: i * 1.7 };
     });
 
@@ -196,7 +230,9 @@
 
     // ---------- Pemain di kolam ----------
     const players = new Map();  // id -> data server
-    const anglers = new Map();  // id -> model di layar (hanya sebanyak pondSize)
+    const anglers = new Map();  // id -> model di layar (hanya penghuni kolam yang tampil)
+    let viewPond = 0;
+    let highlight = new Set();  // id yang sedang disorot kamera
     let settings = { joinLikes: 500, castLikes: 50, pondSize: 24, maxCasts: 10 };
     let pondSlots = [];
     const flying = [];          // ikan yang sedang melompat ke pemain
@@ -212,11 +248,10 @@
     }
 
     function addAngler(p) {
-      if (anglers.has(p.id) || anglers.size >= settings.pondSize) return;
-      const used = new Set([...anglers.values()].map(a => a.slot));
-      const slot = pondSlots.findIndex((_, i) => !used.has(i));
-      if (slot < 0) return;
+      if (anglers.has(p.id) || p.pond !== viewPond) return;
+      const slot = p.seat;
       const pos = pondSlots[slot];
+      if (!pos) return;
       const ch = buildCharacter(p.id);
       ch.g.position.set(pos.x, 0, pos.z);
       ch.g.rotation.order = 'YXZ'; // putar hadap dulu, baru condong
@@ -253,13 +288,131 @@
       a.line.material.dispose();
       a.tag.remove();
       a.bang?.remove();
+      if (a.arrow) scene.remove(a.arrow);
       anglers.delete(id);
     }
 
     function fillPond() {
       for (const p of players.values()) addAngler(p);
-      const hidden = players.size - anglers.size;
-      $('count').textContent = `👥 ${players.size} pemancing` + (hidden > 0 ? ` (+${hidden} di antrean)` : '');
+      const ponds = new Set([...players.values()].map(p => p.pond)).size || 1;
+      $('count').textContent = `📍 Kolam ${viewPond + 1} · ${theme.name}  |  ${ponds} kolam, ${players.size} pemancing`;
+      applyHighlight();
+    }
+
+    // ---------- Pindah kolam dan sorotan ----------
+    function applyHighlight() {
+      for (const [id, a] of anglers) {
+        const on = highlight.has(id);
+        a.tag.classList.toggle('me', on);
+        if (on && !a.arrow) {
+          a.arrow = new THREE.Group();
+          box(a.arrow, 0.24, 0.5, 0.24, '#ffd83d', 0, 0.42, 0);
+          box(a.arrow, 0.62, 0.2, 0.24, '#ffd83d', 0, 0.1, 0);
+          box(a.arrow, 0.36, 0.18, 0.24, '#ffd83d', 0, -0.08, 0);
+          box(a.arrow, 0.14, 0.16, 0.24, '#ffd83d', 0, -0.24, 0);
+          scene.add(a.arrow);
+        } else if (!on && a.arrow) {
+          scene.remove(a.arrow);
+          a.arrow = null;
+        }
+      }
+    }
+
+    function renderNext(names) {
+      $('next').textContent = names.length ? 'Berikutnya: ' + names.map(n => n.slice(0, 12)).join(', ') : 'Ketik !saya untuk menyorot karaktermu';
+    }
+
+    function applyCamera(shot, instant = false) {
+      const moved = shot.pond !== viewPond;
+      if (moved) {
+        viewPond = shot.pond;
+        for (const id of [...anglers.keys()]) removeAngler(id);
+        for (const f of flying.splice(0)) scene.remove(f.fish);
+        for (const d of drops.splice(0)) scene.remove(d.m);
+        $('tags').querySelectorAll('.float').forEach(el => el.remove());
+        setTheme(viewPond);
+        focus = null;
+        if (!instant) {
+          $('flash').className = '';
+          void $('flash').offsetWidth;
+          $('flash').className = 'go';
+          camera.position.x += 9; // kamera meluncur masuk ke kolam baru
+        }
+      }
+      shotType = shot.type;
+      // Rombongan pendatang baru tidak disorot satu-satu agar layar tidak penuh panah
+      highlight = new Set(shot.type === 'join' && shot.ids.length > 3 ? [] : shot.ids);
+      fillPond();
+      // Satu orang saja: dekati. Beberapa orang: tetap lebar supaya semua terlihat
+      const only = shot.ids.length === 1 && anglers.get(shot.ids[0]);
+      if (only) focus = { point: only.g.position.clone().multiplyScalar(0.72).setY(1.2), until: performance.now() + Math.max(1500, shot.seconds * 1000 - 800) };
+      else if (shot.type !== 'tour') focus = null;
+      renderNext(shot.next || []);
+    }
+
+    // ---------- Sambutan pemain baru ----------
+    const welcomeQueue = [];
+    let welcome = null, welcomeRenderer = null, welcomeTimer = null, welcomeClosedAt = -Infinity, shotType = 'tour';
+    const welcomeScene = new THREE.Scene();
+    welcomeScene.add(new THREE.HemisphereLight('#ffffff', '#56708f', 2));
+    const welcomeLight = new THREE.DirectionalLight('#fff3d6', 1.6);
+    welcomeLight.position.set(3, 4, 5);
+    welcomeScene.add(welcomeLight);
+    const welcomeCam = new THREE.PerspectiveCamera(30, 5 / 2, 0.1, 100);
+
+    function queueWelcome(p) {
+      welcomeQueue.push(p);
+      if (welcomeQueue.length > 30) welcomeQueue.shift();
+      if (!welcome && !welcomeTimer) welcomeTimer = setTimeout(showWelcome, 600); // kumpulkan yang join berbarengan
+    }
+
+    function showWelcome() {
+      welcomeTimer = null;
+      if (welcome) { welcomeScene.remove(welcome.group); welcome = null; welcomeClosedAt = performance.now(); }
+      $('welcome').style.display = 'none';
+      if (!welcomeQueue.length) return;
+      // Tunggu pameran ikan dan sorotan !saya selesai, dan sisakan jeda setelah kartu sebelumnya
+      const wait = welcomeClosedAt + 7000 - performance.now();
+      if (showing || shotType === 'saya' || shotType === 'legend' || wait > 0) { welcomeTimer = setTimeout(showWelcome, Math.max(800, wait)); return; }
+      const list = welcomeQueue.splice(0, 5);
+      const rest = welcomeQueue.length;
+      const group = new THREE.Group();
+      const models = list.map((p, i) => {
+        const c = buildCharacter(p.id);
+        c.g.position.x = (i - (list.length - 1) / 2) * 1.7;
+        group.add(c.g);
+        return c.g;
+      });
+      welcomeScene.add(group);
+      const el = $('welcome');
+      const one = list[0];
+      el.querySelector('.h').textContent = list.length === 1
+        ? `🎉 ${one.name.slice(0, 16)} ${one.returning ? 'kembali mancing!' : 'ikut mancing!'} · Kolam ${one.pond + 1}`
+        : `🎉 ${list.length + rest} pemancing baru!`;
+      el.querySelector('.n').textContent = list.length === 1 ? 'Ketik !saya untuk melihatnya lagi'
+        : list.map(p => `${p.name.slice(0, 10)} (K${p.pond + 1})`).join(' · ');
+      el.style.display = 'none';
+      void el.offsetWidth;
+      el.style.display = 'block';
+      welcomeRenderer ||= new THREE.WebGLRenderer({ canvas: $('welcomeView'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+      welcomeRenderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      const width = $('welcomeView').clientWidth;
+      welcomeRenderer.setSize(width, width * 0.4, false);
+      const dist = Math.max(6.8, (list.length * 1.7 + 1) / 1.3);
+      welcomeCam.position.set(0, 1.9, dist);
+      welcomeCam.lookAt(0, 1.25, 0);
+      welcome = { group, models, start: performance.now() };
+      welcomeTimer = setTimeout(showWelcome, 3200);
+    }
+
+    function animateWelcome(now) {
+      if (!welcome) return;
+      const t = (now - welcome.start) / 1000;
+      welcome.models.forEach((g, i) => {
+        g.rotation.y = -0.45 + Math.sin(t * 2 + i) * 0.3;
+        g.position.y = Math.abs(Math.sin(t * 5 + i * 0.8)) * 0.25 * Math.max(0, 1 - t / 2.5);
+      });
+      welcomeRenderer.render(welcomeScene, welcomeCam);
     }
 
     function updateTag(id) {
@@ -293,7 +446,7 @@
       const how = $('how');
       how.textContent = '';
       const strong = (t) => Object.assign(document.createElement('b'), { textContent: t });
-      how.append('Tap like ', strong(settings.joinLikes + '×'), ' untuk ikut · tiap ', strong(settings.castLikes + ' like'), ' = 1 lemparan');
+      how.append('Tap like ', strong(settings.joinLikes + '×'), ' untuk ikut · tiap ', strong(settings.castLikes + ' like'), ' = 1 lemparan · ketik ', strong('!saya'));
     }
     function renderPending(list) {
       $('pending').replaceChildren(...list.map(w => {
@@ -320,7 +473,7 @@
       const el = document.createElement('div');
       el.className = 'entry panel';
       const span = (cls, text, color) => Object.assign(document.createElement('span'), { className: cls, textContent: text, style: color ? 'color:' + color : '' });
-      el.append(span('who', entry.name), span('', 'dapat'), span('what', `${c.name} ${fmtKg(c.weight)}`, c.rarityColor), span('tag', c.points ? `${c.rarityLabel} +${c.points}` : c.rarityLabel));
+      el.append(span('tag2', `K${entry.pond + 1}`), span('who', entry.name), span('', 'dapat'), span('what', `${c.name} ${fmtKg(c.weight)}`, c.rarityColor), span('tag', c.points ? `${c.rarityLabel} +${c.points}` : c.rarityLabel));
       const log = $('log');
       log.append(el);
       while (log.children.length > 5) log.firstChild.remove();
@@ -343,11 +496,19 @@
     const queue = [];
     let showing = null;
 
+    // Jeda minimal sejak pameran terakhir, supaya kartu tidak menutupi kolam terus-menerus
+    const SHOW_GAP_MS = { rare: 25000, epic: 15000, legendary: 6000, mythic: 0 };
+    let lastShowEnd = -Infinity;
+
+    /** Mengembalikan true kalau ikan akan dipamerkan. */
     function queueShow(entry) {
+      const r = rank(entry.fish);
+      if ((showing || queue.length) ? r < 5 : performance.now() - lastShowEnd < SHOW_GAP_MS[entry.fish.rarity]) return false;
       queue.push(entry);
       queue.sort((a, b) => rank(b.fish) - rank(a.fish)); // yang paling langka tampil dulu
-      queue.length = Math.min(queue.length, 4);
+      queue.length = Math.min(queue.length, 3);
       if (!showing) nextShow();
+      return true;
     }
 
     function confetti(amount) {
@@ -366,7 +527,7 @@
     function nextShow() {
       const entry = queue.shift();
       const el = $('show');
-      if (showing) { stage.remove(showing.model); showing = null; }
+      if (showing) { stage.remove(showing.model); showing = null; lastShowEnd = performance.now(); }
       if (!entry) { el.className = ''; return; }
       const c = entry.fish;
       el.className = '';
@@ -375,7 +536,7 @@
       el.style.setProperty('--c', c.rarityColor);
       el.querySelector('.r').textContent = `✨ ${c.rarityLabel.toUpperCase()}! ✨`;
       el.querySelector('.f').textContent = `${c.name} · ${fmtKg(c.weight)}`;
-      el.querySelector('.w').textContent = entry.name;
+      el.querySelector('.w').textContent = `${entry.name} · Kolam ${entry.pond + 1}`;
       el.querySelector('.p').textContent = `+${c.points} poin`;
       const size = $('model').clientWidth;
       stageRenderer.setSize(size, size * 0.75, false);
@@ -415,13 +576,13 @@
       for (const id of [...anglers.keys()]) removeAngler(id);
       players.clear();
       for (const p of snap.players) players.set(p.id, p);
-      fillPond();
+      applyCamera(snap.camera, true);
       renderHow();
       renderPending(snap.pending);
       renderTop(snap.top);
       scores.clear();
       $('log').replaceChildren();
-      snap.log.slice(-5).forEach(addLog);
+      snap.log.slice(-5).forEach(e => addLog({ ...e, pond: players.get(e.playerId)?.pond ?? 0 }));
     }
 
     const showMessage = (text) => { $('msg').textContent = text; $('msg').style.display = text ? 'block' : 'none'; };
@@ -434,9 +595,10 @@
     socket.on('fish:join', (p) => {
       players.set(p.id, p);
       fillPond();
-      const a = anglers.get(p.id);
-      if (a) floatText(a.g.position.clone().setY(3.4), p.returning ? `${p.name} kembali!` : `${p.name} ikut mancing!`, '#a7f3d0');
+      queueWelcome(p);
     });
+    socket.on('fish:camera', (shot) => applyCamera(shot));
+    socket.on('fish:next', renderNext);
     socket.on('fish:leave', ({ id }) => { players.delete(id); removeAngler(id); fillPond(); });
     socket.on('fish:update', (p) => { players.set(p.id, p); updateTag(p.id); });
     socket.on('fish:cast', (p) => {
@@ -458,12 +620,14 @@
     });
     socket.on('fish:catch', (entry) => {
       players.set(entry.playerId, entry.player);
+      entry.pond = entry.player.pond;
       addLog(entry);
       bumpTop(entry.name, entry.player);
       const special = rank(entry.fish) >= 3;
       const a = anglers.get(entry.playerId);
       updateTag(entry.playerId);
-      if (!a) { if (special) queueShow(entry); return; }
+      // Dari kolam lain hanya Legenda dan Mitos yang dipamerkan
+      if (!a) { if (rank(entry.fish) >= 5) queueShow(entry); return; }
       a.cast = 0;
       a.bite = 0;
       a.bang?.remove();
@@ -536,6 +700,10 @@
           pos.setXYZ(1, a.bobber.position.x, a.bobber.position.y, a.bobber.position.z);
           pos.needsUpdate = true;
         }
+        if (a.arrow) {
+          a.arrow.position.copy(a.g.position).setY(3.9 + Math.sin(t * 6) * 0.18);
+          a.arrow.rotation.y = t * 3;
+        }
         const [x, y] = toScreen(tipWorld.copy(a.g.position).setY(2.75));
         a.tag.style.left = x + 'px';
         a.tag.style.top = y + 'px';
@@ -565,13 +733,13 @@
         if (f.fish.userData.tail) f.fish.userData.tail.rotation.y = Math.sin(t * 16) * 0.4;
         if (k >= 1 && !f.shown) {
           f.shown = true;
-          if (f.special) queueShow(f.entry);
-          else floatText(f.to.clone().setY(4.5), `${f.entry.fish.name} ${fmtKg(f.entry.fish.weight)}`, f.entry.fish.rarityColor);
+          if (!f.special || !queueShow(f.entry)) floatText(f.to.clone().setY(4.5), `${f.entry.fish.name} ${fmtKg(f.entry.fish.weight)}`, f.entry.fish.rarityColor);
         }
         if (f.t > 2.8) { scene.remove(f.fish); flying.splice(i, 1); }
       }
 
       animateShow(now);
+      animateWelcome(now);
 
       renderer.render(scene, camera);
     });
