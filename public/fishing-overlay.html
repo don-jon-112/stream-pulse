@@ -27,11 +27,23 @@
     .entry .what { font-weight: 700; }
     .entry .tag { margin-left: auto; font-size: 0.85em; opacity: 0.85; }
     @keyframes masuk { from { transform: translateX(-3em); opacity: 0; } }
-    #banner { position: absolute; left: 8%; right: 8%; top: 40%; padding: 0.8em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.8,.4,1); }
-    #banner .r { font-size: 1.5em; font-weight: 700; letter-spacing: 0.08em; }
-    #banner .f { font-size: 2em; font-weight: 700; }
-    #banner .w { font-size: 1.2em; }
+    #show { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+    #show.on { display: flex; }
+    #show.big { background: rgba(4, 14, 30, 0.55); }
+    #rays { position: absolute; left: 50%; top: 50%; width: 190vmax; height: 190vmax; margin: -95vmax; border-radius: 50%; opacity: 0.55;
+      background: repeating-conic-gradient(var(--c) 0 7deg, transparent 7deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 0, transparent 46%); mask: radial-gradient(closest-side, #000 0, transparent 46%); animation: putar 14s linear infinite; }
+    #card { position: relative; width: 88%; padding: 0.6em 0 0.9em; border-color: var(--c); border-width: 0.22em; box-shadow: 0 0 2.4em var(--c); animation: pop 0.5s cubic-bezier(.2,1.7,.4,1); }
+    #card .r { font-size: 1.9em; font-weight: 700; letter-spacing: 0.1em; color: var(--c); }
+    #model { display: block; width: 100%; aspect-ratio: 4 / 3; }
+    #card .f { font-size: 2.3em; font-weight: 700; line-height: 1.1; }
+    #card .w { font-size: 1.7em; font-weight: 700; color: #ffe27a; }
+    #card .p { font-size: 1.15em; opacity: 0.9; }
     @keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+    @keyframes putar { to { transform: rotate(360deg); } }
+    .confetti { position: absolute; top: -3vh; width: 0.55em; height: 0.9em; animation: jatuh linear forwards; }
+    @keyframes jatuh { to { transform: translateY(108vh) rotate(720deg); } }
+    .bang { position: absolute; transform: translate(-50%, -100%); font-size: 2em; font-weight: 700; color: #fff; background: #ef4444; border: 0.1em solid #fff; border-radius: 50%; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; animation: kedip 0.28s infinite alternate; }
+    @keyframes kedip { to { transform: translate(-50%, -115%) scale(1.18); } }
     .tagname { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; text-shadow: 0 0.08em 0.25em #000, 0 0 0.2em #000; line-height: 1.15; font-size: 0.82em; }
     .tagname b { display: block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; }
     .tagname small { font-size: 0.85em; color: #bfe8ff; }
@@ -50,14 +62,15 @@
       <div id="top" hidden></div>
       <div id="count"></div>
     </div>
-    <div id="banner" class="panel"><div class="r"></div><div class="f"></div><div class="w"></div></div>
     <div id="log"></div>
+    <div id="show"><div id="rays"></div><div id="card" class="panel"><div class="r"></div><canvas id="model"></canvas><div class="f"></div><div class="w"></div><div class="p"></div></div></div>
     <div id="msg" class="panel"></div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script type="module">
     import * as THREE from '/vendor/three/three.module.js';
+    import { buildCatch } from '/js/fishing-models.js';
 
     const $ = (id) => document.getElementById(id);
     const key = new URLSearchParams(location.search).get('key') || '';
@@ -74,6 +87,9 @@
     sun.position.set(-8, 20, 12);
     scene.add(sun);
 
+    const camBase = new THREE.Vector3(), lookBase = new THREE.Vector3(0, 0, 0.6);
+    const lookNow = lookBase.clone(), camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3();
+    let focus = null; // { point, until } saat ikan langka terangkat
     function resize() {
       const w = innerWidth, h = innerHeight;
       renderer.setSize(w, h);
@@ -81,8 +97,9 @@
       // Jarak kamera diatur agar lebar kolam selalu muat, apa pun rasio layarnya
       const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
       const dist = Math.max(39, 10.4 / half);
-      camera.position.set(0, dist * 0.82, dist * 0.6);
-      camera.lookAt(0, 0, 0.6);
+      camBase.set(0, dist * 0.82, dist * 0.6);
+      camera.position.copy(camBase);
+      camera.lookAt(lookBase);
       camera.updateProjectionMatrix();
     }
     addEventListener('resize', resize);
@@ -177,38 +194,6 @@
       return { g, arm, tip };
     }
 
-    // ---------- Ikan (kotak-kotak) ----------
-    function buildFish(c) {
-      const g = new THREE.Group();
-      const body = c.color, fin = c.fin;
-      const eyes = (x, y, z) => { for (const s of [-1, 1]) { box(g, 0.14, 0.14, 0.04, '#ffffff', x, y, s * z); box(g, 0.07, 0.07, 0.05, '#111827', x + 0.02, y, s * (z + 0.01)); } };
-      const tail = (x, h) => { box(g, 0.22, h * 0.45, 0.08, fin, x, 0, 0); box(g, 0.2, h * 0.3, 0.08, fin, x - 0.18, h * 0.3, 0); box(g, 0.2, h * 0.3, 0.08, fin, x - 0.18, -h * 0.3, 0); };
-      if (c.shape === 'sandal') { box(g, 1.1, 0.16, 0.5, body); box(g, 0.08, 0.14, 0.5, fin, 0.22, 0.14, 0); box(g, 0.4, 0.08, 0.08, fin, 0.06, 0.2, 0); return g; }
-      if (c.shape === 'can') { box(g, 0.5, 0.75, 0.5, body); box(g, 0.53, 0.28, 0.53, fin); return g; }
-      if (c.shape === 'boot') { box(g, 0.45, 0.8, 0.45, body, -0.2, 0.15, 0); box(g, 0.9, 0.34, 0.47, body, 0.02, -0.34, 0); box(g, 0.94, 0.1, 0.5, fin, 0.02, -0.55, 0); return g; }
-      if (c.shape === 'ray') { box(g, 1, 0.18, 1.1, body); box(g, 0.55, 0.12, 2, body, -0.1, 0, 0); box(g, 0.9, 0.04, 0.8, fin, 0, -0.11, 0); box(g, 1.1, 0.08, 0.08, body, -1, 0, 0); eyes(0.42, 0.12, 0.3); return g; }
-      if (c.shape === 'puffer') { box(g, 0.85, 0.85, 0.85, body); for (const [x, y, z] of [[0, .52, 0], [0, -.52, 0], [.2, .2, .52], [-.2, -.2, .52], [.2, -.2, -.52], [-.2, .2, -.52], [-.52, .25, 0]]) box(g, 0.14, 0.14, 0.14, fin, x, y, z); tail(-0.58, 0.6); eyes(0.22, 0.12, 0.43); return g; }
-      if (c.shape === 'dragon') {
-        for (let i = 0; i < 6; i++) { const s = 0.62 - i * 0.07; box(g, 0.42, s, s * 0.8, i % 2 ? fin : body, 0.55 - i * 0.36, Math.sin(i * 1.3) * 0.18, 0); box(g, 0.12, 0.2, 0.06, fin, 0.55 - i * 0.36, Math.sin(i * 1.3) * 0.18 + s * 0.6, 0); }
-        for (const s of [-1, 1]) box(g, 0.08, 0.4, 0.08, '#fde68a', 0.62, 0.5, s * 0.18);
-        eyes(0.62, 0.1, 0.27); tail(-1.6, 0.8); return g;
-      }
-      const dim = {
-        slim: [1.3, 0.34, 0.26], fish: [1.05, 0.6, 0.32], flat: [0.95, 0.8, 0.22], catfish: [1.25, 0.42, 0.42],
-        tuna: [1.35, 0.65, 0.5], shark: [1.6, 0.58, 0.48], marlin: [1.5, 0.45, 0.34], whale: [1.6, 0.95, 0.85]
-      }[c.shape] || [1.05, 0.6, 0.32];
-      const [l, h, w] = dim;
-      box(g, l, h, w, body);
-      box(g, l * 0.82, h * 0.3, w * 1.02, fin, 0.04, -h * 0.38, 0);
-      tail(-l / 2 - 0.1, Math.max(h, 0.5));
-      box(g, l * 0.3, h * (c.shape === 'shark' ? 0.75 : 0.28), 0.08, c.shape === 'shark' ? body : fin, -0.05, h / 2 + h * (c.shape === 'shark' ? 0.3 : 0.12), 0);
-      eyes(l * 0.34, h * 0.14, w / 2 + 0.01);
-      if (c.shape === 'catfish') for (const s of [-1, 1]) box(g, 0.5, 0.03, 0.03, '#d4d4d8', l / 2 + 0.2, -0.06, s * 0.16).rotation.y = s * -0.5;
-      if (c.shape === 'marlin') box(g, 0.7, 0.07, 0.07, fin, l / 2 + 0.33, 0, 0);
-      if (c.shape === 'whale') box(g, 0.14, 0.5, 0.14, '#e0f2fe', 0.2, h / 2 + 0.3, 0);
-      return g;
-    }
-
     // ---------- Pemain di kolam ----------
     const players = new Map();  // id -> data server
     const anglers = new Map();  // id -> model di layar (hanya sebanyak pondSize)
@@ -234,6 +219,7 @@
       const pos = pondSlots[slot];
       const ch = buildCharacter(p.id);
       ch.g.position.set(pos.x, 0, pos.z);
+      ch.g.rotation.order = 'YXZ'; // putar hadap dulu, baru condong
       ch.g.rotation.y = Math.atan2(-pos.x, -pos.z);
       scene.add(ch.g);
       const bobber = new THREE.Group();
@@ -255,7 +241,7 @@
       const target = new THREE.Vector3(Math.cos(pos.angle) * POND_X * reach, 0.04, Math.sin(pos.angle) * POND_Z * reach);
       const a = { ...ch, slot, bobber, line, tag, target, cast: 0, joined: performance.now(), phase: hash(p.id) % 10 };
       anglers.set(p.id, a);
-      if (p.state === 'waiting') a.cast = 1;
+      if (p.state === 'waiting' || p.state === 'pulling') a.cast = 1;
       updateTag(p.id);
     }
 
@@ -266,6 +252,7 @@
       a.line.geometry.dispose();
       a.line.material.dispose();
       a.tag.remove();
+      a.bang?.remove();
       anglers.delete(id);
     }
 
@@ -339,18 +326,86 @@
       while (log.children.length > 5) log.firstChild.remove();
     }
 
-    let bannerTimer;
-    function banner(entry) {
-      const c = entry.fish, el = $('banner');
-      el.querySelector('.r').textContent = `✨ ${c.rarityLabel.toUpperCase()}! ✨`;
-      el.querySelector('.r').style.color = c.rarityColor;
-      el.querySelector('.f').textContent = `${c.name} ${fmtKg(c.weight)}`;
-      el.querySelector('.w').textContent = entry.name;
-      el.style.display = 'none';
+    // ---------- Pameran ikan langka ----------
+    const TIERS = ['junk', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
+    const rank = (c) => TIERS.indexOf(c.rarity);
+    const SHOW_MS = { rare: 3200, epic: 4200, legendary: 5800, mythic: 7000 };
+    const stage = new THREE.Scene();
+    stage.add(new THREE.HemisphereLight('#ffffff', '#56708f', 2));
+    const key2 = new THREE.DirectionalLight('#fff3d6', 1.8);
+    key2.position.set(3, 4, 5);
+    stage.add(key2);
+    const stageCam = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 50);
+    stageCam.position.set(0, 0.3, 4.3);
+    stageCam.lookAt(0, 0, 0);
+    const stageRenderer = new THREE.WebGLRenderer({ canvas: $('model'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+    stageRenderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    const queue = [];
+    let showing = null;
+
+    function queueShow(entry) {
+      queue.push(entry);
+      queue.sort((a, b) => rank(b.fish) - rank(a.fish)); // yang paling langka tampil dulu
+      queue.length = Math.min(queue.length, 4);
+      if (!showing) nextShow();
+    }
+
+    function confetti(amount) {
+      for (let i = 0; i < amount; i++) {
+        const el = document.createElement('i');
+        el.className = 'confetti';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.background = ['#facc15', '#fb7185', '#38bdf8', '#4ade80', '#c084fc', '#ffffff'][i % 6];
+        el.style.animationDuration = 1.8 + Math.random() * 1.8 + 's';
+        el.style.animationDelay = Math.random() * 1.2 + 's';
+        $('ui').append(el);
+        setTimeout(() => el.remove(), 5200);
+      }
+    }
+
+    function nextShow() {
+      const entry = queue.shift();
+      const el = $('show');
+      if (showing) { stage.remove(showing.model); showing = null; }
+      if (!entry) { el.className = ''; return; }
+      const c = entry.fish;
+      el.className = '';
       void el.offsetWidth;
-      el.style.display = 'block';
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
+      el.className = 'on' + (rank(c) >= 5 ? ' big' : '');
+      el.style.setProperty('--c', c.rarityColor);
+      el.querySelector('.r').textContent = `✨ ${c.rarityLabel.toUpperCase()}! ✨`;
+      el.querySelector('.f').textContent = `${c.name} · ${fmtKg(c.weight)}`;
+      el.querySelector('.w').textContent = entry.name;
+      el.querySelector('.p').textContent = `+${c.points} poin`;
+      const size = $('model').clientWidth;
+      stageRenderer.setSize(size, size * 0.75, false);
+      const model = buildCatch(c.id);
+      stage.add(model);
+      showing = { model, start: performance.now() };
+      if (rank(c) >= 4) confetti(rank(c) >= 5 ? 90 : 40);
+      setTimeout(nextShow, SHOW_MS[c.rarity] || 3200);
+    }
+
+    function animateShow(now) {
+      if (!showing) return;
+      const t = (now - showing.start) / 1000;
+      const { model } = showing;
+      // Berputar penuh sekali saat muncul, lalu berayun pelan supaya bentuk sampingnya terlihat
+      model.rotation.y = -0.35 + Math.sin(t * 1.3) * 0.45 + Math.max(0, 1 - t / 0.9) ** 2 * Math.PI * 2;
+      model.position.y = Math.sin(t * 2.2) * 0.07;
+      model.scale.setScalar(Math.min(1, 0.3 + t * 1.6));
+      if (model.userData.tail) model.userData.tail.rotation.y = Math.sin(t * 7) * 0.28;
+      stageRenderer.render(stage, stageCam);
+    }
+
+    // ---------- Cipratan air ----------
+    const drops = [];
+    function splash(at, amount, power) {
+      for (let i = 0; i < amount && drops.length < 220; i++) {
+        const m = box(scene, 0.13, 0.13, 0.13, i % 3 ? '#e0f7ff' : '#7dd3fc', at.x, 0.1, at.z);
+        const a = Math.random() * Math.PI * 2, r = (0.5 + Math.random()) * power * 0.5;
+        drops.push({ m, v: new THREE.Vector3(Math.cos(a) * r, (0.8 + Math.random()) * power, Math.sin(a) * r), life: 0.9 });
+      }
     }
 
     // ---------- Server ----------
@@ -390,20 +445,35 @@
       if (a) a.cast = 0.001;
       updateTag(p.id);
     });
+    socket.on('fish:bite', ({ id }) => {
+      const a = anglers.get(id);
+      if (players.has(id)) players.get(id).state = 'pulling';
+      if (!a) return;
+      a.cast = 1;
+      a.bite = performance.now();
+      a.bang?.remove();
+      a.bang = Object.assign(document.createElement('div'), { className: 'bang', textContent: '!' });
+      $('tags').append(a.bang);
+      splash(a.target, 8, 2.6);
+    });
     socket.on('fish:catch', (entry) => {
       players.set(entry.playerId, entry.player);
       addLog(entry);
       bumpTop(entry.name, entry.player);
-      if (['epic', 'legendary', 'mythic'].includes(entry.fish.rarity)) banner(entry);
+      const special = rank(entry.fish) >= 3;
       const a = anglers.get(entry.playerId);
       updateTag(entry.playerId);
-      if (!a) return;
+      if (!a) { if (special) queueShow(entry); return; }
       a.cast = 0;
-      const fish = buildFish(entry.fish);
-      const scale = 0.85 + entry.fish.size * 0.5 + ['junk', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'].indexOf(entry.fish.rarity) * 0.12;
-      fish.scale.setScalar(scale);
+      a.bite = 0;
+      a.bang?.remove();
+      a.happy = performance.now();
+      splash(a.target, special ? 34 : 18, special ? 5 : 3.6);
+      const fish = buildCatch(entry.fish.id);
+      fish.scale.setScalar(0.8 + entry.fish.size * 0.35 + rank(entry.fish) * 0.13);
       scene.add(fish);
-      flying.push({ fish, from: a.target.clone(), to: a.g.position.clone().setY(2.9), t: 0, entry });
+      flying.push({ fish, from: a.target.clone(), to: a.g.position.clone().setY(3.3), t: 0, entry, special });
+      if (special && !focus) focus = { point: a.g.position.clone().lerp(a.target, 0.3).setY(1.2), until: performance.now() + 1900 };
     });
     socket.on('fish:pending', renderPending);
     socket.on('fish:reset', loadSnapshot);
@@ -424,11 +494,31 @@
         s.m.rotation.y = Math.atan2(-Math.cos(a) * POND_Z * Math.sign(s.speed), -Math.sin(a) * POND_X * Math.sign(s.speed));
       }
 
+      // Kamera mendekat ke pemancing yang mendapat ikan langka, lalu kembali
+      if (focus && now > focus.until) focus = null;
+      lookGoal.copy(focus ? focus.point : lookBase);
+      camGoal.copy(camBase).sub(lookBase).multiplyScalar(focus ? 0.55 : 1).add(lookGoal);
+      const ease = 1 - Math.exp(-dt * 5);
+      camera.position.lerp(camGoal, ease);
+      lookNow.lerp(lookGoal, ease);
+      camera.lookAt(lookNow);
+      camera.updateMatrixWorld(); // label nama dihitung dari posisi kamera frame ini
+
       for (const a of anglers.values()) {
         const grow = Math.min(1, (now - a.joined) / 450);
         a.g.scale.setScalar(grow * 1.12);
         a.g.position.y = Math.abs(Math.sin(t * 2 + a.phase)) * 0.04;
-        if (a.cast > 0) {
+        a.g.rotation.x = 0;
+        // Lompat kegirangan setelah ikan terangkat
+        const joy = a.happy ? (now - a.happy) / 1000 : 9;
+        if (joy < 1.4) a.g.position.y += Math.abs(Math.sin(joy * Math.PI * 2.2)) * 0.7 * (1 - joy / 1.4);
+        if (a.bite) {
+          // Menarik joran: badan condong ke belakang dan lengan bergetar
+          const pull = Math.min(1, (now - a.bite) / 700);
+          a.arm.rotation.x = -0.75 * pull + Math.sin(t * 34) * 0.07;
+          a.g.rotation.x = -0.22 * pull;
+          if (Math.random() < 0.18) splash(a.target, 3, 1.8);
+        } else if (a.cast > 0) {
           a.cast = Math.min(1, a.cast + dt * 1.6);
           a.arm.rotation.x = a.cast < 0.4 ? -1.4 * (a.cast / 0.4) : -1.4 * Math.max(0, 1 - (a.cast - 0.4) / 0.25);
         } else a.arm.rotation.x += (0 - a.arm.rotation.x) * 0.2;
@@ -440,6 +530,7 @@
           const k = Math.min(1, (a.cast - 0.45) / 0.55);
           a.bobber.position.lerpVectors(tipWorld, a.target, k);
           a.bobber.position.y += Math.sin(k * Math.PI) * 2 + (k >= 1 ? Math.sin(t * 4 + a.phase) * 0.07 : 0);
+          if (a.bite) a.bobber.position.y = -0.08 + Math.sin(t * 28) * 0.13;
           const pos = a.line.geometry.attributes.position;
           pos.setXYZ(0, tipWorld.x, tipWorld.y, tipWorld.z);
           pos.setXYZ(1, a.bobber.position.x, a.bobber.position.y, a.bobber.position.z);
@@ -448,6 +539,19 @@
         const [x, y] = toScreen(tipWorld.copy(a.g.position).setY(2.75));
         a.tag.style.left = x + 'px';
         a.tag.style.top = y + 'px';
+        if (a.bang) {
+          const [bx, by] = toScreen(tipWorld.copy(a.g.position).setY(3.9));
+          a.bang.style.left = bx + 'px';
+          a.bang.style.top = by + 'px';
+        }
+      }
+
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.life -= dt;
+        d.v.y -= 12 * dt;
+        d.m.position.addScaledVector(d.v, dt);
+        if (d.life <= 0 || d.m.position.y < -0.1) { scene.remove(d.m); drops.splice(i, 1); }
       }
 
       for (let i = flying.length - 1; i >= 0; i--) {
@@ -457,13 +561,17 @@
         f.fish.position.lerpVectors(f.from, f.to, k);
         f.fish.position.y += Math.sin(k * Math.PI) * 3.4;
         // Selama melayang, ikan berputar; setelah sampai, dipamerkan menghadap kamera
-        f.fish.rotation.set(0, k < 1 ? k * Math.PI * 4 : Math.sin(t * 3) * 0.25, k < 1 ? Math.sin(k * 9) * 0.4 : 0);
+        f.fish.rotation.set(0, k < 1 ? k * Math.PI * 4 : Math.sin(t * 3) * 0.3, k < 1 ? Math.sin(k * 9) * 0.4 : 0);
+        if (f.fish.userData.tail) f.fish.userData.tail.rotation.y = Math.sin(t * 16) * 0.4;
         if (k >= 1 && !f.shown) {
           f.shown = true;
-          floatText(f.to.clone().setY(4.1), `${f.entry.fish.name} ${fmtKg(f.entry.fish.weight)}`, f.entry.fish.rarityColor);
+          if (f.special) queueShow(f.entry);
+          else floatText(f.to.clone().setY(4.5), `${f.entry.fish.name} ${fmtKg(f.entry.fish.weight)}`, f.entry.fish.rarityColor);
         }
-        if (f.t > 2.6) { scene.remove(f.fish); flying.splice(i, 1); }
+        if (f.t > 2.8) { scene.remove(f.fish); flying.splice(i, 1); }
       }
+
+      animateShow(now);
 
       renderer.render(scene, camera);
     });
