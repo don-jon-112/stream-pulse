@@ -2819,7 +2819,8 @@ body.obs-mode #exitObsBtn {
   font-weight: 500;
   padding: 6px 14px;
   cursor: pointer;
-  background: #ffffff;
+  /* Warna mengikuti tema: di Windows bendera tampil sebagai huruf, yang hilang bila latarnya putih di mode gelap */
+  background: var(--surface-soft);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-full);
   color: var(--ink);
