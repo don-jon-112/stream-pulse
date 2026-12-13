@@ -439,6 +439,48 @@
     body.theme-bubbles .overlay-avatar {
       border-radius: 50%;
     }
+    /* Chat biasa: avatar di luar, pesan di dalam balon berekor */
+    body.theme-bubbles:not(.has-custom-theme) .overlay-item:not(.overlay-event):not(.is-redeem) {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      padding: 0;
+      gap: 14px;
+      align-items: flex-end;
+      overflow: visible;
+    }
+    body.theme-bubbles:not(.has-custom-theme) #overlayChatContainer.direction-horizontal .overlay-item:not(.overlay-event):not(.is-redeem) {
+      padding: 0 !important;
+    }
+    body.theme-bubbles:not(.has-custom-theme) .overlay-item:not(.overlay-event):not(.is-redeem) .overlay-body {
+      position: relative;
+      flex: 0 1 auto;
+      padding: 9px 16px;
+      background: var(--bg-bubble, rgba(15, 23, 42, 0.88));
+      border-radius: var(--bubble-radius, 20px);
+      border-bottom-left-radius: 0;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+    body.theme-bubbles:not(.has-custom-theme) .overlay-item:not(.overlay-event):not(.is-redeem) .overlay-body::before {
+      content: '';
+      position: absolute;
+      left: -9px;
+      bottom: 0;
+      width: 9px;
+      height: 14px;
+      background: inherit;
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+    body.theme-bubbles:not(.has-custom-theme) #overlayChatContainer.align-right .overlay-item:not(.overlay-event):not(.is-redeem) .overlay-body {
+      border-bottom-left-radius: var(--bubble-radius, 20px);
+      border-bottom-right-radius: 0;
+    }
+    body.theme-bubbles:not(.has-custom-theme) #overlayChatContainer.align-right .overlay-item:not(.overlay-event):not(.is-redeem) .overlay-body::before {
+      left: auto;
+      right: -9px;
+      clip-path: polygon(0 0, 100% 100%, 0 100%);
+    }
 
     /* 2. Classic Theme */
     body.theme-classic .overlay-item {
@@ -486,8 +528,8 @@
     }
 
     /* 5. Glass Theme */
-    body.theme-glass .overlay-item {
-      background: rgba(255, 255, 255, 0.1);
+    body.theme-glass .overlay-item:not(.overlay-event):not(.is-redeem) {
+      background: linear-gradient(rgba(10, 14, 25, 0.52), rgba(10, 14, 25, 0.52)), var(--bg-bubble, rgba(255, 255, 255, 0.1));
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -1390,9 +1432,15 @@
       border-color: #e9d5ff !important;
     }
 
+    /* Dipasang oleh keepReadable() pada kartu berlatar terang */
+    .overlay-item.light-card,
+    .overlay-item.light-card * {
+      text-shadow: none !important;
+    }
+
     /* Platform Tag / Icon */
     .overlay-platform-tag {
-      display: none;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 18px;
@@ -2073,7 +2121,7 @@
     }
     body.theme-retro-8bit .overlay-author-name,
     body.theme-retro-8bit .overlay-event-title {
-      font-size: 0.66rem;
+      font-size: 0.8rem;
       font-weight: 400;
       line-height: 1.6;
       text-shadow: 2px 2px 0 #000;
@@ -2089,7 +2137,7 @@
     /* Font pixel hanya dipakai jika streamer tidak memilih font sendiri */
     body.theme-retro-8bit:not([style*="font-family"]) .overlay-text { font-family: 'VT323', monospace; }
     body.theme-retro-8bit:not([style*="font-family"]) .overlay-author-name,
-    body.theme-retro-8bit:not([style*="font-family"]) .overlay-event-title { font-family: 'Press Start 2P', monospace; }
+    body.theme-retro-8bit:not([style*="font-family"]) .overlay-event-title { font-family: 'Silkscreen', monospace; }
 
     /* ====================================================================
        MANGA / COMIC: balon ucapan bergaris tebal, halftone, stiker onomatope
@@ -2504,11 +2552,12 @@
         const custom = Object.prototype.hasOwnProperty.call(approvedThemes, requested) ? approvedThemes[requested] : null;
         const t = custom ? custom.base : (requested.startsWith('custom-') ? 'simple' : requested);
 
+        document.body.classList.toggle('has-custom-theme', Boolean(custom));
         document.getElementById('customThemeCss').textContent = custom ? custom.css : '';
         if (themeJsReady) syncThemeJs(requested);
 
         const themeFonts = {
-          'retro-8bit': 'family=Press+Start+2P&family=VT323',
+          'retro-8bit': 'family=Silkscreen&family=VT323',
           'manga': 'family=Bangers&family=Comic+Neue:wght@700',
           'sakura': 'family=M+PLUS+Rounded+1c:wght@500;700'
         };
@@ -2519,9 +2568,7 @@
           link.href = `https://fonts.googleapis.com/css2?${themeFonts[t]}&display=swap`;
           document.head.appendChild(link);
         }
-        if (t !== 'glass') {
-          document.body.classList.add(`theme-${t}`);
-        }
+        document.body.classList.add(`theme-${t}`);
       }
 
       function applyChatRounded(val) {
@@ -2725,6 +2772,7 @@
         if (config.authorColor) {
           document.documentElement.style.setProperty('--author-custom', config.authorColor);
         }
+        container.querySelectorAll('.overlay-item').forEach(keepReadable);
 
         // Kustomisasi background box / container chat
         if (config.containerBgColor && config.containerBgOpacity !== undefined) {
@@ -3011,8 +3059,7 @@
       }
 
       function getAuthorColor(author, platform) {
-        const isDarkTheme = document.body.classList.contains('theme-dark') || document.body.classList.contains('theme-retro-8bit');
-        const isLight = document.body.classList.contains('theme-light') || !isDarkTheme;
+        const isLight = document.body.matches('.theme-light, .theme-paper');
         if (!author) return config.authorColor || (isLight ? '#0f172a' : '#67e8f9');
 
         const p = String(platform || '').toLowerCase();
@@ -3069,6 +3116,62 @@
         }
 
         return isLight ? '#0f172a' : '#67e8f9';
+      }
+
+      // Keterbacaan nama: dibandingkan dengan latar kartu yang benar-benar tampil
+      function parseRgb(value) {
+        const m = String(value || '').match(/rgba?\(([^)]+)\)/);
+        if (!m) return null;
+        const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+        return { r, g, b, a };
+      }
+
+      function relativeLuminance(c) {
+        const channel = (v) => {
+          const x = v / 255;
+          return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+      }
+
+      function contrastRatio(a, b) {
+        const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+        return (hi + 0.05) / (lo + 0.05);
+      }
+
+      function keepReadable(el) {
+        // Tema ini mengatur warna namanya sendiri di atas latar khusus
+        if (document.body.matches('.theme-glitch, .theme-neon, .theme-cyberpunk, .theme-manga, .theme-sakura')) return;
+        if (Object.prototype.hasOwnProperty.call(approvedThemes, config.theme)) return;
+
+        el.querySelectorAll('.overlay-author-name').forEach(name => {
+          if (name.dataset.baseStyle === undefined) name.dataset.baseStyle = name.getAttribute('style') || '';
+          else name.setAttribute('style', name.dataset.baseStyle);
+        });
+        el.classList.remove('light-card');
+
+        let style = getComputedStyle(el);
+        const inner = el.querySelector('.overlay-body');
+        if (inner && style.backgroundImage === 'none' && parseRgb(style.backgroundColor)?.a === 0) {
+          const innerStyle = getComputedStyle(inner);
+          if (parseRgb(innerStyle.backgroundColor)?.a > 0) style = innerStyle;
+        }
+        if (style.backgroundImage !== 'none') return; // latar gradasi tidak bisa diukur
+        const bg = parseRgb(style.backgroundColor);
+        const solid = bg && bg.a >= 0.5 ? bg : { r: 15, g: 23, b: 42 };
+        const isLightCard = relativeLuminance(solid) > 0.4;
+        el.classList.toggle('light-card', isLightCard);
+
+        el.querySelectorAll('.overlay-author-name').forEach(name => {
+          let color = parseRgb(getComputedStyle(name).color);
+          if (!color || contrastRatio(color, solid) >= 3) return; // pilihan streamer dipertahankan
+          const target = relativeLuminance(solid) > 0.18 ? 0 : 255;
+          for (let i = 0; i < 20 && contrastRatio(color, solid) < 4.5; i++) {
+            const mix = (v) => Math.round(v + (target - v) * 0.12);
+            color = { r: mix(color.r), g: mix(color.g), b: mix(color.b) };
+          }
+          name.style.setProperty('color', `rgb(${color.r}, ${color.g}, ${color.b})`, 'important');
+        });
       }
 
       // Cache ID pesan untuk mencegah tampilan duplikat di OBS overlay
@@ -3298,6 +3401,7 @@
         `;
 
         container.appendChild(el);
+        keepReadable(el);
 
         // Batasi jumlah bubble chat di layar OBS (Sliding Window Memory Cleanup)
         const maxLimit = parseInt(config.maxMessages, 10) || 15;
@@ -3591,6 +3695,7 @@
         }
 
         container.appendChild(el);
+        keepReadable(el);
 
         const maxLimit = parseInt(config.maxMessages, 10) || 15;
         while (container.children.length > maxLimit) {
