@@ -196,7 +196,22 @@
     const PANTS = ['#1e3a8a', '#374151', '#7c2d12', '#14532d', '#4c1d95', '#0f766e', '#a16207', '#111827'];
     const HAIR = ['#1f1410', '#4a2c17', '#8d5524', '#d9a441', '#b91c1c', '#6d28d9', '#e5e7eb', '#0f172a'];
 
-    function buildCharacter(id) {
+    const RODS = [
+      { name: 'Bambu', color: '#c8a15a', glow: 0, size: 0.08, icon: '' },
+      { name: 'Fiber', color: '#38bdf8', glow: 0.25, size: 0.1, icon: '🔷' },
+      { name: 'Emas', color: '#facc15', glow: 0.45, size: 0.12, icon: '🥇' },
+      { name: 'Legendaris', color: '#e879f9', glow: 0.7, size: 0.15, icon: '👑' }
+    ];
+    function setRod(rod, tip, tier) {
+      const r = RODS[tier] || RODS[0];
+      rod.material = mat(r.color, r.glow ? { emissive: r.color, emissiveIntensity: r.glow } : undefined);
+      rod.scale.set(r.size, r.size, 2.2);
+      // Pancingan Emas ke atas punya permata di ujungnya
+      if (tier >= 2 && !tip.children.length) box(tip, 0.2, 0.2, 0.2, r.color, 0, 0, 0, rod.material);
+      tip.children.forEach(gem => { gem.material = rod.material; gem.visible = tier >= 2; });
+    }
+
+    function buildCharacter(id, tier = 0) {
       let h = hash(id);
       const pick = (list) => { const v = list[h % list.length]; h = Math.imul(h ^ (h >>> 13), 2654435761) >>> 0; return v; };
       const skin = pick(SKIN), shirt = pick(SHIRT), pants = pick(PANTS), hair = pick(HAIR);
@@ -225,7 +240,8 @@
       tip.position.set(0, 1.08, 2.44);
       arm.add(tip);
       g.add(arm);
-      return { g, arm, tip };
+      setRod(rod, tip, tier);
+      return { g, arm, tip, rod };
     }
 
     // ---------- Pemain di kolam ----------
@@ -252,7 +268,7 @@
       const slot = p.seat;
       const pos = pondSlots[slot];
       if (!pos) return;
-      const ch = buildCharacter(p.id);
+      const ch = buildCharacter(p.id, p.rod);
       ch.g.position.set(pos.x, 0, pos.z);
       ch.g.rotation.order = 'YXZ'; // putar hadap dulu, baru condong
       ch.g.rotation.y = Math.atan2(-pos.x, -pos.z);
@@ -366,19 +382,33 @@
       if (!welcome && !welcomeTimer) welcomeTimer = setTimeout(showWelcome, 600); // kumpulkan yang join berbarengan
     }
 
+    function queueUpgrade(p) {
+      welcomeQueue.unshift({ ...p, upgrade: true });
+      clearTimeout(welcomeTimer);
+      // Jangan memotong kartu upgrade lain yang sedang tampil
+      if (welcome?.upgrade) welcomeTimer = setTimeout(showWelcome, Math.max(0, welcome.start + 3200 - performance.now()));
+      else welcomeTimer = setTimeout(showWelcome, 0);
+    }
+
     function showWelcome() {
       welcomeTimer = null;
       if (welcome) { welcomeScene.remove(welcome.group); welcome = null; welcomeClosedAt = performance.now(); }
       $('welcome').style.display = 'none';
       if (!welcomeQueue.length) return;
       // Tunggu pameran ikan dan sorotan !saya selesai, dan sisakan jeda setelah kartu sebelumnya
-      const wait = welcomeClosedAt + 7000 - performance.now();
-      if (showing || shotType === 'saya' || shotType === 'legend' || wait > 0) { welcomeTimer = setTimeout(showWelcome, Math.max(800, wait)); return; }
-      const list = welcomeQueue.splice(0, 5);
-      const rest = welcomeQueue.length;
+      const wait = welcomeClosedAt + Math.max(7000, (settings.cardGapSeconds ?? 20) * 500) - performance.now();
+      const upgrade = welcomeQueue[0].upgrade;
+      if (showing || (!upgrade && (shotType === 'saya' || shotType === 'legend' || wait > 0))) {
+        welcomeTimer = setTimeout(showWelcome, upgrade ? 800 : Math.max(800, wait));
+        return;
+      }
+      // Upgrade tampil sendirian, pendatang baru bisa berombongan
+      const newcomers = welcomeQueue.findIndex(p => p.upgrade);
+      const list = welcomeQueue.splice(0, upgrade ? 1 : Math.min(5, newcomers < 0 ? welcomeQueue.length : newcomers));
+      const rest = welcomeQueue.filter(p => !p.upgrade).length;
       const group = new THREE.Group();
       const models = list.map((p, i) => {
-        const c = buildCharacter(p.id);
+        const c = buildCharacter(p.id, p.rod);
         c.g.position.x = (i - (list.length - 1) / 2) * 1.7;
         group.add(c.g);
         return c.g;
@@ -386,10 +416,11 @@
       welcomeScene.add(group);
       const el = $('welcome');
       const one = list[0];
-      el.querySelector('.h').textContent = list.length === 1
+      el.style.borderColor = upgrade ? RODS[one.rod].color : '';
+      el.querySelector('.h').textContent = upgrade ? `🎁 ${one.name.slice(0, 16)} upgrade ke Pancingan ${RODS[one.rod].name}!` : list.length === 1
         ? `🎉 ${one.name.slice(0, 16)} ${one.returning ? 'kembali mancing!' : 'ikut mancing!'} · Kolam ${one.pond + 1}`
         : `🎉 ${list.length + rest} pemancing baru!`;
-      el.querySelector('.n').textContent = list.length === 1 ? 'Ketik !saya untuk melihatnya lagi'
+      el.querySelector('.n').textContent = upgrade ? `Kolam ${one.pond + 1} · lebih cepat digigit, ikan langka lebih sering` : list.length === 1 ? 'Ketik !saya untuk melihatnya lagi'
         : list.map(p => `${p.name.slice(0, 10)} (K${p.pond + 1})`).join(' · ');
       el.style.display = 'none';
       void el.offsetWidth;
@@ -401,7 +432,7 @@
       const dist = Math.max(6.8, (list.length * 1.7 + 1) / 1.3);
       welcomeCam.position.set(0, 1.9, dist);
       welcomeCam.lookAt(0, 1.25, 0);
-      welcome = { group, models, start: performance.now() };
+      welcome = { group, models, upgrade, start: performance.now() };
       welcomeTimer = setTimeout(showWelcome, 3200);
     }
 
@@ -419,7 +450,7 @@
       const a = anglers.get(id), p = players.get(id);
       if (!a || !p) return;
       a.tag.children[0].textContent = p.name;
-      a.tag.children[1].textContent = `🎣${p.casts} 🐟${p.fish}`;
+      a.tag.children[1].textContent = `${RODS[p.rod || 0].icon}🎣${p.casts} 🐟${p.fish}`;
     }
 
     const projected = new THREE.Vector3();
@@ -446,7 +477,7 @@
       const how = $('how');
       how.textContent = '';
       const strong = (t) => Object.assign(document.createElement('b'), { textContent: t });
-      how.append('Tap like ', strong(settings.joinLikes + '×'), ' untuk ikut · tiap ', strong(settings.castLikes + ' like'), ' = 1 lemparan · ketik ', strong('!saya'));
+      how.append('Tap like ', strong(settings.joinLikes + '×'), ' untuk ikut · tiap ', strong(settings.castLikes + ' like'), ' = 1 lemparan · ketik ', strong('!saya'), ' · ', strong('gift'), ' = upgrade pancingan');
     }
     function renderPending(list) {
       $('pending').replaceChildren(...list.map(w => {
@@ -496,17 +527,18 @@
     const queue = [];
     let showing = null;
 
-    // Jeda minimal sejak pameran terakhir, supaya kartu tidak menutupi kolam terus-menerus
-    const SHOW_GAP_MS = { rare: 25000, epic: 15000, legendary: 6000, mythic: 0 };
+    // Kartu besar tidak boleh menutupi kolam terus-menerus: ada jeda sejak kartu terakhir
+    // (pengali dari pengaturan; makin langka makin cepat boleh tampil lagi). Mitos selalu tampil.
+    const GAP_FACTOR = { rare: 1.5, epic: 1, legendary: 0.75, mythic: 0 };
     let lastShowEnd = -Infinity;
 
-    /** Mengembalikan true kalau ikan akan dipamerkan. */
+    /** Mengembalikan true kalau ikan akan dipamerkan; sisanya cukup teks kecil dan log. */
     function queueShow(entry) {
-      const r = rank(entry.fish);
-      if ((showing || queue.length) ? r < 5 : performance.now() - lastShowEnd < SHOW_GAP_MS[entry.fish.rarity]) return false;
+      const mythic = entry.fish.rarity === 'mythic';
+      const gap = (settings.cardGapSeconds ?? 20) * 1000 * GAP_FACTOR[entry.fish.rarity];
+      if (!mythic && (showing || queue.length || performance.now() - lastShowEnd < gap)) return false;
       queue.push(entry);
-      queue.sort((a, b) => rank(b.fish) - rank(a.fish)); // yang paling langka tampil dulu
-      queue.length = Math.min(queue.length, 3);
+      queue.length = Math.min(queue.length, 2);
       if (!showing) nextShow();
       return true;
     }
@@ -596,6 +628,17 @@
       players.set(p.id, p);
       fillPond();
       queueWelcome(p);
+    });
+    socket.on('fish:upgrade', (p) => {
+      players.set(p.id, p);
+      const a = anglers.get(p.id);
+      if (a) {
+        setRod(a.rod, a.tip, p.rod);
+        a.happy = performance.now();
+        splash(a.g.position, 26, 4.5);
+      }
+      updateTag(p.id);
+      queueUpgrade(p);
     });
     socket.on('fish:camera', (shot) => applyCamera(shot));
     socket.on('fish:next', renderNext);
