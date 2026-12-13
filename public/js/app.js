@@ -107,16 +107,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Modals
   const setupModal = document.getElementById('setupModal');
   const demoModal = document.getElementById('demoModal');
-  const donateModal = document.getElementById('donateModal');
   const wizardModal = document.getElementById('wizardModal');
   const closeSetupModal = document.getElementById('closeSetupModal');
   const closeDemoModal = document.getElementById('closeDemoModal');
-  const closeDonateModal = document.getElementById('closeDonateModal');
   const btnFinishDemo = document.getElementById('btnFinishDemo');
   const btnCancelSetup = document.getElementById('btnCancelSetup');
-  const btnCancelDonate = document.getElementById('btnCancelDonate');
   const btnSaveChannels = document.getElementById('btnSaveChannels');
-  const btnDonateModal = document.getElementById('btnDonateModal');
 
   // Channel Inputs
   const inputTwitch = document.getElementById('inputTwitch');
@@ -313,7 +309,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobNavChat = document.getElementById('mobNavChat');
   const mobNavEvents = document.getElementById('mobNavEvents');
   const mobNavSetup = document.getElementById('mobNavSetup');
-  const mobNavDonate = document.getElementById('mobNavDonate');
 
   // Particle Canvas
   const fxCanvas = document.getElementById('fxCanvas');
@@ -2121,11 +2116,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (closeDemoModal) closeDemoModal.addEventListener('click', () => closeModal(demoModal));
   if (btnFinishDemo) btnFinishDemo.addEventListener('click', () => closeModal(demoModal));
 
-  // Donate Modal Listeners
-  if (btnDonateModal) btnDonateModal.addEventListener('click', () => openModal(donateModal));
-  if (closeDonateModal) closeDonateModal.addEventListener('click', () => closeModal(donateModal));
-  if (btnCancelDonate) btnCancelDonate.addEventListener('click', () => closeModal(donateModal));
-  if (mobNavDonate) mobNavDonate.addEventListener('click', () => openModal(donateModal));
 
   // ==========================================
   // SLIDING SIDE DRAWER CONTROLS (Delegated to /js/drawer.js)
@@ -2153,7 +2143,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Dismiss modal on background click
-  [setupModal, demoModal, donateModal, wizardModal].forEach(modal => {
+  [setupModal, demoModal, wizardModal].forEach(modal => {
     if (modal) {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) closeModal(modal);
@@ -2167,7 +2157,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (state.obsMode) toggleObsMode();
       closeModal(setupModal);
       closeModal(demoModal);
-      if (donateModal) closeModal(donateModal);
       if (wizardModal) closeModal(wizardModal);
       closeSideDrawer();
     } else if ((e.key === 'm' || e.key === 'M') && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {

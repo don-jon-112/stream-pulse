@@ -3916,3 +3916,45 @@ body.dark-mode .sp-popup-icon-wrap {
 iframe {
   color-scheme: normal;
 }
+
+/* Popup dukungan: sama di semua halaman, apa pun warna dan font halamannya */
+#donateModal .modal-content {
+  --bg-canvas: #f1f5f9;
+  --focus-ring: rgba(59, 130, 246, 0.5);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'JetBrains Mono', monospace;
+  --primary: #0f172a;
+  --surface-soft: #f8fafc;
+  --text-secondary: #475569;
+  --youtube: #ff0033;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: normal;
+}
+
+:root[data-theme="dark"] #donateModal .modal-content {
+  --body: #cbd5e1;
+  --focus-ring: rgba(59, 130, 246, 0.5);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'JetBrains Mono', monospace;
+  --hairline: #2e3344;
+  --hairline-strong: #444b62;
+  --mute: #94a3b8;
+  --primary: #ffffff;
+  --surface-card: #15171f;
+  --surface-soft: #1b1e28;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
+  --youtube: #ff0033;
+  background: var(--bg-card) !important;
+  color: var(--ink) !important;
+  border-color: var(--hairline) !important;
+}
+
+:root[data-theme="dark"] #donateModal .modal-header {
+  background: transparent !important;
+}
+
+:root[data-theme="dark"] #donateModal .btn-icon:not(:hover) {
+  background: #1c1f2b !important;
+  color: #cbd5e1 !important;
+  border-color: #353b4e !important;
+}
