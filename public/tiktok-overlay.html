@@ -1060,6 +1060,8 @@
         if (config.channel) {
           socket.emit('update_channels', {
             tiktok: config.channel,
+            userToken: config.token || undefined, // membawa Session ID TikTok milik akun
+            onlyTikTok: true,
             force: false
           });
         }
@@ -1185,7 +1187,7 @@
         }
       } catch (e) {}
 
-      const gifterStorageKey = `streampulse_live_tt_gifters_${config.channel || 'default'}`;
+      const gifterStorageKey = `streampulse_${isPreview ? 'sim' : 'live'}_tt_gifters_${config.channel || 'default'}`;
       let gifterData = [];
       try {
         const saved = sessionStorage.getItem(gifterStorageKey) || localStorage.getItem(gifterStorageKey);
@@ -1230,7 +1232,8 @@
       function handleGiftEvent(event, shouldRender = true) {
         const author = event.author || 'User';
         if (author === 'Sultan_Jakarta' || author === 'Rina_Cute' || author === 'Budi_Gamer') return; // ignore legacy dummy
-        const diamonds = Number(event.diamonds) || 10;
+        const diamonds = event.diamonds === undefined ? 10 : (Number(event.diamonds) || 0);
+        if (diamonds <= 0) return;
         const avatar = getAvatar(author, event.avatar);
 
         let existing = gifterData.find(g => g.name.toLowerCase() === author.toLowerCase());
@@ -1404,7 +1407,7 @@
         });
       } catch (e) {}
 
-      const likeStorageKey = `streampulse_live_tt_likes_${config.channel || 'default'}`;
+      const likeStorageKey = `streampulse_${isPreview ? 'sim' : 'live'}_tt_likes_${config.channel || 'default'}`;
       let likeData = [];
       try {
         const saved = sessionStorage.getItem(likeStorageKey) || localStorage.getItem(likeStorageKey);
@@ -1508,7 +1511,7 @@
       // WIDGET 3: GIFT JAR (2D Physics Engine Canvas - Anti Lag 60fps)
       // ========================================================
       let jarParticles = [];
-      let jarCanvas, jarCtx;
+      let jarCanvas, jarCtx, jarFrame;
       let jarGoal = config.goal || 50;
       let currentJarCount = 0;
 
@@ -1647,7 +1650,8 @@
           }
         }
 
-        requestAnimationFrame(updateJarPhysics);
+        cancelAnimationFrame(jarFrame);
+        jarFrame = requestAnimationFrame(updateJarPhysics);
       }
 
       function spawnJarGift(giftData) {
@@ -1803,7 +1807,7 @@
           jarCtx.restore();
         }
 
-        requestAnimationFrame(updateJarPhysics);
+        jarFrame = requestAnimationFrame(updateJarPhysics);
       }
 
       function resetGiftJar() {
@@ -1815,7 +1819,12 @@
       // ========================================================
       // WIDGET 4: LIKE WATERFALL / RAIN (Anti Lag 60fps)
       // ========================================================
-      let wfCanvas, wfCtx;
+      let wfCanvas, wfCtx, wfFrame;
+      function resizeWaterfall() {
+        if (!wfCanvas) return;
+        wfCanvas.width = window.innerWidth || 400;
+        wfCanvas.height = window.innerHeight || 700;
+      }
       let wfHearts = [];
       const HEART_PALETTE = ['#fe2c55', '#ff007f', '#00f2fe', '#ffd700', '#a855f7', '#ff4757'];
 
@@ -1842,14 +1851,11 @@
         wfCtx = wfCanvas.getContext('2d');
         initHeartSprites();
 
-        function resize() {
-          wfCanvas.width = window.innerWidth || 400;
-          wfCanvas.height = window.innerHeight || 700;
-        }
-        resize();
-        window.addEventListener('resize', resize);
+        resizeWaterfall();
+        window.addEventListener('resize', resizeWaterfall); // fungsi sama: tidak terdaftar dua kali
 
-        requestAnimationFrame(updateWaterfall);
+        cancelAnimationFrame(wfFrame);
+        wfFrame = requestAnimationFrame(updateWaterfall);
         // Only spawn sample floating hearts and avatar burst in preview simulator mode!
         // In OBS mode, canvas starts 100% transparent and clean until live taps occur.
         if (isPreview) {
@@ -1946,7 +1952,7 @@
           wfCtx.restore();
         }
 
-        requestAnimationFrame(updateWaterfall);
+        wfFrame = requestAnimationFrame(updateWaterfall);
       }
 
       // ========================================================
@@ -1958,6 +1964,25 @@
       function queueAlert(alertObj) {
         alertQueue.push(alertObj);
         if (!isShowingAlert) processNextAlert();
+      }
+
+      // Gift combo ditampilkan sekali: saat combo selesai, atau 3 detik setelah tambahan terakhir
+      const comboTimers = new Map();
+      function queueGiftAlert(evt) {
+        const key = `${evt.author}|${evt.giftId || evt.giftName || ''}`;
+        const show = () => {
+          comboTimers.delete(key);
+          queueAlert({
+            type: 'gift',
+            author: evt.author,
+            avatar: evt.avatar,
+            detail: evt.detail || `${evt.diamonds || 1} Koin Hadiah`,
+            streak: evt.streak || 1
+          });
+        };
+        clearTimeout(comboTimers.get(key));
+        if (evt.streakActive) comboTimers.set(key, setTimeout(show, 3000));
+        else show();
       }
 
       function processNextAlert() {
@@ -2283,27 +2308,24 @@
         });
 
         socket.on('new_event', (evt) => {
-          if (!evt) return;
+          if (!evt || (evt.platform && evt.platform !== 'tiktok')) return;
 
           // Dispatch to appropriate handler based on active widget
           if (evt.eventType === 'gift' || evt.type === 'gift') {
-            if (activeWidget === 'top-gifter' || activeWidget === 'all') {
-              handleGiftEvent(evt);
-            }
-            if (activeWidget === 'gift-jar' || activeWidget === 'all') {
-              spawnJarGift(evt);
-            }
-            if ((activeWidget === 'goals' || activeWidget === 'all') && config.goalType === 'gift') {
-              updateGoalProgress(Number(evt.diamonds) || 1);
+            const added = evt.count === undefined ? 1 : Number(evt.count) || 0; // 0 = penutup combo
+            if (added > 0) {
+              if (activeWidget === 'top-gifter' || activeWidget === 'all') {
+                handleGiftEvent(evt);
+              }
+              if (activeWidget === 'gift-jar' || activeWidget === 'all') {
+                for (let i = 0; i < Math.min(added, 20); i++) spawnJarGift(evt);
+              }
+              if ((activeWidget === 'goals' || activeWidget === 'all') && config.goalType === 'gift') {
+                updateGoalProgress(evt.diamonds === undefined ? 1 : Number(evt.diamonds) || 0);
+              }
             }
             if (activeWidget === 'alerts' || activeWidget === 'all') {
-              queueAlert({
-                type: 'gift',
-                author: evt.author,
-                avatar: evt.avatar,
-                detail: evt.detail || `${evt.diamonds || 1} Koin Hadiah`,
-                streak: evt.streak || 1
-              });
+              queueGiftAlert(evt);
             }
           } else if (evt.eventType === 'like' || evt.type === 'like') {
             if (activeWidget === 'top-likes' || activeWidget === 'all') {
@@ -2335,18 +2357,6 @@
                 author: evt.author,
                 avatar: evt.avatar,
                 detail: 'Membagikan siaran ke teman! 🚀'
-              });
-            }
-          }
-        });
-
-        socket.on('new_chat', (chat) => {
-          if (chat && chat.isGift) {
-            if (activeWidget === 'top-gifter' || activeWidget === 'all') {
-              handleGiftEvent({
-                author: chat.author?.name || 'User',
-                diamonds: 10,
-                detail: chat.text
               });
             }
           }

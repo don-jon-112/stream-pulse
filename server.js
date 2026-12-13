@@ -247,8 +247,9 @@ io.on('connection', (socket) => {
         if (!token || token.includes('***') || token.includes('Tersimpan') || token.includes('••••')) {
           token = decryptToken(u.channels?.twitchTokenEncrypted);
         }
-        if (!cleanTwitch && u.channels?.twitch) cleanTwitch = u.channels.twitch.toLowerCase().replace(/^[#@]/, '');
-        if (!cleanYouTube && u.channels?.youtube) cleanYouTube = u.channels.youtube;
+        // Widget TikTok tidak perlu ikut menyambungkan Twitch/YouTube
+        if (!data.onlyTikTok && !cleanTwitch && u.channels?.twitch) cleanTwitch = u.channels.twitch.toLowerCase().replace(/^[#@]/, '');
+        if (!data.onlyTikTok && !cleanYouTube && u.channels?.youtube) cleanYouTube = u.channels.youtube;
         if (!cleanTikTok && u.channels?.tiktok) cleanTikTok = u.channels.tiktok.replace(/^@/, '');
         if (!tiktokSessionId) tiktokSessionId = getUserTikTokSessionId(u);
       }
