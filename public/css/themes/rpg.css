@@ -1,0 +1,53 @@
+/* Tema overlay "rpg" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* ====================================================================
+   DIALOG RPG: kotak percakapan berbingkai ganda dengan papan nama
+   ==================================================================== */
+body.theme-rpg #overlayChatContainer { gap: 22px; padding-top: 16px; }
+body.theme-rpg .overlay-item {
+  position: relative;
+  min-width: 230px;
+  margin: 0 6px;
+  padding: 18px 22px 11px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%), var(--bg-custom, #15224a);
+  border: 3px solid #e8d9a8;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px #5a4a22, inset 0 0 0 2px rgba(232, 217, 168, 0.3), 0 8px 18px rgba(0, 0, 0, 0.4);
+  backdrop-filter: none;
+}
+body.theme-rpg #overlayChatContainer:not(.direction-horizontal) .overlay-header {
+  position: absolute;
+  top: -15px;
+  left: 14px;
+  margin: 0;
+  padding: 2px 12px 2px 6px;
+  white-space: nowrap;
+  background: #3d3115;
+  border: 2px solid #e8d9a8;
+  border-radius: 4px;
+}
+body.theme-rpg #overlayChatContainer.align-right:not(.direction-horizontal) .overlay-header { left: auto; right: 14px; }
+body.theme-rpg .overlay-avatar { border-radius: 4px; border: 2px solid #e8d9a8; }
+body.theme-rpg .overlay-author-name { color: #ffe9a8 !important; font-weight: 700; }
+body.theme-rpg .overlay-text,
+body.theme-rpg .overlay-message-content { color: var(--text-custom, #f8f4e6) !important; font-size: 1.02rem; }
+body.theme-rpg .overlay-item:last-child::after {
+  content: '▼';
+  position: absolute;
+  right: 7px;
+  bottom: 1px;
+  font-size: 0.65rem;
+  color: #ffd23f;
+  animation: rpgNext 0.9s ease-in-out infinite;
+}
+@keyframes rpgNext { 50% { transform: translateY(-3px); } }
+body.theme-rpg .overlay-item.overlay-event,
+body.theme-rpg .overlay-item.is-redeem {
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 210, 63, 0.4), rgba(255, 210, 63, 0) 70%), var(--bg-custom, #15224a) !important;
+  border: 3px solid #ffd23f !important;
+  box-shadow: 0 0 0 2px #5a4a22, 0 0 22px 4px rgba(255, 210, 63, 0.45);
+}
+body.theme-rpg .overlay-event-title { color: #ffd23f !important; }
+body.theme-rpg:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 500; }
+body.theme-rpg:not([style*="font-family"]) .overlay-author-name,
+body.theme-rpg:not([style*="font-family"]) .overlay-event-title { font-family: 'Cinzel', Georgia, serif; }

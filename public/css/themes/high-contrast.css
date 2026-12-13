@@ -1,0 +1,22 @@
+/* Tema overlay "high-contrast" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* 4. High Contrast Theme */
+body.theme-high-contrast .overlay-item,
+body.theme-high_contrast .overlay-item {
+  background: #000000 !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.85);
+}
+body.theme-high-contrast .overlay-author-name,
+body.theme-high_contrast .overlay-author-name {
+  color: #facc15 !important;
+  font-weight: 800;
+  text-shadow: none;
+}
+body.theme-high-contrast .overlay-text,
+body.theme-high_contrast .overlay-text {
+  color: #ffffff !important;
+  font-weight: 600;
+  text-shadow: none;
+}

@@ -1,0 +1,430 @@
+/* Tema overlay "glitch" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* ==========================================================================
+   THEME: CYBER GLITCH / ANGLED TAG (STREAMLABS / MINIMAL ANGLED STYLE)
+   ========================================================================== */
+body.theme-glitch {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+}
+
+/* Row item: Transparent background, no outer box, natural inline wrapping flow */
+body.theme-glitch .overlay-item {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 3px 0 !important;
+  margin: 4px 0 !important;
+  background: var(--bg-bubble, transparent) !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  clip-path: none !important;
+  line-height: 1.5 !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  animation: glitchFlicker 0.12s linear forwards !important;
+}
+
+/* Hide avatar in this theme to match reference image */
+body.theme-glitch .overlay-avatar {
+  display: none !important;
+}
+
+@keyframes glitchFlicker {
+  0%, 20%, 50% { opacity: 0; }
+  30%, 90%, 100% { opacity: 1; }
+}
+
+/* Body: inline container so header tag and text flow seamlessly with natural line wrapping */
+body.theme-glitch .overlay-body {
+  display: inline !important;
+  width: auto !important;
+  line-height: 1.5 !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Header: Pure White Angled Tag */
+body.theme-glitch .overlay-header {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3px 18px 3px 8px !important;
+  margin: 0 8px 3px 0 !important;
+  vertical-align: middle !important;
+  z-index: 2 !important;
+  flex-shrink: 0 !important;
+  background: #ffffff !important;
+  clip-path: polygon(0% 0%, calc(100% - 10px) 0%, 100% 10px, 100% 100%, 0% 100%) !important;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4)) !important;
+}
+
+/* Platform Tag (YouTube Red Icon, Twitch Purple Icon, etc.) */
+body.theme-glitch .overlay-platform-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  border-radius: 3px !important;
+  vertical-align: middle !important;
+  margin-right: 1px !important;
+  flex-shrink: 0 !important;
+}
+body.theme-glitch .overlay-platform-tag svg {
+  width: 12px !important;
+  height: 12px !important;
+  display: block !important;
+}
+body.theme-glitch .overlay-platform-tag.platform-youtube {
+  background: #ff0000 !important;
+  color: #ffffff !important;
+}
+body.theme-glitch .overlay-platform-tag.platform-twitch {
+  background: #9146ff !important;
+  color: #ffffff !important;
+}
+body.theme-glitch .overlay-platform-tag.platform-tiktok {
+  background: #000000 !important;
+  color: #00f2fe !important;
+}
+
+/* Badges Container */
+body.theme-glitch .overlay-badges-container {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+
+body.theme-glitch .badge-icon,
+body.theme-glitch .twitch-badge,
+body.theme-glitch .platform-official-badge,
+body.theme-glitch .yt-official-badge {
+  height: 16px !important;
+  width: auto !important;
+  min-width: 16px !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+
+body.theme-glitch .badge-icon.mod {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  border-radius: 3px !important;
+  padding: 1px 4px !important;
+  font-size: 0.65rem !important;
+}
+
+/* Author Name: Crisp Solid Black Text */
+body.theme-glitch .overlay-author-name {
+  display: inline !important;
+  font-weight: 700 !important;
+  font-size: 0.95em !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  text-shadow: none !important;
+  vertical-align: middle !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Message Text: Crisp White Text with Dark Text-Shadow on Transparent Canvas */
+body.theme-glitch .overlay-text {
+  display: inline !important;
+  vertical-align: middle !important;
+  font-size: 0.95em !important;
+  font-weight: 700 !important;
+  color: var(--text-custom, #ffffff) !important;
+  text-shadow: 1px 1px 2px #000000, 2px 2px 3px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.6) !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+  position: relative !important;
+  line-height: 1.5 !important;
+}
+
+body.theme-glitch .overlay-message-content {
+  display: inline !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+}
+
+/* Emotes */
+body.theme-glitch .chat-emote {
+  height: 1.35em !important;
+  max-height: 24px !important;
+  width: auto !important;
+  margin: -2px 3px !important;
+  vertical-align: middle !important;
+  filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.9)) !important;
+}
+
+/* Reply Quote inside Glitch Theme */
+body.theme-glitch .overlay-reply-quote {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 5px 0 0 !important;
+  padding: 1px 6px !important;
+  font-size: 0.8em !important;
+  background: rgba(0, 0, 0, 0.65) !important;
+  border-radius: 0 4px 4px 0 !important;
+  border-left: 2px solid #ffffff !important;
+  vertical-align: middle !important;
+}
+
+/* Concept 1: Cyber Tactical HUD Card (Dual-Cut Chamfer) for Glitch Theme Alerts */
+body.theme-glitch .overlay-item.overlay-event {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  padding: 10px 14px !important;
+  margin: 6px 0 !important;
+  background: rgba(10, 15, 26, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-left: 4px solid var(--alert-neon, #6366f1) !important;
+  clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 16px var(--alert-glow, rgba(99, 102, 241, 0.35)) !important;
+  width: fit-content !important;
+  max-width: 520px !important;
+  min-width: 260px !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  animation: alertGlitchIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
+}
+
+body.theme-glitch .overlay-item.overlay-event::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  width: 16px;
+  height: 2px;
+  background: var(--alert-neon, #6366f1);
+  opacity: 0.85;
+  box-shadow: 0 0 6px var(--alert-neon, #6366f1);
+  pointer-events: none;
+}
+
+@keyframes alertGlitchIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) skewX(-4deg);
+    filter: brightness(1.8) contrast(1.3);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(2px) skewX(2deg);
+    filter: brightness(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) skewX(0deg);
+    filter: brightness(1);
+  }
+}
+
+/* Glitch Alert Internal Structure */
+body.theme-glitch .overlay-item.overlay-event .overlay-body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  width: 100% !important;
+  flex-wrap: wrap !important;
+}
+
+body.theme-glitch .overlay-item.overlay-event .overlay-header {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  padding: 2px 14px 2px 6px !important;
+  margin: 0 0 4px 0 !important;
+  clip-path: polygon(0% 0%, calc(100% - 8px) 0%, 100% 8px, 100% 100%, 0% 100%) !important;
+  width: fit-content !important;
+}
+
+body.theme-glitch .overlay-item.overlay-event .overlay-header .overlay-author-name {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  font-weight: 800 !important;
+}
+
+body.theme-glitch .overlay-item.overlay-event .overlay-event-title {
+  display: block !important;
+  font-size: 0.95em !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--alert-title, #ffffff) !important;
+  text-shadow: 0 0 10px var(--alert-glow, rgba(99, 102, 241, 0.5)), 1px 1px 2px #000000 !important;
+  margin: 2px 0 !important;
+  line-height: 1.3 !important;
+}
+
+body.theme-glitch .overlay-item.overlay-event .overlay-text {
+  display: block !important;
+  margin-top: 4px !important;
+  padding: 6px 10px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-left: 2px solid var(--alert-neon, rgba(255, 255, 255, 0.4)) !important;
+  border-radius: 0 4px 4px 0 !important;
+  font-style: italic !important;
+  font-size: 0.9em !important;
+  color: #e2e8f0 !important;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  word-break: break-word !important;
+  line-height: 1.4 !important;
+}
+
+body.theme-glitch 
+
+/* Glitch Alert Colors per Platform & Event */
+body.theme-glitch .overlay-item.overlay-event.platform-twitch {
+  --alert-neon: #a855f7;
+  --alert-glow: rgba(168, 85, 247, 0.45);
+  --alert-title: #d8b4fe;
+}
+body.theme-glitch .overlay-item.overlay-event.event-subscription,
+body.theme-glitch .overlay-item.overlay-event.event-resub,
+body.theme-glitch .overlay-item.overlay-event.event-subgift {
+  --alert-neon: #a855f7;
+  --alert-glow: rgba(168, 85, 247, 0.55);
+  --alert-title: #f3e8ff;
+}
+body.theme-glitch .overlay-item.overlay-event.event-cheer {
+  --alert-neon: #00f2fe;
+  --alert-glow: rgba(0, 242, 254, 0.55);
+  --alert-title: #38bdf8;
+}
+body.theme-glitch .overlay-item.overlay-event.event-raid,
+body.theme-glitch .overlay-item.overlay-event.twitch-raid {
+  --alert-neon: #f43f5e;
+  --alert-glow: rgba(244, 63, 94, 0.55);
+  --alert-title: #fb7185;
+}
+body.theme-glitch .overlay-item.overlay-event.event-watch_streak,
+body.theme-glitch .overlay-item.overlay-event.twitch-watch-streak {
+  --alert-neon: #fb923c;
+  --alert-glow: rgba(251, 146, 60, 0.55);
+  --alert-title: #fdba74;
+}
+body.theme-glitch .overlay-item.overlay-event.is-redeem,
+body.theme-glitch .overlay-item.overlay-event.event-redeem {
+  --alert-neon: #06b6d4;
+  --alert-glow: rgba(6, 182, 212, 0.55);
+  --alert-title: #67e8f9;
+}
+body.theme-glitch .overlay-item.overlay-event.platform-youtube {
+  --alert-neon: #ff0033;
+  --alert-glow: rgba(255, 0, 51, 0.45);
+  --alert-title: #ff6b81;
+}
+body.theme-glitch .overlay-item.overlay-event.youtube-superchat,
+body.theme-glitch .overlay-item.overlay-event.event-superchat {
+  --alert-neon: #ffd700;
+  --alert-glow: rgba(255, 215, 0, 0.55);
+  --alert-title: #facc15;
+}
+body.theme-glitch .overlay-item.overlay-event.event-member {
+  --alert-neon: #10b981;
+  --alert-glow: rgba(16, 185, 129, 0.55);
+  --alert-title: #34d399;
+}
+body.theme-glitch .overlay-item.overlay-event.platform-tiktok,
+body.theme-glitch .overlay-item.overlay-event.event-gift {
+  --alert-neon: #ff007f;
+  --alert-glow: rgba(255, 0, 127, 0.55);
+  --alert-title: #ff70a6;
+}
+body.theme-glitch .overlay-item.overlay-event.event-like {
+  --alert-neon: #00f2fe;
+  --alert-glow: rgba(0, 242, 254, 0.5);
+  --alert-title: #38bdf8;
+}
+body.theme-glitch .overlay-item.overlay-event.event-follow {
+  --alert-neon: #3b82f6;
+  --alert-glow: rgba(59, 130, 246, 0.5);
+  --alert-title: #60a5fa;
+}
+
+/* Right Align Support for Glitch Theme Alerts */
+#overlayChatContainer.align-right body.theme-glitch .overlay-item.overlay-event,
+body.theme-glitch #overlayChatContainer.align-right .overlay-item.overlay-event {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-right: 4px solid var(--alert-neon, #6366f1) !important;
+  clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 14px 100%, 0% calc(100% - 14px)) !important;
+  align-items: stretch !important;
+}
+#overlayChatContainer.align-right body.theme-glitch .overlay-item.overlay-event::after,
+body.theme-glitch #overlayChatContainer.align-right .overlay-item.overlay-event::after {
+  right: auto !important;
+  left: 10px !important;
+}
+#overlayChatContainer.align-right body.theme-glitch .overlay-item.overlay-event .overlay-body,
+body.theme-glitch #overlayChatContainer.align-right .overlay-item.overlay-event .overlay-body {
+  align-items: flex-end !important;
+}
+#overlayChatContainer.align-right body.theme-glitch .overlay-item.overlay-event .overlay-header,
+body.theme-glitch #overlayChatContainer.align-right .overlay-item.overlay-event .overlay-header {
+  margin: 0 0 4px auto !important;
+}
+#overlayChatContainer.align-right body.theme-glitch .overlay-item.overlay-event .overlay-text,
+body.theme-glitch #overlayChatContainer.align-right .overlay-item.overlay-event .overlay-text {
+  border-left: none !important;
+  border-right: 2px solid var(--alert-neon, rgba(255, 255, 255, 0.4)) !important;
+  border-radius: 4px 0 0 4px !important;
+  text-align: right !important;
+}
+
+/* Horizontal Direction Support for Glitch Theme Alerts */
+body.theme-glitch #overlayChatContainer.direction-horizontal .overlay-item.overlay-event {
+  display: inline-flex !important;
+  flex-shrink: 0 !important;
+  white-space: normal !important;
+  min-width: 260px !important;
+  max-width: 420px !important;
+  margin: 0 10px !important;
+}
+
+/* Right Align Support for Glitch Theme */
+#overlayChatContainer.align-right body.theme-glitch .overlay-item,
+body.theme-glitch #overlayChatContainer.align-right .overlay-item {
+  text-align: right !important;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+body.theme-glitch #overlayChatContainer.align-right .overlay-header {
+  padding: 3px 8px 3px 18px !important;
+  margin: 0 0 3px 8px !important;
+  clip-path: polygon(10px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 10px) !important;
+  flex-direction: row-reverse !important;
+}
+
+/* Horizontal Direction Support for Glitch Theme (Running Text) */
+body.theme-glitch #overlayChatContainer.direction-horizontal .overlay-item {
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: none !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  margin: 0 8px !important;
+}
+body.theme-glitch #overlayChatContainer.direction-horizontal .overlay-message-content {
+  white-space: nowrap !important;
+}

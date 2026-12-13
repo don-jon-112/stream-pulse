@@ -1,0 +1,311 @@
+/* Tema overlay "bubbles-v2" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Bubbles v2: Clean White Pill Bubble with Circular Platform Badge and Asymmetric Corners */
+body.theme-bubbles-v2 .overlay-item,
+body.theme-bubbles_v2 .overlay-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 2px !important;
+  width: fit-content !important;
+  max-width: calc(100% - 30px) !important;
+  background: var(--bg-bubble, #ffffff) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 20px 20px 20px 6px !important; /* Asymmetric corners matching user reference */
+  padding: 9px 20px 9px 24px !important;
+  margin: 6px 0 8px 24px !important;
+  position: relative !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1) !important;
+  color: var(--text-custom, #18181b) !important;
+  box-sizing: border-box !important;
+}
+
+body.theme-bubbles-v2 .overlay-avatar,
+body.theme-bubbles_v2 .overlay-avatar {
+  display: none !important;
+}
+
+/* Circular platform emblem anchored on left edge */
+body.theme-bubbles-v2 .overlay-platform-tag,
+body.theme-bubbles_v2 .overlay-platform-tag {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: absolute !important;
+  left: -18px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18) !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+body.theme-bubbles-v2 .overlay-platform-tag svg,
+body.theme-bubbles_v2 .overlay-platform-tag svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+body.theme-bubbles-v2 .overlay-platform-tag.platform-twitch,
+body.theme-bubbles_v2 .overlay-platform-tag.platform-twitch {
+  background: #9146ff !important;
+  color: #ffffff !important;
+}
+body.theme-bubbles-v2 .overlay-platform-tag.platform-twitch svg,
+body.theme-bubbles_v2 .overlay-platform-tag.platform-twitch svg {
+  fill: #ffffff !important;
+}
+
+body.theme-bubbles-v2 .overlay-platform-tag.platform-youtube,
+body.theme-bubbles_v2 .overlay-platform-tag.platform-youtube {
+  background: #ff0000 !important;
+  color: #ffffff !important;
+}
+body.theme-bubbles-v2 .overlay-platform-tag.platform-youtube svg,
+body.theme-bubbles_v2 .overlay-platform-tag.platform-youtube svg {
+  fill: #ffffff !important;
+}
+
+body.theme-bubbles-v2 .overlay-platform-tag.platform-tiktok,
+body.theme-bubbles_v2 .overlay-platform-tag.platform-tiktok {
+  background: #000000 !important;
+  color: #00f2fe !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+body.theme-bubbles-v2 .overlay-platform-tag.platform-tiktok svg,
+body.theme-bubbles_v2 .overlay-platform-tag.platform-tiktok svg {
+  fill: #00f2fe !important;
+}
+
+body.theme-bubbles-v2 .overlay-body,
+body.theme-bubbles_v2 .overlay-body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 2px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.theme-bubbles-v2 .overlay-header,
+body.theme-bubbles_v2 .overlay-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+
+body.theme-bubbles-v2 .overlay-badges-container,
+body.theme-bubbles_v2 .overlay-badges-container {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-right: 6px !important;
+}
+
+body.theme-bubbles-v2 .overlay-author-name,
+body.theme-bubbles_v2 .overlay-author-name {
+  color: var(--author-custom, var(--author-color, #9146ff)) !important;
+  font-weight: 700 !important;
+  font-size: 14.5px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  text-shadow: none !important;
+}
+
+/* Platform-specific author colors matching reference image */
+body.theme-bubbles-v2 .overlay-item.platform-twitch .overlay-author-name,
+body.theme-bubbles_v2 .overlay-item.platform-twitch .overlay-author-name {
+  color: var(--author-custom, #9146ff) !important;
+}
+body.theme-bubbles-v2 .overlay-item.platform-youtube .overlay-author-name,
+body.theme-bubbles_v2 .overlay-item.platform-youtube .overlay-author-name,
+body.theme-bubbles-v2 .overlay-item.platform-yt .overlay-author-name,
+body.theme-bubbles_v2 .overlay-item.platform-yt .overlay-author-name {
+  color: var(--author-custom, #ef4444) !important;
+}
+body.theme-bubbles-v2 .overlay-item.platform-tiktok .overlay-author-name,
+body.theme-bubbles_v2 .overlay-item.platform-tiktok .overlay-author-name {
+  color: var(--author-custom, #0f172a) !important;
+}
+
+/* Role badges matching image (e.g. MOD in pink outline, VIP, MEMBER, SUB) */
+body.theme-bubbles-v2 .badge-icon,
+body.theme-bubbles_v2 .badge-icon {
+  background: rgba(255, 51, 102, 0.08) !important;
+  border: 1.5px solid #ff3366 !important;
+  color: #ff3366 !important;
+  border-radius: 4px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  padding: 1px 5px !important;
+  margin-right: 6px !important;
+  height: auto !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.theme-bubbles-v2 .badge-icon.mod,
+body.theme-bubbles_v2 .badge-icon.mod {
+  border-color: #ff3366 !important;
+  color: #ff3366 !important;
+  background: rgba(255, 51, 102, 0.08) !important;
+}
+
+body.theme-bubbles-v2 .badge-icon.vip,
+body.theme-bubbles_v2 .badge-icon.vip {
+  border-color: #e11d48 !important;
+  color: #e11d48 !important;
+  background: rgba(225, 29, 72, 0.08) !important;
+}
+
+body.theme-bubbles-v2 .badge-icon.sub,
+body.theme-bubbles_v2 .badge-icon.sub {
+  border-color: #9146ff !important;
+  color: #9146ff !important;
+  background: rgba(145, 70, 255, 0.08) !important;
+}
+
+body.theme-bubbles-v2 .badge-icon.member,
+body.theme-bubbles_v2 .badge-icon.member {
+  border-color: #06b6d4 !important;
+  color: #06b6d4 !important;
+  background: rgba(6, 182, 212, 0.08) !important;
+}
+
+body.theme-bubbles-v2 .overlay-text,
+body.theme-bubbles_v2 .overlay-text {
+  display: block !important;
+  text-align: left !important;
+  color: var(--text-custom, #18181b) !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  margin-top: 2px !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+body.theme-bubbles-v2 .overlay-message-content,
+body.theme-bubbles_v2 .overlay-message-content {
+  color: var(--text-custom, #18181b) !important;
+  text-align: left !important;
+}
+
+/* Bubbles v2 Alert (Solid Hot Pink/Coral Pill with Asymmetric Corners) */
+body.theme-bubbles-v2 .overlay-item.overlay-event,
+body.theme-bubbles_v2 .overlay-item.overlay-event {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: fit-content !important;
+  max-width: calc(100% - 28px) !important;
+  background: #ff5277 !important;
+  border: none !important;
+  border-radius: 20px 20px 20px 5px !important;
+  padding: 8px 18px 8px 22px !important;
+  margin: 6px 0 8px 22px !important;
+  position: relative !important;
+  box-shadow: 0 4px 14px rgba(255, 82, 119, 0.4) !important;
+  color: #000000 !important;
+  box-sizing: border-box !important;
+}
+
+body.theme-bubbles-v2 .overlay-item.overlay-event .overlay-event-inner,
+body.theme-bubbles_v2 .overlay-item.overlay-event .overlay-event-inner {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+}
+
+body.theme-bubbles-v2 .overlay-item.overlay-event .overlay-event-main,
+body.theme-bubbles_v2 .overlay-item.overlay-event .overlay-event-main {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+body.theme-bubbles-v2 .overlay-item.overlay-event .overlay-platform-tag,
+body.theme-bubbles_v2 .overlay-item.overlay-event .overlay-platform-tag {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: absolute !important;
+  left: -18px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+body.theme-bubbles-v2 .overlay-item.overlay-event .overlay-author-name,
+body.theme-bubbles_v2 .overlay-item.overlay-event .overlay-author-name {
+  color: #000000 !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  margin: 0 !important;
+}
+
+body.theme-bubbles-v2 .overlay-item.overlay-event .overlay-event-text,
+body.theme-bubbles_v2 .overlay-item.overlay-event .overlay-event-text,
+body.theme-bubbles_v2 .overlay-item.overlay-event .overlay-event-title,
+body.theme-bubbles_v2 .overlay-item.overlay-event .overlay-event-title {
+  color: #000000 !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  display: inline !important;
+  margin: 0 !important;
+}
+
+body.theme-bubbles-v2 .overlay-item.overlay-event .overlay-event-msg,
+body.theme-bubbles_v2 .overlay-item.overlay-event .overlay-event-msg {
+  color: rgba(0, 0, 0, 0.85) !important;
+  font-style: italic !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  margin-top: 3px !important;
+}
+
+/* Bubbles v2 Twitch Highlight & Channel Points Redeem Chat */
+body.theme-bubbles-v2 .overlay-item.highlighted,
+body.theme-bubbles-v2 .overlay-item.is-redeem,
+body.theme-bubbles_v2 .overlay-item.highlighted,
+body.theme-bubbles_v2 .overlay-item.is-redeem {
+  border: 2px solid #a855f7 !important;
+  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.28) !important;
+  background: #faf5ff !important;
+}

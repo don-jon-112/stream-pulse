@@ -1,0 +1,64 @@
+/* Tema overlay "retro-8bit" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* ====================================================================
+   RETRO 8-BIT: kotak dialog RPG, sudut pixel, animasi patah-patah
+   ==================================================================== */
+body.theme-retro-8bit #overlayChatContainer { gap: 16px; }
+body.theme-retro-8bit #overlayChatContainer.direction-horizontal {
+  gap: 18px !important;
+  padding: 6px 6px 12px !important;
+}
+body.theme-retro-8bit .overlay-item {
+  --retro-border: #f8f8f8;
+  margin: 0 4px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-bubble, #12122a);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* Border dari box-shadow agar keempat sudutnya "terpotong" seperti pixel art */
+  box-shadow:
+    0 -4px 0 0 var(--retro-border),
+    0 4px 0 0 var(--retro-border),
+    -4px 0 0 0 var(--retro-border),
+    4px 0 0 0 var(--retro-border),
+    8px 8px 0 0 rgba(0, 0, 0, 0.45);
+  animation-timing-function: steps(5, end) !important;
+}
+body.theme-retro-8bit .overlay-item.platform-twitch { --retro-border: #b277ff; }
+body.theme-retro-8bit .overlay-item.platform-youtube { --retro-border: #ff4d4d; }
+body.theme-retro-8bit .overlay-item.platform-tiktok { --retro-border: #2de2e6; }
+body.theme-retro-8bit .overlay-item.overlay-event {
+  --retro-border: #ffd23f;
+  background: #2a1b4d;
+}
+body.theme-retro-8bit .overlay-item.youtube-superchat { --retro-border: #3ddc84; background: #0f3a2a; }
+body.theme-retro-8bit .overlay-item.twitch-raid { --retro-border: #ff4d6d; background: #46122a; }
+body.theme-retro-8bit .overlay-item.highlighted,
+body.theme-retro-8bit .overlay-item.is-redeem { --retro-border: #ff77c8; background: #3b1247; }
+
+body.theme-retro-8bit .overlay-avatar {
+  border-radius: 0;
+  border: 2px solid var(--retro-border);
+  image-rendering: pixelated;
+}
+body.theme-retro-8bit .overlay-author-name,
+body.theme-retro-8bit .overlay-event-title {
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.6;
+  text-shadow: 2px 2px 0 #000;
+}
+body.theme-retro-8bit .overlay-event-title { color: #ffd23f; }
+body.theme-retro-8bit .overlay-text {
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text-custom, #ffffff);
+  text-shadow: 2px 2px 0 #000;
+}
+/* Font pixel hanya dipakai jika streamer tidak memilih font sendiri */
+body.theme-retro-8bit:not([style*="font-family"]) .overlay-text { font-family: 'VT323', monospace; }
+body.theme-retro-8bit:not([style*="font-family"]) .overlay-author-name,
+body.theme-retro-8bit:not([style*="font-family"]) .overlay-event-title { font-family: 'Silkscreen', monospace; }

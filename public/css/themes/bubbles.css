@@ -1,0 +1,61 @@
+/* Tema overlay "bubbles" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* THEMES */
+/* 1. Bubbles Theme */
+body.theme-bubbles .overlay-item {
+  border-radius: 20px;
+  padding: 10px 16px;
+  background: var(--bg-bubble, rgba(15, 23, 42, 0.88));
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  color: var(--text-custom, #ffffff) !important;
+}
+body.theme-bubbles .overlay-text,
+body.theme-bubbles .overlay-message-content {
+  color: var(--text-custom, #ffffff) !important;
+}
+body.theme-bubbles .overlay-avatar {
+  border-radius: 50%;
+}
+/* Chat biasa: avatar di luar, pesan di dalam balon berekor */
+body.theme-bubbles:not(.has-custom-theme) .overlay-item:not(.overlay-event):not(.is-redeem) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0;
+  gap: 14px;
+  align-items: flex-end;
+  overflow: visible;
+}
+body.theme-bubbles:not(.has-custom-theme) #overlayChatContainer.direction-horizontal .overlay-item:not(.overlay-event):not(.is-redeem) {
+  padding: 0 !important;
+}
+body.theme-bubbles:not(.has-custom-theme) .overlay-item:not(.overlay-event):not(.is-redeem) .overlay-body {
+  position: relative;
+  flex: 0 1 auto;
+  padding: 9px 16px;
+  background: var(--bg-bubble, rgba(15, 23, 42, 0.88));
+  border-radius: var(--bubble-radius, 20px);
+  border-bottom-left-radius: 0;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+body.theme-bubbles:not(.has-custom-theme) .overlay-item:not(.overlay-event):not(.is-redeem) .overlay-body::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 0;
+  width: 9px;
+  height: 14px;
+  background: inherit;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+body.theme-bubbles:not(.has-custom-theme) #overlayChatContainer.align-right .overlay-item:not(.overlay-event):not(.is-redeem) .overlay-body {
+  border-bottom-left-radius: var(--bubble-radius, 20px);
+  border-bottom-right-radius: 0;
+}
+body.theme-bubbles:not(.has-custom-theme) #overlayChatContainer.align-right .overlay-item:not(.overlay-event):not(.is-redeem) .overlay-body::before {
+  left: auto;
+  right: -9px;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}

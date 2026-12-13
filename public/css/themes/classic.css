@@ -1,0 +1,10 @@
+/* Tema overlay "classic" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* 2. Classic Theme */
+body.theme-classic .overlay-item {
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+}

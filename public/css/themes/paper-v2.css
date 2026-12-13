@@ -1,0 +1,231 @@
+/* Tema overlay "paper-v2" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Paper v2: Clean Off-White Card with Platform Left Border Accent */
+body.theme-paper-v2 .overlay-item,
+body.theme-paper_v2 .overlay-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  background: var(--bg-bubble, #faf8f5) !important;
+  border: 1px solid #e2e8f0 !important;
+  border-left: 5px solid #9146ff !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  margin-bottom: 6px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+  color: var(--text-custom, #1c1917) !important;
+  gap: 3px !important;
+  box-sizing: border-box !important;
+  line-height: 1.4 !important;
+}
+
+body.theme-paper-v2 .overlay-item.platform-twitch,
+body.theme-paper_v2 .overlay-item.platform-twitch {
+  border-left-color: #9146ff !important;
+}
+
+body.theme-paper-v2 .overlay-item.platform-youtube,
+body.theme-paper_v2 .overlay-item.platform-youtube {
+  border-left-color: #ef4444 !important;
+}
+
+body.theme-paper-v2 .overlay-item.platform-tiktok,
+body.theme-paper_v2 .overlay-item.platform-tiktok {
+  border-left-color: #06b6d4 !important;
+}
+
+body.theme-paper-v2 .overlay-avatar,
+body.theme-paper_v2 .overlay-avatar {
+  display: none !important;
+}
+
+body.theme-paper-v2 .overlay-body,
+body.theme-paper_v2 .overlay-body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 3px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.theme-paper-v2 .overlay-header,
+body.theme-paper_v2 .overlay-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+
+body.theme-paper-v2 .overlay-platform-tag,
+body.theme-paper_v2 .overlay-platform-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  border-radius: 4px !important;
+  margin: 0 5px 0 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+}
+
+body.theme-paper-v2 .overlay-platform-tag svg,
+body.theme-paper_v2 .overlay-platform-tag svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+body.theme-paper-v2 .overlay-platform-tag.platform-twitch,
+body.theme-paper_v2 .overlay-platform-tag.platform-twitch {
+  background: #9146ff !important;
+  color: #ffffff !important;
+}
+
+body.theme-paper-v2 .overlay-platform-tag.platform-youtube,
+body.theme-paper_v2 .overlay-platform-tag.platform-youtube {
+  background: #ff0000 !important;
+  color: #ffffff !important;
+}
+
+body.theme-paper-v2 .overlay-platform-tag.platform-tiktok,
+body.theme-paper_v2 .overlay-platform-tag.platform-tiktok {
+  background: #000000 !important;
+  color: #00f2fe !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+body.theme-paper-v2 .overlay-author-name,
+body.theme-paper_v2 .overlay-author-name {
+  color: var(--author-custom, var(--author-color, #0f172a)) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  text-shadow: none !important;
+}
+
+body.theme-paper-v2 .overlay-text,
+body.theme-paper_v2 .overlay-text {
+  display: block !important;
+  text-align: left !important;
+  color: var(--text-custom, #1c1917) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+body.theme-paper-v2 .overlay-message-content,
+body.theme-paper_v2 .overlay-message-content {
+  color: var(--text-custom, #1c1917) !important;
+  text-align: left !important;
+}
+
+/* Paper v2 Alert */
+body.theme-paper-v2 .overlay-item.overlay-event,
+body.theme-paper_v2 .overlay-item.overlay-event {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  background: #ffeedd !important;
+  border: 1px solid #fed7aa !important;
+  border-left: 5px solid #ea580c !important;
+  border-radius: 10px !important;
+  padding: 8px 16px !important;
+  margin-bottom: 6px !important;
+  color: #9a3412 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.12) !important;
+  box-sizing: border-box !important;
+}
+
+body.theme-paper-v2 .overlay-item.overlay-event .overlay-event-inner,
+body.theme-paper_v2 .overlay-item.overlay-event .overlay-event-inner {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+}
+
+body.theme-paper-v2 .overlay-item.overlay-event .overlay-event-main,
+body.theme-paper_v2 .overlay-item.overlay-event .overlay-event-main {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+body.theme-paper-v2 .overlay-item.overlay-event .overlay-platform-tag,
+body.theme-paper_v2 .overlay-item.overlay-event .overlay-platform-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: static !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  border-radius: 4px !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+body.theme-paper-v2 .overlay-item.overlay-event .overlay-author-name,
+body.theme-paper_v2 .overlay-item.overlay-event .overlay-author-name {
+  color: #9a3412 !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  margin: 0 !important;
+}
+
+body.theme-paper-v2 .overlay-item.overlay-event .overlay-event-text,
+body.theme-paper_v2 .overlay-item.overlay-event .overlay-event-text,
+body.theme-paper-v2 .overlay-item.overlay-event .overlay-event-title,
+body.theme-paper_v2 .overlay-item.overlay-event .overlay-event-title {
+  color: #9a3412 !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  display: inline !important;
+  margin: 0 !important;
+}
+
+body.theme-paper-v2 .overlay-item.overlay-event .overlay-event-msg,
+body.theme-paper_v2 .overlay-item.overlay-event .overlay-event-msg {
+  color: #7c2d12 !important;
+  font-style: italic !important;
+  font-size: 13px !important;
+  margin-top: 3px !important;
+  padding-left: 24px !important;
+}
+
+/* Paper v2 Twitch Highlight & Channel Points Redeem Chat */
+body.theme-paper-v2 .overlay-item.highlighted,
+body.theme-paper-v2 .overlay-item.is-redeem,
+body.theme-paper_v2 .overlay-item.highlighted,
+body.theme-paper_v2 .overlay-item.is-redeem {
+  border-left: 5px solid #a855f7 !important;
+  background: #faf5ff !important;
+  border-color: #e9d5ff !important;
+}

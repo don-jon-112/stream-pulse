@@ -1,0 +1,46 @@
+/* Tema overlay "songket" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Kain tenun merah hati dengan pucuk rebung benang emas di tepi atas dan bawah */
+body.theme-songket .overlay-item {
+  --rebung-atas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath fill='%23f0c35a' d='M0 0H14L7 10Z'/%3E%3Cpath fill='%236d1230' d='M5 2H9L7 5Z'/%3E%3C/svg%3E");
+  --rebung-bawah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath fill='%23f0c35a' d='M0 10H14L7 0Z'/%3E%3Cpath fill='%236d1230' d='M5 8H9L7 5Z'/%3E%3C/svg%3E");
+  position: relative;
+  padding: 18px 18px;
+  background:
+    var(--rebung-atas) left top / 14px 10px repeat-x,
+    var(--rebung-bawah) left bottom / 14px 10px repeat-x,
+    repeating-linear-gradient(45deg, rgba(240, 195, 90, 0.13) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgba(240, 195, 90, 0.13) 0 1px, transparent 1px 9px),
+    var(--bg-custom, #6d1230);
+  border: none;
+  border-left: 4px double #f0c35a;
+  border-right: 4px double #f0c35a;
+  border-radius: 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  backdrop-filter: none;
+}
+body.theme-songket #overlayChatContainer.direction-horizontal .overlay-item { padding: 14px 16px !important; }
+body.theme-songket .overlay-item.overlay-event,
+body.theme-songket .overlay-item.is-redeem {
+  background:
+    var(--rebung-atas) left top / 14px 10px repeat-x,
+    var(--rebung-bawah) left bottom / 14px 10px repeat-x,
+    repeating-linear-gradient(45deg, rgba(255, 226, 150, 0.16) 0 2px, transparent 2px 10px),
+    repeating-linear-gradient(-45deg, rgba(255, 226, 150, 0.16) 0 2px, transparent 2px 10px),
+    var(--bg-custom, #6d1230) !important;
+  border: none !important;
+  border-left: 6px double #ffe08a !important;
+  border-right: 6px double #ffe08a !important;
+  box-shadow: inset 0 0 26px rgba(255, 208, 110, 0.45), 0 0 20px 4px rgba(240, 195, 90, 0.55);
+}
+body.theme-songket .overlay-avatar { border-radius: 4px; border: 2px solid #f0c35a; }
+body.theme-songket .overlay-author-name { color: #ffd978 !important; font-weight: 700; letter-spacing: 0.03em; }
+body.theme-songket .overlay-event-title { color: #ffe9b0 !important; }
+body.theme-songket .overlay-text,
+body.theme-songket .overlay-message-content { color: var(--text-custom, #fff4dc) !important; }
+body.theme-songket .overlay-text,
+body.theme-songket .overlay-event-title,
+body.theme-songket .overlay-author-name { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+body.theme-songket:not([style*="font-family"]) .overlay-text { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; font-weight: 500; font-size: 1.04rem; }
+body.theme-songket:not([style*="font-family"]) .overlay-author-name,
+body.theme-songket:not([style*="font-family"]) .overlay-event-title { font-family: 'Marcellus', Georgia, serif; }

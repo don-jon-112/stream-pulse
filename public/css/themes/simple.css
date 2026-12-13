@@ -1,0 +1,174 @@
+/* Tema overlay "simple" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* THEME: SIMPLE SINGLE-LINE
+   Layout: [circle img avatar] [platform] [badge] [nama] [message]
+*/
+body.theme-simple .overlay-item {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 9999px;
+  background: var(--bg-bubble, rgba(13, 17, 27, 0.88));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  max-width: 100%;
+  width: fit-content;
+  line-height: 1.35;
+}
+
+body.theme-simple .overlay-item.no-avatar {
+  padding-left: 12px;
+}
+
+/* Circle Avatar */
+body.theme-simple .overlay-avatar {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  margin: 0;
+  align-self: flex-start;
+  margin-top: 1px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Inline Flow Body */
+body.theme-simple .overlay-body {
+  display: inline;
+  vertical-align: middle;
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+/* Header: inline-flex containing platform, badge, author */
+body.theme-simple .overlay-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+/* Platform Tag in Simple Theme */
+body.theme-simple .overlay-platform-tag {
+  display: inline-flex;
+}
+
+/* Badges */
+body.theme-simple .overlay-badges-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+body.theme-simple .badge-icon {
+  padding: 1px 4px;
+  font-size: 0.6rem;
+  height: 16px;
+  vertical-align: middle;
+}
+body.theme-simple .platform-official-badge,
+body.theme-simple .twitch-badge {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  margin-right: 2px;
+  vertical-align: middle;
+}
+body.theme-simple .yt-official-badge {
+  margin-right: 2px;
+  vertical-align: middle;
+}
+
+/* Author Name */
+body.theme-simple .overlay-author-name {
+  display: inline;
+  font-weight: 700;
+  font-size: 0.95em;
+  vertical-align: middle;
+  margin-right: 2px;
+}
+body.theme-simple .overlay-author-name::after {
+  content: ':';
+  margin-left: 1px;
+  margin-right: 4px;
+  opacity: 0.65;
+}
+
+/* Message Text right next to author */
+body.theme-simple .overlay-text {
+  display: inline;
+  vertical-align: middle;
+  font-size: 0.95em;
+  color: var(--text-custom, #ffffff);
+  margin: 0;
+  padding: 0;
+}
+
+body.theme-simple .overlay-message-content {
+  display: inline;
+  vertical-align: middle;
+  word-break: break-word;
+}
+
+/* Emotes */
+body.theme-simple .chat-emote {
+  height: 1.35em;
+  max-height: 22px;
+  width: auto;
+  margin: -2px 2px;
+  vertical-align: middle;
+}
+
+/* Reply Quote inside Simple Theme */
+body.theme-simple .overlay-reply-quote {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 4px 0 0;
+  padding: 0 5px;
+  font-size: 0.78em;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  border-left: 2px solid var(--accent-primary, #6366f1);
+  vertical-align: middle;
+}
+
+/* Event & Alert in Simple Theme */
+body.theme-simple .overlay-item.overlay-event {
+  border-radius: 9999px;
+  padding: 4px 12px 4px 5px;
+}
+body.theme-simple .overlay-item.overlay-event.no-avatar {
+  padding-left: 12px;
+}
+body.theme-simple .overlay-item.overlay-event .overlay-event-title {
+  display: inline;
+  font-size: 0.88em;
+  font-weight: 700;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* Right Align Support for Simple Theme */
+#overlayChatContainer.align-right body.theme-simple .overlay-item,
+body.theme-simple #overlayChatContainer.align-right .overlay-item {
+  flex-direction: row !important;
+  text-align: left !important;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+body.theme-simple #overlayChatContainer.align-right .overlay-header {
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+}

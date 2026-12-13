@@ -1,0 +1,11 @@
+/* Tema overlay "minimal-outline" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* 6. Minimal Outline Theme */
+body.theme-minimal-outline .overlay-item,
+body.theme-minimal_outline .overlay-item,
+body.theme-minimal .overlay-item {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}

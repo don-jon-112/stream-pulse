@@ -279,6 +279,34 @@
       gap: 6px;
     }
 
+    .theme-search {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 12px;
+      border: 1.5px solid var(--hairline);
+      border-radius: 10px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .theme-search-empty { font-size: 0.8rem; color: #64748b; padding: 4px 10px; }
+    .theme-group-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 14px 2px;
+      flex-basis: 100%;
+    }
+    .theme-group-label[hidden], .theme-nav-item[hidden] { display: none !important; }
+    /* Di HP daftar tema digulir menyamping: judul kelompok disembunyikan */
+    @media (max-width: 768px) {
+      .theme-group-label { display: none; }
+    }
+
     .theme-nav-item {
       display: flex;
       flex-direction: column;
@@ -1323,6 +1351,8 @@
     <!-- THEMES SIDEBAR (SECTION BARU DI SEBELAH KIRI CONTROL PANEL) -->
     <aside class="themes-sidebar" id="themesSidebar">
       <div class="themes-sidebar-header">THEMES</div>
+      <input type="search" id="themeSearch" class="theme-search" placeholder="Cari tema..." aria-label="Cari tema" autocomplete="off">
+      <div class="theme-search-empty" id="themeSearchEmpty" hidden>Tema tidak ditemukan</div>
       <div class="themes-list" id="themesList">
         <button type="button" class="theme-nav-item" data-theme="simple">
           <span class="theme-nav-name">Simple Single-Line</span>
@@ -1415,6 +1445,31 @@
         <button type="button" class="theme-nav-item" data-theme="batik">
           <span class="theme-nav-name">Batik</span>
           <span class="theme-nav-sub">sogan and gold motif</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="wayang">
+          <span class="theme-nav-name">Wayang Kulit</span>
+          <span class="theme-nav-sub">puppet screen and lamp glow</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="songket">
+          <span class="theme-nav-name">Songket</span>
+          <span class="theme-nav-sub">gold woven fabric</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="angkringan">
+          <span class="theme-nav-name">Angkringan</span>
+          <span class="theme-nav-sub">night street cart</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="becak">
+          <span class="theme-nav-name">Becak Lukis</span>
+          <span class="theme-nav-sub">painted rickshaw art</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="janur">
+          <span class="theme-nav-name">Janur</span>
+          <span class="theme-nav-sub">young coconut leaf</span>
         </button>
       </div>
     </aside>
@@ -1539,6 +1594,11 @@
               <option value="esports">Esports</option>
               <option value="rpg">RPG Dialog</option>
               <option value="batik">Batik</option>
+              <option value="wayang">Wayang Kulit</option>
+              <option value="songket">Songket</option>
+              <option value="angkringan">Angkringan</option>
+              <option value="becak">Becak Lukis</option>
+              <option value="janur">Janur</option>
               <option value="bubbles">Bubbles</option>
               <option value="classic">Classic</option>
               <option value="compact">Compact</option>
@@ -1773,7 +1833,7 @@
             <button type="button" class="btn-action-sm btn-rounded-preset" data-val="9999" style="padding:4px 2px; font-size:0.7rem; text-align:center;">Pill (Full)</button>
           </div>
           <div style="font-size:0.68rem; color:var(--text-tertiary); margin-top:5px;">
-            💡 <em id="hintChatRounded">Tidak berlaku untuk tema berbentuk khusus: Cyber Glitch, Compact, Bubbles v2, Paper v2, Retro 8-bit, Manga, Sakura, Terminal, Sticky Note, Esports, RPG Dialog, Batik.</em>
+            💡 <em id="hintChatRounded">Tidak berlaku untuk tema yang bentuknya sudah menyatu dengan desain (misalnya Cyber Glitch, Manga, atau Batik).</em>
           </div>
         </div>
 
@@ -4294,6 +4354,41 @@
 
       // Simulation Test Users: Mencakup Twitch Custom Colors, Random Colors, Mod, Sub, Member, VIP, Host
       const THEME_DEFAULTS = {
+        'wayang': {
+          bgColor: '#e9b65a',
+          bgOpacity: 100,
+          textColor: '#2b1408',
+          authorColor: '#8a2f16',
+          showAvatars: true
+        },
+        'songket': {
+          bgColor: '#6d1230',
+          bgOpacity: 100,
+          textColor: '#fff4dc',
+          authorColor: '#ffd978',
+          showAvatars: true
+        },
+        'angkringan': {
+          bgColor: '#4a2e1b',
+          bgOpacity: 100,
+          textColor: '#fdf3e1',
+          authorColor: '#ffd166',
+          showAvatars: true
+        },
+        'becak': {
+          bgColor: '#0b7285',
+          bgOpacity: 100,
+          textColor: '#ffffff',
+          authorColor: '#ffe066',
+          showAvatars: true
+        },
+        'janur': {
+          bgColor: '#eef08a',
+          bgOpacity: 100,
+          textColor: '#22360a',
+          authorColor: '#2f5d0e',
+          showAvatars: true
+        },
         'terminal': {
           bgColor: '#06100a',
           bgOpacity: 90,
@@ -4506,7 +4601,7 @@
         }
 
         // Tema berbentuk khusus memakai sudutnya sendiri (overlay mengabaikan slider)
-        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik'].includes(normKey);
+        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur'].includes(normKey);
         const roundedBox = document.getElementById('wrapperChatRounded');
         if (roundedBox) {
           roundedBox.querySelectorAll('input, button').forEach(el => {
@@ -4592,6 +4687,48 @@
       }
       themeNavItems.forEach(bindThemeButton);
 
+      // Daftar tema dikelompokkan; tema baru cukup didaftarkan di sini
+      const THEME_GROUPS = [
+        ['Dasar', ['simple', 'classic', 'compact', 'high-contrast', 'minimal-outline']],
+        ['Modern', ['glass', 'glass-v2', 'bubbles', 'bubbles-v2', 'paper', 'paper-v2', 'neon']],
+        ['Gaya & Game', ['glitch', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg']],
+        ['Nusantara', ['batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur']]
+      ];
+      const themesList = document.getElementById('themesList');
+      const themeSearch = document.getElementById('themeSearch');
+      THEME_GROUPS.forEach(([title, keys]) => {
+        const label = document.createElement('div');
+        label.className = 'theme-group-label';
+        label.textContent = title;
+        themesList.appendChild(label);
+        keys.forEach(key => {
+          const btn = themesList.querySelector(`.theme-nav-item[data-theme="${key}"]`);
+          if (btn) themesList.appendChild(btn);
+        });
+      });
+
+      function filterThemes() {
+        const query = themeSearch.value.trim().toLowerCase();
+        let found = 0;
+        let label = null;
+        let labelHits = 0;
+        const closeGroup = () => { if (label) label.hidden = !labelHits; };
+        Array.from(themesList.children).forEach(el => {
+          if (!el.classList.contains('theme-nav-item')) {
+            closeGroup();
+            label = el;
+            labelHits = 0;
+            return;
+          }
+          const hit = !query || `${el.dataset.theme} ${el.textContent}`.toLowerCase().includes(query);
+          el.hidden = !hit;
+          if (hit) { found++; labelHits++; }
+        });
+        closeGroup();
+        document.getElementById('themeSearchEmpty').hidden = found > 0;
+      }
+      themeSearch.addEventListener('input', filterThemes);
+
       // Tambahkan Tema Khusus ke daftar tema (hanya pilih, tanpa editor kode)
       function renderCustomThemes(themes) {
         customThemes = themes || {};
@@ -4600,7 +4737,7 @@
         settingTheme.querySelectorAll('option[data-custom-theme]').forEach(el => el.remove());
         themeNavItems = themeNavItems.filter(btn => btn.isConnected);
         const entries = Object.entries(customThemes);
-        if (!entries.length) return;
+        if (!entries.length) return filterThemes();
 
         const header = document.createElement('div');
         header.dataset.customTheme = 'header';
@@ -4629,6 +4766,7 @@
           option.dataset.customTheme = id;
           settingTheme.add(option);
         }
+        filterThemes();
       }
 
       // Synchronize initial theme selection

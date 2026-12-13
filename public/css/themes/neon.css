@@ -1,0 +1,15 @@
+/* Tema overlay "neon" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* 7. Neon Theme (Configurable Outlines & Platform Follow) */
+body.theme-neon .overlay-item,
+body.theme-cyberpunk .overlay-item {
+  background: var(--bg-bubble, rgba(8, 12, 24, 0.9));
+  border: var(--neon-width, 2px) solid var(--neon-color, #00f2fe);
+  box-shadow: 0 0 14px var(--neon-color, #00f2fe), inset 0 0 6px var(--neon-color, #00f2fe);
+  border-radius: 6px;
+}
+body.theme-neon .overlay-author-name,
+body.theme-cyberpunk .overlay-author-name {
+  color: var(--neon-author-color, #00f2fe) !important;
+  text-shadow: 0 0 8px var(--neon-author-color, #00f2fe);
+}

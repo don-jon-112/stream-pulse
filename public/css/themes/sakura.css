@@ -1,0 +1,85 @@
+/* Tema overlay "sakura" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* ====================================================================
+   SAKURA GLOW: kartu pastel bercahaya dengan bunga sakura
+   ==================================================================== */
+body.theme-sakura #overlayChatContainer { gap: 18px; }
+body.theme-sakura #overlayChatContainer.direction-horizontal {
+  gap: 24px !important;
+  padding: 18px 16px !important;
+}
+body.theme-sakura .overlay-item {
+  --sakura-glow: #ff8fc0;
+  --sakura-bg: var(--bg-custom, #fff0f6);
+  position: relative;
+  margin: 0 8px;
+  padding: 10px 18px 10px 14px;
+  border: 2px solid var(--sakura-glow);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 60%), var(--sakura-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 0 0 2px #ffffff inset, 0 0 16px 2px var(--sakura-glow);
+}
+body.theme-sakura .overlay-item.platform-twitch { --sakura-glow: #b99cf8; }
+body.theme-sakura .overlay-item.platform-youtube { --sakura-glow: #ff8095; }
+body.theme-sakura .overlay-item.platform-tiktok { --sakura-glow: #74dce0; }
+body.theme-sakura .overlay-item::before,
+body.theme-sakura .overlay-item::after {
+  content: '';
+  position: absolute;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-21%20-21%2042%2042%27%3E%3Cg%20fill%3D%27%23ff9ec4%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%271.4%27%3E%3Cpath%20transform%3D%27rotate%280%29%27%20d%3D%27M0%200C-7%20-5-9%20-14-4%20-19L0%20-16L4%20-19C9%20-14%207%20-5%200%200Z%27/%3E%3Cpath%20transform%3D%27rotate%2872%29%27%20d%3D%27M0%200C-7%20-5-9%20-14-4%20-19L0%20-16L4%20-19C9%20-14%207%20-5%200%200Z%27/%3E%3Cpath%20transform%3D%27rotate%28144%29%27%20d%3D%27M0%200C-7%20-5-9%20-14-4%20-19L0%20-16L4%20-19C9%20-14%207%20-5%200%200Z%27/%3E%3Cpath%20transform%3D%27rotate%28216%29%27%20d%3D%27M0%200C-7%20-5-9%20-14-4%20-19L0%20-16L4%20-19C9%20-14%207%20-5%200%200Z%27/%3E%3Cpath%20transform%3D%27rotate%28288%29%27%20d%3D%27M0%200C-7%20-5-9%20-14-4%20-19L0%20-16L4%20-19C9%20-14%207%20-5%200%200Z%27/%3E%3C/g%3E%3Ccircle%20r%3D%273.4%27%20fill%3D%27%23ffe27a%27/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+body.theme-sakura .overlay-item::before { top: -13px; right: -11px; width: 28px; height: 28px; transform: rotate(14deg); }
+body.theme-sakura .overlay-item::after {
+  bottom: -7px;
+  left: -7px;
+  width: 13px;
+  height: 14px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%27-10%20-20%2020%2021%27%3E%3Cpath%20fill%3D%27%23ffb3d1%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%271.2%27%20d%3D%27M0%200C-7%20-5-9%20-14-4%20-19L0%20-16L4%20-19C9%20-14%207%20-5%200%200Z%27/%3E%3C/svg%3E");
+  transform: rotate(-38deg);
+}
+body.theme-sakura #overlayChatContainer.align-right .overlay-item::before { right: auto; left: -11px; }
+body.theme-sakura #overlayChatContainer.align-right .overlay-item::after { left: auto; right: -7px; transform: rotate(38deg); }
+
+/* Alert: warna per jenis, cahaya lebih kuat, bunga lebih besar */
+body.theme-sakura .overlay-item.overlay-event,
+body.theme-sakura .overlay-item.highlighted,
+body.theme-sakura .overlay-item.is-redeem {
+  --sakura-bg: #ffd9ea;
+  /* timpa gradasi gelap bawaan alert (raid, watch streak) */
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 60%), var(--sakura-bg) !important;
+  border: 2px solid var(--sakura-glow) !important; /* timpa garis kiri bawaan alert */
+  box-shadow: 0 0 0 3px #ffffff inset, 0 0 26px 5px var(--sakura-glow);
+}
+body.theme-sakura .overlay-item.youtube-superchat { --sakura-bg: #d8f8e8; }
+body.theme-sakura .overlay-item.twitch-raid { --sakura-bg: #ffd5d5; }
+body.theme-sakura .overlay-item.event-gift { --sakura-bg: #ffeccb; }
+body.theme-sakura .overlay-item.is-redeem,
+body.theme-sakura .overlay-item.highlighted { --sakura-bg: #ecdcff; }
+body.theme-sakura .overlay-item.overlay-event::before,
+body.theme-sakura .overlay-item.is-redeem::before { top: -18px; right: -15px; width: 40px; height: 40px; }
+
+body.theme-sakura .overlay-avatar {
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--sakura-glow);
+}
+body.theme-sakura .overlay-author-name,
+body.theme-sakura .overlay-event-title,
+body.theme-sakura .overlay-text,
+body.theme-sakura .overlay-message-content,
+body.theme-sakura .redeem-msg,
+body.theme-sakura .overlay-reply-quote,
+body.theme-sakura .overlay-reply-author,
+body.theme-sakura .overlay-reply-text {
+  color: #5b2340 !important;
+  text-shadow: none !important;
+}
+body.theme-sakura .overlay-author-name,
+body.theme-sakura .overlay-event-title { color: var(--author-custom, #c2185b) !important; font-weight: 700; }
+body.theme-sakura .overlay-event-title { color: #a3175a !important; font-size: 0.95rem; }
+body.theme-sakura .overlay-text { font-size: 1rem; font-weight: 600; }
+body.theme-sakura:not([style*="font-family"]) .overlay-text,
+body.theme-sakura:not([style*="font-family"]) .overlay-author-name,
+body.theme-sakura:not([style*="font-family"]) .overlay-event-title { font-family: 'M PLUS Rounded 1c', 'Segoe UI', sans-serif; }

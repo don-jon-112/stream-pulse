@@ -1,0 +1,69 @@
+/* Tema overlay "janur" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Helai janur kuning berujung runcing dengan jalinan anyaman ketupat */
+body.theme-janur .overlay-item {
+  --ikat: #6a9a1f;
+  position: relative;
+  padding: 10px 34px 10px 40px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.35));
+  isolation: isolate;
+}
+body.theme-janur .overlay-item.platform-twitch { --ikat: #7444b8; }
+body.theme-janur .overlay-item.platform-youtube { --ikat: #c0362c; }
+body.theme-janur .overlay-item.platform-tiktok { --ikat: #0f7f86; }
+/* Helai daun: serat memanjang dan tulang tengah */
+body.theme-janur .overlay-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, transparent calc(50% - 1px), rgba(106, 154, 31, 0.3) 50%, transparent calc(50% + 1px)),
+    repeating-linear-gradient(178deg, rgba(106, 154, 31, 0.14) 0 1px, transparent 1px 8px),
+    var(--bg-custom, #eef08a);
+  clip-path: polygon(0 0, calc(100% - 4px) 0, calc(100% - 26px) 50%, calc(100% - 4px) 100%, 0 100%, 14px 50%);
+}
+/* Ikatan anyaman */
+body.theme-janur .overlay-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 18px;
+  width: 14px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.45) 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.22) 0 4px, transparent 4px 8px),
+    var(--ikat);
+}
+body.theme-janur #overlayChatContainer.align-right .overlay-item { padding: 10px 40px 10px 34px; }
+body.theme-janur #overlayChatContainer.align-right .overlay-item::before { transform: scaleX(-1); }
+body.theme-janur #overlayChatContainer.align-right .overlay-item::after { left: auto; right: 18px; }
+body.theme-janur #overlayChatContainer.direction-horizontal .overlay-item { padding: 8px 34px 8px 40px !important; }
+body.theme-janur .overlay-item.overlay-event,
+body.theme-janur .overlay-item.is-redeem {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(255, 216, 74, 0.85));
+}
+/* Helai keemasan untuk alert */
+body.theme-janur .overlay-item.overlay-event::before,
+body.theme-janur .overlay-item.is-redeem::before { background-color: #ffd84a; }
+body.theme-janur .overlay-avatar { border: 2px solid var(--ikat); }
+body.theme-janur .overlay-author-name { color: var(--author-custom, #2f5d0e) !important; font-weight: 800; text-shadow: none !important; }
+body.theme-janur .overlay-event-title,
+body.theme-janur .overlay-text,
+body.theme-janur .overlay-message-content,
+body.theme-janur .redeem-msg,
+body.theme-janur .overlay-reply-quote,
+body.theme-janur .overlay-reply-author,
+body.theme-janur .overlay-reply-text { color: var(--text-custom, #22360a) !important; text-shadow: none !important; }
+body.theme-janur:not([style*="font-family"]) .overlay-text,
+body.theme-janur:not([style*="font-family"]) .overlay-author-name,
+body.theme-janur:not([style*="font-family"]) .overlay-event-title { font-family: 'Nunito', 'Segoe UI', sans-serif; }

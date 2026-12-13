@@ -1,0 +1,117 @@
+/* Tema overlay "manga" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* ====================================================================
+   MANGA / COMIC: balon ucapan bergaris tebal, halftone, stiker onomatope
+   ==================================================================== */
+body.theme-manga #overlayChatContainer { gap: 20px; }
+body.theme-manga #overlayChatContainer.direction-horizontal {
+  gap: 22px !important;
+  padding: 18px 12px 14px !important;
+}
+body.theme-manga .overlay-item {
+  --manga-bg: var(--bg-custom, #ffffff);
+  --manga-accent: #111111;
+  position: relative;
+  margin: 0 6px;
+  padding: 10px 16px;
+  border: 3px solid #111111;
+  border-radius: 20px;
+  background-color: var(--manga-bg);
+  /* Titik screentone, memudar ke arah kiri agar teks tetap bersih */
+  background-image:
+    linear-gradient(100deg, var(--manga-bg) 55%, transparent 100%),
+    radial-gradient(rgba(17, 17, 17, 0.28) 1.4px, transparent 1.6px);
+  background-size: 100% 100%, 7px 7px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 5px 5px 0 0 var(--manga-accent);
+}
+body.theme-manga .overlay-item.platform-twitch { --manga-accent: #9146ff; }
+body.theme-manga .overlay-item.platform-youtube { --manga-accent: #ff2d2d; }
+body.theme-manga .overlay-item.platform-tiktok { --manga-accent: #00c9d1; }
+/* Ekor balon */
+body.theme-manga .overlay-item::after {
+  content: '';
+  position: absolute;
+  left: 26px;
+  bottom: -9px;
+  width: 12px;
+  height: 12px;
+  background: var(--manga-bg);
+  border-right: 3px solid #111111;
+  border-bottom: 3px solid #111111;
+  transform: rotate(45deg);
+}
+body.theme-manga #overlayChatContainer.align-right .overlay-item::after { left: auto; right: 26px; }
+
+/* Alert: kuning dengan garis kecepatan dan stiker */
+body.theme-manga .overlay-item.overlay-event,
+body.theme-manga .overlay-item.highlighted,
+body.theme-manga .overlay-item.is-redeem {
+  --manga-bg: #ffe45c;
+  border-width: 4px;
+  border-color: #111111 !important; /* timpa garis kiri berwarna bawaan alert */
+  border-radius: 8px;
+  background-color: var(--manga-bg);
+  background-image:
+    radial-gradient(ellipse at 40% 50%, var(--manga-bg) 45%, transparent 85%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(17, 17, 17, 0.22) 0deg 3deg, transparent 3deg 11deg);
+  background-size: 100% 100%, 100% 100%;
+}
+body.theme-manga .overlay-item.youtube-superchat { --manga-bg: #8ff0b4; }
+body.theme-manga .overlay-item.twitch-raid { --manga-bg: #ff9d9d; }
+body.theme-manga .overlay-item.is-redeem,
+body.theme-manga .overlay-item.highlighted { --manga-bg: #ffc2e8; }
+
+body.theme-manga .overlay-item.overlay-event::before,
+body.theme-manga .overlay-item.is-redeem::before {
+  content: 'BOOM!';
+  position: absolute;
+  top: -15px;
+  right: -10px;
+  z-index: 2;
+  padding: 0 8px;
+  font: 400 1.05rem/1.35 'Bangers', 'Comic Sans MS', cursive;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: #e6202a;
+  border: 3px solid #111111;
+  transform: rotate(9deg);
+}
+body.theme-manga .overlay-item.youtube-superchat::before { content: 'WOW!'; }
+body.theme-manga .overlay-item.twitch-raid::before { content: 'RAID!!'; }
+body.theme-manga .overlay-item.event-subscription::before,
+body.theme-manga .overlay-item.event-resub::before,
+body.theme-manga .overlay-item.event-subgift::before,
+body.theme-manga .overlay-item.event-member::before { content: 'YEAY!'; }
+body.theme-manga .overlay-item.event-follow::before { content: 'HAI!'; }
+body.theme-manga .overlay-item.event-cheer::before { content: 'BAM!'; }
+body.theme-manga .overlay-item.event-like::before { content: 'DOKI!'; }
+body.theme-manga .overlay-item.is-redeem::before { content: 'ZAP!'; }
+
+body.theme-manga .overlay-avatar {
+  border: 3px solid #111111;
+  filter: contrast(1.1);
+}
+/* Teks selalu tinta hitam di atas balon terang */
+body.theme-manga .overlay-author-name,
+body.theme-manga .overlay-event-title,
+body.theme-manga .overlay-text,
+body.theme-manga .overlay-message-content,
+body.theme-manga .redeem-msg,
+body.theme-manga .overlay-reply-quote,
+body.theme-manga .overlay-reply-author,
+body.theme-manga .overlay-reply-text {
+  color: #111111 !important;
+  text-shadow: none !important;
+}
+body.theme-manga .overlay-author-name,
+body.theme-manga .overlay-event-title {
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+body.theme-manga .overlay-text { font-size: 1.05rem; font-weight: 700; }
+body.theme-manga:not([style*="font-family"]) .overlay-text { font-family: 'Comic Neue', 'Comic Sans MS', cursive; }
+body.theme-manga:not([style*="font-family"]) .overlay-author-name,
+body.theme-manga:not([style*="font-family"]) .overlay-event-title { font-family: 'Bangers', 'Comic Sans MS', cursive; }

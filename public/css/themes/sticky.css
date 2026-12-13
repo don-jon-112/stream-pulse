@@ -1,0 +1,60 @@
+/* Tema overlay "sticky" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* ====================================================================
+   STICKY NOTE: kertas tempel berselotip, warna mengikuti platform
+   ==================================================================== */
+body.theme-sticky #overlayChatContainer { gap: 18px; }
+body.theme-sticky #overlayChatContainer.direction-horizontal { gap: 20px !important; padding: 18px 14px !important; }
+body.theme-sticky .overlay-item {
+  --note: #fff3a3;
+  position: relative;
+  margin: 0 10px;
+  padding: 14px 18px 11px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%), var(--note);
+  border: none;
+  border-radius: 2px 2px 14px 2px;
+  box-shadow: 3px 6px 12px rgba(0, 0, 0, 0.32);
+  backdrop-filter: none;
+  transform: rotate(var(--tilt, -1deg));
+}
+body.theme-sticky .overlay-item.platform-twitch { --note: #e6d5ff; }
+body.theme-sticky .overlay-item.platform-youtube { --note: #ffd5d0; }
+body.theme-sticky .overlay-item.platform-tiktok { --note: #c8f3f4; }
+body.theme-sticky .overlay-item::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 58px;
+  height: 17px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+body.theme-sticky .overlay-item.overlay-event,
+body.theme-sticky .overlay-item.is-redeem {
+  --note: #ffd84d;
+  background: repeating-linear-gradient(0deg, transparent 0 21px, rgba(0, 0, 0, 0.07) 21px 22px), var(--note) !important;
+  border: none !important;
+}
+body.theme-sticky .overlay-item.overlay-event::before,
+body.theme-sticky .overlay-item.is-redeem::before { background: rgba(255, 120, 150, 0.75); width: 74px; }
+body.theme-sticky .overlay-avatar { border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+body.theme-sticky .overlay-author-name,
+body.theme-sticky .overlay-event-title,
+body.theme-sticky .overlay-text,
+body.theme-sticky .overlay-message-content,
+body.theme-sticky .redeem-msg,
+body.theme-sticky .overlay-reply-quote,
+body.theme-sticky .overlay-reply-author,
+body.theme-sticky .overlay-reply-text {
+  color: #2b2620 !important;
+  text-shadow: none !important;
+}
+body.theme-sticky .overlay-author-name { font-size: 1.08rem; font-weight: 800; text-decoration: underline 2px rgba(43, 38, 32, 0.3); text-underline-offset: 3px; }
+body.theme-sticky .overlay-text { font-size: 1.12rem; }
+body.theme-sticky .overlay-event-title { font-size: 1.1rem; }
+body.theme-sticky:not([style*="font-family"]) .overlay-text,
+body.theme-sticky:not([style*="font-family"]) .overlay-author-name,
+body.theme-sticky:not([style*="font-family"]) .overlay-event-title { font-family: 'Patrick Hand', 'Comic Sans MS', cursive; }

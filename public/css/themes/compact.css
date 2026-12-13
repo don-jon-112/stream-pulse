@@ -1,0 +1,16 @@
+/* Tema overlay "compact" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* 3. Compact Theme */
+body.theme-compact .overlay-item {
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.88em;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+body.theme-compact .overlay-avatar {
+  width: 20px;
+  height: 20px;
+}
