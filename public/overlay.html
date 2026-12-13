@@ -705,7 +705,12 @@
           'struk': 'family=Courier+Prime:wght@400;700',
           'kafe': 'family=Caveat:wght@700&family=Quicksand:wght@600;700',
           'akuarium': 'family=Baloo+2:wght@500;700',
-          'senja': 'family=Josefin+Sans:wght@600;700'
+          'senja': 'family=Josefin+Sans:wght@600;700',
+          'vaporwave': 'family=Audiowide&family=Space+Grotesk:wght@500;700',
+          'brutalist': 'family=Archivo+Black&family=Space+Grotesk:wght@700',
+          'koran': 'family=Playfair+Display:wght@900&family=Source+Serif+4:wght@600&family=Anton',
+          'blueprint': 'family=Architects+Daughter&family=Share+Tech+Mono',
+          'clay': 'family=Fredoka:wght@600;700'
         };
         if (themeFonts[t] && !document.getElementById(`themeFonts_${t}`)) {
           const link = document.createElement('link');
@@ -1305,7 +1310,7 @@
 
       function keepReadable(el) {
         // Tema ini mengatur warna namanya sendiri di atas latar khusus
-        if (document.body.matches('.theme-glitch, .theme-neon, .theme-cyberpunk, .theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja')) return;
+        if (document.body.matches('.theme-glitch, .theme-neon, .theme-cyberpunk, .theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay')) return;
         if (Object.prototype.hasOwnProperty.call(approvedThemes, config.theme)) return;
 
         el.querySelectorAll('.overlay-author-name').forEach(name => {
@@ -1557,7 +1562,7 @@
             <div class="overlay-header">
               ${platformTagHtml}
               ${badgesHtml ? `<span class="overlay-badges-container">${badgesHtml}</span>` : ''}
-              <span class="overlay-author-name" style="color: var(--author-custom, ${escapeHtml(authorColor)});${item.platform === 'twitch' && config.useTwitchColors !== false && !isV2Theme && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja') ? ' color: ' + escapeHtml(authorColor) + ' !important;' : ''}">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color: var(--author-custom, ${escapeHtml(authorColor)});${item.platform === 'twitch' && config.useTwitchColors !== false && !isV2Theme && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay') ? ' color: ' + escapeHtml(authorColor) + ' !important;' : ''}">${escapeHtml(authorName)}</span>
               ${item.isRedeem ? '' : ''}
             </div>
             <div class="overlay-text ${item.isRedeem ? 'is-redeem bubble-pink' : ''}">${replyHtml}${redeemPrefix}<span class="overlay-message-content">${textHtml}</span></div>
@@ -1741,7 +1746,7 @@
           }
         }
 
-        const isPaperOrLight = document.body.classList.contains('theme-paper') || document.body.classList.contains('theme-light') || config.theme === 'paper' || config.theme === 'light' || document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-wayang, .theme-janur, .theme-kartu, .theme-struk, .theme-kafe');
+        const isPaperOrLight = document.body.classList.contains('theme-paper') || document.body.classList.contains('theme-light') || config.theme === 'paper' || config.theme === 'light' || document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-wayang, .theme-janur, .theme-kartu, .theme-struk, .theme-kafe, .theme-brutalist, .theme-koran, .theme-clay');
         if (isPaperOrLight) {
           if (!customAlertTextColor || customAlertTextColor.toLowerCase() === '#ffffff' || customAlertTextColor.toLowerCase() === '#fff') {
             customAlertTextColor = null; // Biarkan CSS kontras tinggi yang menghiasinya
@@ -1769,7 +1774,7 @@
               ${platformTagHtml}
               ${badgesHtml}
               
-              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja') ? '!important' : ''};">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay') ? '!important' : ''};">${escapeHtml(authorName)}</span>
             </div>
             <div class="overlay-event-title" ${customAlertTextColor ? `style="color:${escapeHtml(customAlertTextColor)};"` : ''}>${escapeHtml(customTitle)}${customDetail ? ` • ${escapeHtml(customDetail)}` : ''}</div>
             <div class="overlay-text is-redeem bubble-pink" style="font-style: italic; ${customAlertTextColor ? `color:${escapeHtml(customAlertTextColor)};` : ''}">${formattedText}</div>
@@ -1827,7 +1832,7 @@
           bodyContent = `
             <div class="overlay-header">
               ${platformTagHtml}
-              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja') ? '!important' : ''};">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay') ? '!important' : ''};">${escapeHtml(authorName)}</span>
             </div>
             <div class="overlay-event-title" ${customAlertTextColor ? `style="color:${escapeHtml(customAlertTextColor)};"` : ''}>${escapeHtml(customTitle)}${customDetail ? ` • ${escapeHtml(customDetail)}` : ''}</div>
             ${displayMsg ? `<div class="overlay-text" style="font-style:italic; ${customAlertTextColor ? `color:${escapeHtml(customAlertTextColor)};` : ''}">"${escapeHtml(displayMsg)}"</div>` : ''}

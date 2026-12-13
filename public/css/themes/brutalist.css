@@ -1,0 +1,40 @@
+/* Tema overlay "brutalist" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Blok tegas: garis hitam tebal, bayangan padat sewarna platform */
+body.theme-brutalist #overlayChatContainer { gap: 16px; }
+body.theme-brutalist .overlay-item {
+  --blok: #ff5400;
+  margin-right: 8px;
+  padding: 10px 16px 11px 12px;
+  background: var(--bg-custom, #f7f5ef);
+  border: 4px solid #000000;
+  border-radius: 0;
+  box-shadow: 7px 7px 0 var(--blok), 7px 7px 0 3px #000000;
+  backdrop-filter: none;
+}
+body.theme-brutalist .overlay-item.platform-twitch { --blok: #8b3dff; }
+body.theme-brutalist .overlay-item.platform-youtube { --blok: #ff2d2d; }
+body.theme-brutalist .overlay-item.platform-tiktok { --blok: #00d8c8; }
+body.theme-brutalist #overlayChatContainer.direction-horizontal { gap: 20px !important; padding: 10px 12px 14px !important; }
+body.theme-brutalist #overlayChatContainer.direction-horizontal .overlay-item { padding: 7px 14px !important; }
+body.theme-brutalist .overlay-item.overlay-event,
+body.theme-brutalist .overlay-item.is-redeem {
+  background: var(--bg-custom, #ffe600) !important;
+  background-color: #ffe600 !important;
+  border: 4px solid #000000 !important;
+  box-shadow: 7px 7px 0 #000000;
+}
+body.theme-brutalist .overlay-avatar { border: 3px solid #000000; border-radius: 0; filter: grayscale(1) contrast(1.2); }
+body.theme-brutalist .overlay-header { align-self: flex-start; }
+body.theme-brutalist .overlay-author-name { padding: 0 6px; background: #000000; color: #ffffff !important; text-transform: uppercase; text-shadow: none !important; }
+body.theme-brutalist .overlay-event-title,
+body.theme-brutalist .overlay-text,
+body.theme-brutalist .overlay-message-content,
+body.theme-brutalist .redeem-msg,
+body.theme-brutalist .overlay-reply-quote,
+body.theme-brutalist .overlay-reply-author,
+body.theme-brutalist .overlay-reply-text { color: var(--text-custom, #000000) !important; text-shadow: none !important; }
+body.theme-brutalist .overlay-event-title { text-transform: uppercase; }
+body.theme-brutalist:not([style*="font-family"]) .overlay-text { font-family: 'Space Grotesk', 'Segoe UI', sans-serif; font-weight: 700; }
+body.theme-brutalist:not([style*="font-family"]) .overlay-author-name,
+body.theme-brutalist:not([style*="font-family"]) .overlay-event-title { font-family: 'Archivo Black', 'Arial Black', sans-serif; font-weight: 400; }

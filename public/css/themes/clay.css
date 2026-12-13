@@ -1,0 +1,37 @@
+/* Tema overlay "clay" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Claymorphism: gumpalan empuk dengan bayangan dalam yang lembut */
+body.theme-clay #overlayChatContainer { gap: 14px; }
+body.theme-clay .overlay-item {
+  --lempung: rgba(98, 110, 190, 0.45);
+  --latar: #e9e4ff;
+  margin: 0 6px;
+  padding: 12px 20px 13px 14px;
+  background: var(--bg-custom, #e9e4ff);
+  border: none;
+  border-radius: 26px;
+  box-shadow: inset -7px -7px 14px var(--lempung), inset 7px 7px 14px rgba(255, 255, 255, 0.85), 0 10px 20px rgba(20, 20, 50, 0.35);
+  backdrop-filter: none;
+}
+body.theme-clay .overlay-item.platform-twitch { --lempung: rgba(139, 92, 246, 0.48); }
+body.theme-clay .overlay-item.platform-youtube { --lempung: rgba(244, 96, 110, 0.45); }
+body.theme-clay .overlay-item.platform-tiktok { --lempung: rgba(20, 184, 190, 0.48); }
+body.theme-clay #overlayChatContainer.direction-horizontal .overlay-item { padding: 9px 18px !important; }
+body.theme-clay .overlay-item.overlay-event,
+body.theme-clay .overlay-item.is-redeem {
+  background: linear-gradient(135deg, rgba(255, 214, 102, 0.92), rgba(255, 170, 190, 0.92)), var(--bg-custom, #ffd97a) !important;
+  border: none !important;
+  box-shadow: inset -7px -7px 14px rgba(210, 100, 60, 0.5), inset 7px 7px 14px rgba(255, 255, 255, 0.85), 0 0 24px 5px rgba(255, 190, 120, 0.6);
+}
+body.theme-clay .overlay-avatar { border: 3px solid #ffffff; box-shadow: 0 4px 8px rgba(60, 50, 120, 0.35), inset 0 0 6px rgba(0, 0, 0, 0.2); }
+body.theme-clay .overlay-author-name { color: var(--author-custom, #4c3a9e) !important; font-weight: 700; text-shadow: none !important; }
+body.theme-clay .overlay-event-title,
+body.theme-clay .overlay-text,
+body.theme-clay .overlay-message-content,
+body.theme-clay .redeem-msg,
+body.theme-clay .overlay-reply-quote,
+body.theme-clay .overlay-reply-author,
+body.theme-clay .overlay-reply-text { color: var(--text-custom, #2f2752) !important; text-shadow: none !important; }
+body.theme-clay:not([style*="font-family"]) .overlay-text,
+body.theme-clay:not([style*="font-family"]) .overlay-author-name,
+body.theme-clay:not([style*="font-family"]) .overlay-event-title { font-family: 'Fredoka', 'Segoe UI', sans-serif; font-weight: 600; }

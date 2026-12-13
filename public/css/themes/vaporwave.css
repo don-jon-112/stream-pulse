@@ -1,0 +1,73 @@
+/* Tema overlay "vaporwave" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Jendela komputer lawas: bilah judul gradasi dan lantai kisi berperspektif */
+body.theme-vaporwave #overlayChatContainer { gap: 14px; }
+body.theme-vaporwave .overlay-item {
+  --bilah: linear-gradient(90deg, #ff71ce, #b967ff 55%, #01cdfe);
+  position: relative;
+  padding: 24px 18px 12px 14px;
+  background:
+    var(--bilah) left top / 100% 16px no-repeat,
+    repeating-linear-gradient(90deg, rgba(1, 205, 254, 0.3) 0 1px, transparent 1px 18px) left bottom / 100% 14px no-repeat,
+    repeating-linear-gradient(0deg, rgba(1, 205, 254, 0.3) 0 1px, transparent 1px 5px) left bottom / 100% 14px no-repeat,
+    var(--bg-custom, #2b1055);
+  border: 2px solid #ffc6ff;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(1, 205, 254, 0.75);
+  backdrop-filter: none;
+}
+body.theme-vaporwave .overlay-item.platform-twitch { --bilah: linear-gradient(90deg, #b967ff, #ff71ce); }
+body.theme-vaporwave .overlay-item.platform-youtube { --bilah: linear-gradient(90deg, #ff4d6d, #ffb86c); }
+body.theme-vaporwave .overlay-item.platform-tiktok { --bilah: linear-gradient(90deg, #01cdfe, #05ffa1); }
+/* Tombol jendela */
+body.theme-vaporwave .overlay-item::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  width: 32px;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, #ffffff 0 9px, transparent 9px 11px);
+  box-shadow: inset 0 -2px 0 rgba(43, 16, 85, 0.4);
+}
+body.theme-vaporwave #overlayChatContainer.align-right .overlay-item::after { right: auto; left: 5px; }
+body.theme-vaporwave #overlayChatContainer.direction-horizontal .overlay-item { padding: 20px 16px 8px !important; }
+body.theme-vaporwave .overlay-item.overlay-event,
+body.theme-vaporwave .overlay-item.is-redeem {
+  background:
+    var(--bilah) left top / 100% 16px no-repeat,
+    linear-gradient(180deg, rgba(150, 40, 160, 0.9), rgba(255, 90, 150, 0.8)),
+    var(--bg-custom, #7b2cbf) !important;
+  border: 2px solid #fffb96 !important;
+  box-shadow: 6px 6px 0 rgba(255, 251, 150, 0.85), 0 0 22px 4px rgba(255, 113, 206, 0.6);
+}
+/* Matahari terbenam di ruang kosong, tidak menimpa teks */
+body.theme-vaporwave .overlay-item.overlay-event,
+body.theme-vaporwave .overlay-item.is-redeem { padding-right: 70px; }
+body.theme-vaporwave .overlay-item.overlay-event::before,
+body.theme-vaporwave .overlay-item.is-redeem::before {
+  content: '';
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  width: 56px;
+  height: 28px;
+  border-radius: 56px 56px 0 0;
+  background: repeating-linear-gradient(0deg, transparent 0 4px, rgba(123, 44, 191, 0.85) 4px 6px), linear-gradient(#ffd319, #ff901f);
+}
+body.theme-vaporwave #overlayChatContainer.align-right .overlay-item.overlay-event,
+body.theme-vaporwave #overlayChatContainer.align-right .overlay-item.is-redeem { padding-right: 18px; padding-left: 70px; }
+body.theme-vaporwave #overlayChatContainer.align-right .overlay-item::before { right: auto; left: 6px; }
+body.theme-vaporwave #overlayChatContainer.direction-horizontal .overlay-item.overlay-event,
+body.theme-vaporwave #overlayChatContainer.direction-horizontal .overlay-item.is-redeem { padding-right: 70px !important; }
+body.theme-vaporwave .overlay-avatar { border: 2px solid #01cdfe; border-radius: 0; }
+body.theme-vaporwave .overlay-author-name { color: #ff9ce6 !important; font-size: 0.95rem; }
+body.theme-vaporwave .overlay-event-title { color: #fffb96 !important; }
+body.theme-vaporwave .overlay-text,
+body.theme-vaporwave .overlay-message-content { color: var(--text-custom, #f5f0ff) !important; }
+body.theme-vaporwave .overlay-text,
+body.theme-vaporwave .overlay-event-title,
+body.theme-vaporwave .overlay-author-name { text-shadow: 2px 1px 0 rgba(20, 0, 50, 0.85); }
+body.theme-vaporwave:not([style*="font-family"]) .overlay-event-title,
+body.theme-vaporwave:not([style*="font-family"]) .overlay-text { font-family: 'Space Grotesk', 'Segoe UI', sans-serif; font-weight: 500; }
+body.theme-vaporwave:not([style*="font-family"]) .overlay-author-name { font-family: 'Audiowide', 'Segoe UI', sans-serif; font-weight: 400; }

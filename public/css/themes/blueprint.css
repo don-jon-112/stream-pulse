@@ -1,0 +1,57 @@
+/* Tema overlay "blueprint" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Kertas cetak biru berkisi dengan garis ukur dan tanda silang di sudut */
+body.theme-blueprint #overlayChatContainer { gap: 16px; }
+body.theme-blueprint .overlay-item {
+  --garis: #dbeafe;
+  --silang: linear-gradient(var(--garis), var(--garis));
+  position: relative;
+  margin: 0 7px;
+  padding: 11px 18px 11px 14px;
+  background:
+    repeating-linear-gradient(0deg, rgba(219, 234, 254, 0.14) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(90deg, rgba(219, 234, 254, 0.14) 0 1px, transparent 1px 14px),
+    var(--bg-custom, #1455a8);
+  border: 1px solid var(--garis);
+  outline: 1px dashed rgba(219, 234, 254, 0.6);
+  outline-offset: 3px;
+  border-radius: 0;
+  box-shadow: 0 8px 18px rgba(0, 20, 60, 0.45);
+  backdrop-filter: none;
+}
+body.theme-blueprint .overlay-item.platform-twitch { --garis: #e2d4ff; }
+body.theme-blueprint .overlay-item.platform-youtube { --garis: #ffd0cc; }
+body.theme-blueprint .overlay-item.platform-tiktok { --garis: #c4fbf4; }
+/* Tanda silang di dua sudut */
+body.theme-blueprint .overlay-item::before,
+body.theme-blueprint .overlay-item::after {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: var(--silang) center / 100% 1px no-repeat, var(--silang) center / 1px 100% no-repeat;
+}
+body.theme-blueprint .overlay-item::before { top: -8px; left: -8px; }
+body.theme-blueprint .overlay-item::after { right: -8px; bottom: -8px; }
+body.theme-blueprint #overlayChatContainer.direction-horizontal { gap: 22px !important; padding: 12px 14px !important; }
+body.theme-blueprint #overlayChatContainer.direction-horizontal .overlay-item { padding: 8px 14px !important; }
+body.theme-blueprint .overlay-item.overlay-event,
+body.theme-blueprint .overlay-item.is-redeem {
+  --garis: #ffe27a;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 226, 122, 0.16) 0 2px, transparent 2px 10px),
+    var(--bg-custom, #0e3f80) !important;
+  border: 2px solid #ffe27a !important;
+  outline-color: #ffe27a;
+}
+body.theme-blueprint .overlay-avatar { border: 1px solid var(--garis); outline: 1px dashed var(--garis); outline-offset: 2px; }
+body.theme-blueprint .overlay-author-name { color: var(--garis) !important; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+body.theme-blueprint .overlay-event-title { color: #ffe27a !important; }
+body.theme-blueprint .overlay-text,
+body.theme-blueprint .overlay-message-content { color: var(--text-custom, #ffffff) !important; }
+body.theme-blueprint .overlay-text,
+body.theme-blueprint .overlay-event-title,
+body.theme-blueprint .overlay-author-name { text-shadow: 0 1px 2px rgba(0, 20, 60, 0.8); }
+body.theme-blueprint:not([style*="font-family"]) .overlay-text,
+body.theme-blueprint:not([style*="font-family"]) .overlay-event-title { font-family: 'Share Tech Mono', Consolas, monospace; font-size: 1.04rem; }
+body.theme-blueprint:not([style*="font-family"]) .overlay-author-name { font-family: 'Architects Daughter', 'Comic Sans MS', cursive; }

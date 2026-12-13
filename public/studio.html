@@ -1521,6 +1521,31 @@
           <span class="theme-nav-name">Langit Senja</span>
           <span class="theme-nav-sub">sunset sky and hills</span>
         </button>
+
+        <button type="button" class="theme-nav-item" data-theme="vaporwave">
+          <span class="theme-nav-name">Vaporwave</span>
+          <span class="theme-nav-sub">retro neon window</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="brutalist">
+          <span class="theme-nav-name">Brutalist</span>
+          <span class="theme-nav-sub">bold blocks and shadows</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="koran">
+          <span class="theme-nav-name">Koran Lama</span>
+          <span class="theme-nav-sub">old newspaper clipping</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="blueprint">
+          <span class="theme-nav-name">Blueprint</span>
+          <span class="theme-nav-sub">technical drafting sheet</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="clay">
+          <span class="theme-nav-name">Claymorphism</span>
+          <span class="theme-nav-sub">soft puffy clay</span>
+        </button>
       </div>
     </aside>
 
@@ -1659,6 +1684,11 @@
               <option value="kafe">Kafe</option>
               <option value="akuarium">Akuarium</option>
               <option value="senja">Langit Senja</option>
+              <option value="vaporwave">Vaporwave</option>
+              <option value="brutalist">Brutalist</option>
+              <option value="koran">Koran Lama</option>
+              <option value="blueprint">Blueprint</option>
+              <option value="clay">Claymorphism</option>
               <option value="bubbles">Bubbles</option>
               <option value="classic">Classic</option>
               <option value="compact">Compact</option>
@@ -4414,6 +4444,41 @@
 
       // Simulation Test Users: Mencakup Twitch Custom Colors, Random Colors, Mod, Sub, Member, VIP, Host
       const THEME_DEFAULTS = {
+        'vaporwave': {
+          bgColor: '#2b1055',
+          bgOpacity: 100,
+          textColor: '#f5f0ff',
+          authorColor: '#ff9ce6',
+          showAvatars: true
+        },
+        'brutalist': {
+          bgColor: '#f7f5ef',
+          bgOpacity: 100,
+          textColor: '#000000',
+          authorColor: '#000000',
+          showAvatars: true
+        },
+        'koran': {
+          bgColor: '#ece6d6',
+          bgOpacity: 100,
+          textColor: '#232019',
+          authorColor: '#16140f',
+          showAvatars: true
+        },
+        'blueprint': {
+          bgColor: '#1455a8',
+          bgOpacity: 100,
+          textColor: '#ffffff',
+          authorColor: '#dbeafe',
+          showAvatars: true
+        },
+        'clay': {
+          bgColor: '#e9e4ff',
+          bgOpacity: 100,
+          textColor: '#2f2752',
+          authorColor: '#4c3a9e',
+          showAvatars: true
+        },
         'papan': {
           bgColor: '#234b39',
           bgOpacity: 100,
@@ -4731,7 +4796,7 @@
         }
 
         // Tema berbentuk khusus memakai sudutnya sendiri (overlay mengabaikan slider)
-        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade', 'papan', 'struk', 'kafe', 'akuarium', 'senja'].includes(normKey);
+        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade', 'papan', 'struk', 'kafe', 'akuarium', 'senja', 'vaporwave', 'brutalist', 'koran', 'blueprint', 'clay'].includes(normKey);
         const roundedBox = document.getElementById('wrapperChatRounded');
         if (roundedBox) {
           roundedBox.querySelectorAll('input, button').forEach(el => {
@@ -4824,6 +4889,7 @@
         ['Gaya', ['glitch', 'manga', 'sakura', 'terminal', 'sticky']],
         ['Game', ['retro-8bit', 'rpg', 'esports', 'kristal', 'hud', 'balok', 'kartu', 'arcade']],
         ['Santai', ['papan', 'struk', 'kafe', 'akuarium', 'senja']],
+        ['Desain', ['vaporwave', 'brutalist', 'koran', 'blueprint', 'clay']],
         ['Nusantara', ['batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur']]
       ];
       const themesList = document.getElementById('themesList');

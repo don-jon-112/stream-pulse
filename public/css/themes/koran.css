@@ -1,0 +1,58 @@
+/* Tema overlay "koran" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Potongan koran: kertas buram, garis ganda, dan nama sebagai judul berita */
+body.theme-koran .overlay-item {
+  position: relative;
+  padding: 9px 18px 10px 14px;
+  background:
+    repeating-linear-gradient(0deg, rgba(60, 50, 30, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 85% 20%, rgba(120, 95, 45, 0.16), transparent 55%),
+    var(--bg-custom, #ece6d6);
+  border: none;
+  border-top: 5px double #1c1a16;
+  border-bottom: 2px solid #1c1a16;
+  border-radius: 0;
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.4);
+  backdrop-filter: none;
+}
+body.theme-koran .overlay-header { padding-bottom: 2px; margin-bottom: 4px; border-bottom: 1px solid rgba(28, 26, 22, 0.55); }
+body.theme-koran #overlayChatContainer.direction-horizontal .overlay-item { padding: 6px 14px !important; }
+body.theme-koran #overlayChatContainer.direction-horizontal .overlay-header { border-bottom: none; border-right: 1px solid rgba(28, 26, 22, 0.55); padding: 0 8px 0 0; margin: 0; }
+body.theme-koran .overlay-item.overlay-event,
+body.theme-koran .overlay-item.is-redeem {
+  background:
+    repeating-linear-gradient(0deg, rgba(60, 50, 30, 0.04) 0 1px, transparent 1px 3px),
+    var(--bg-custom, #f6f1e2) !important;
+  border: 3px solid #1c1a16 !important;
+  outline: 1px solid #1c1a16;
+  outline-offset: 3px;
+  margin: 4px;
+}
+/* Stempel edisi khusus */
+body.theme-koran .overlay-item.overlay-event::after,
+body.theme-koran .overlay-item.is-redeem::after {
+  content: 'EXTRA!';
+  position: absolute;
+  top: -11px;
+  right: -8px;
+  padding: 0 8px;
+  font: 400 0.8rem/1.5 'Anton', 'Arial Black', sans-serif;
+  letter-spacing: 0.08em;
+  color: #f6f1e2;
+  background: #b3261e;
+  transform: rotate(7deg);
+}
+/* Angka setinggi huruf besar agar nominal mudah dibaca */
+body.theme-koran .overlay-item { font-variant-numeric: lining-nums; }
+body.theme-koran .overlay-avatar { border: 2px solid #1c1a16; border-radius: 0; filter: grayscale(1) sepia(0.35) contrast(1.15); }
+body.theme-koran .overlay-author-name { color: #16140f !important; font-weight: 900; text-shadow: none !important; }
+body.theme-koran .overlay-event-title,
+body.theme-koran .overlay-text,
+body.theme-koran .overlay-message-content,
+body.theme-koran .redeem-msg,
+body.theme-koran .overlay-reply-quote,
+body.theme-koran .overlay-reply-author,
+body.theme-koran .overlay-reply-text { color: var(--text-custom, #232019) !important; text-shadow: none !important; }
+body.theme-koran:not([style*="font-family"]) .overlay-text { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; }
+body.theme-koran:not([style*="font-family"]) .overlay-author-name,
+body.theme-koran:not([style*="font-family"]) .overlay-event-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.05rem; }
