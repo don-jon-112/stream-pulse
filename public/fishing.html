@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Memancing TikTok - StreamPulse</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('streampulse_theme') || 'dark');
+  </script>
+  <script src="/js/i18n.js"></script>
+  <style>
+    .fg-main { max-width: 1040px; margin: 0 auto; padding: 18px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .fg-main { grid-template-columns: 1fr; } }
+    [hidden] { display: none !important; }
+    .btn-lang-toggle { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--hairline); border-radius: 9999px; padding: 6px 12px; }
+    .box { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .box h2 { font-size: 1rem; font-weight: 800; color: var(--ink); margin: 0 0 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hint { font-size: 0.78rem; color: var(--text-tertiary); line-height: 1.6; margin: 8px 0 0; }
+    .field { display: grid; grid-template-columns: 1fr 110px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 0.84rem; color: var(--ink); }
+    .input { font: inherit; font-size: 0.82rem; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat { background: var(--surface-soft); border-radius: 10px; padding: 8px 10px; font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; font-weight: 700; }
+    .stat b { display: block; font-size: 1.3rem; color: var(--ink); font-family: var(--font-mono); }
+    #preview { width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 14px; background: #7ec8f2; display: block; }
+  </style>
+</head>
+<body data-no-i18n>
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <button id="btnSideDrawerOpen" class="btn-drawer-toggle" aria-label="Buka Menu Samping" title="Buka Menu Samping (Tekan 'M')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <a href="/" class="brand-section" style="text-decoration:none;">
+          <div class="brand-info"><div class="brand-title-row"><span class="brand-title">StreamPulse</span><span class="brand-badge">GAME</span></div></div>
+        </a>
+      </div>
+      <div class="header-right">
+        <button type="button" id="btnThemeToggle" class="btn-theme-toggle" title="Ganti Mode Gelap / Terang"></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="denied" class="box" style="max-width:520px; margin:32px auto;" hidden>
+    <h2>🎣 Game Memancing</h2>
+    <p class="hint">Menu ini hanya untuk akun pemilik game. Silakan masuk dengan akun tersebut.</p>
+    <a href="/studio?auth=1" class="btn-icon btn-primary" style="text-decoration:none;">🔐 Login</a>
+  </div>
+
+  <main class="fg-main" id="app" hidden>
+    <div>
+      <section class="box">
+        <h2>🎣 Game Memancing TikTok</h2>
+        <div class="stats">
+          <div class="stat">Di kolam<b id="sActive">0</b></div>
+          <div class="stat">Mau join<b id="sWaiting">0</b></div>
+          <div class="stat">Pernah main<b id="sPlayers">0</b></div>
+        </div>
+        <div class="row">
+          <span style="font-size:0.84rem; color:var(--ink);">TikTok: <b id="sTiktok">-</b></span>
+          <button type="button" id="btnReconnect" class="btn-icon">Sambungkan ulang</button>
+        </div>
+        <p class="hint" id="sStatus"></p>
+      </section>
+
+      <section class="box">
+        <h2>Overlay untuk OBS</h2>
+        <div class="row">
+          <input id="url" class="input" readonly style="flex:1; min-width:220px; font-family:var(--font-mono);">
+          <button type="button" id="btnCopy" class="btn-icon">Salin URL</button>
+          <a id="btnOpen" target="_blank" rel="noopener" class="btn-icon" style="text-decoration:none;">Buka overlay</a>
+        </div>
+        <p class="hint">Tambahkan sebagai Browser Source berukuran <b>1080 × 1920</b>. TikTok tersambung otomatis selama overlay ini terbuka. Jangan bagikan URL-nya.</p>
+      </section>
+
+      <section class="box">
+        <h2>Aturan main</h2>
+        <form id="form">
+          <label class="field">Like untuk join<input class="input" type="number" name="joinLikes" min="1"></label>
+          <label class="field">Like untuk 1 lemparan<input class="input" type="number" name="castLikes" min="1"></label>
+          <label class="field">Tabungan lemparan maksimal<input class="input" type="number" name="maxCasts" min="1" max="100"></label>
+          <label class="field">Hilang setelah tidak aktif (menit)<input class="input" type="number" name="idleMinutes" min="1" max="120"></label>
+          <label class="field">Pemancing tampil di kolam<input class="input" type="number" name="pondSize" min="4" max="30"></label>
+          <div class="row">
+            <button type="submit" class="btn-icon btn-primary">Simpan</button>
+            <span class="hint" id="saved" style="margin:0;"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="box">
+        <h2>Coba tanpa live</h2>
+        <div class="row">
+          <button type="button" class="btn-icon" data-sim="join">+1 pemancing</button>
+          <button type="button" class="btn-icon" data-sim="crowd">+12 pemancing</button>
+          <button type="button" class="btn-icon" data-sim="half">Like setengah jalan</button>
+          <button type="button" class="btn-icon" data-sim="like">Semua bot kirim like</button>
+          <button type="button" class="btn-icon" data-sim="clear">Hapus semua bot</button>
+        </div>
+        <p class="hint">Pemain simulasi tidak disimpan dan bisa dihapus kapan saja.</p>
+      </section>
+    </div>
+
+    <aside class="box">
+      <h2>Preview</h2>
+      <iframe id="preview" title="Preview overlay"></iframe>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const token = localStorage.getItem('streampulse_user_token') || '';
+      let settingsLoaded = false;
+
+      async function api(path, body) {
+        const res = await fetch('/api/fishing/' + path, {
+          method: body ? 'POST' : 'GET',
+          headers: { 'x-user-token': token, 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : undefined
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Gagal (' + res.status + ')');
+        return data;
+      }
+
+      function show(s) {
+        $('sActive').textContent = s.active;
+        $('sWaiting').textContent = s.waiting;
+        $('sPlayers').textContent = s.players;
+        $('sTiktok').textContent = s.tiktok ? '@' + s.tiktok : 'belum diisi';
+        $('sStatus').textContent = s.tiktok ? s.tiktokStatus : 'Isi username TikTok di "Atur Saluran Monitor" pada menu samping.';
+        const url = location.origin + '/fishing-overlay?key=' + s.key;
+        if ($('url').value !== url) {
+          $('url').value = url;
+          $('btnOpen').href = url;
+          $('preview').src = url;
+        }
+        if (!settingsLoaded) {
+          for (const [name, value] of Object.entries(s.settings)) $('form').elements[name].value = value;
+          settingsLoaded = true;
+        }
+      }
+
+      const run = (promise) => promise.then(show).catch(e => { $('sStatus').textContent = e.message; });
+
+      $('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        settingsLoaded = false;
+        await run(api('config', Object.fromEntries(new FormData(e.target))));
+        $('saved').textContent = 'Tersimpan. Muat ulang overlay agar tampilannya ikut.';
+        $('preview').src = $('url').value;
+      });
+      $('btnCopy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('url').value); $('btnCopy').textContent = 'Tersalin ✓'; }
+        catch (_) { $('url').select(); }
+        setTimeout(() => { $('btnCopy').textContent = 'Salin URL'; }, 1500);
+      });
+      $('btnReconnect').addEventListener('click', () => run(api('reconnect', {})));
+      document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', () => run(api('simulate', { action: b.dataset.sim }))));
+
+      api('config').then((s) => {
+        $('app').hidden = false;
+        show(s);
+        setInterval(() => run(api('config')), 4000);
+      }).catch(() => { $('denied').hidden = false; });
+    })();
+  </script>
+  <script src="/js/drawer.js"></script>
+  <script>
+  (() => {
+    const toggle = document.getElementById('btnThemeToggle');
+    const icon = () => { toggle.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'; };
+    toggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('streampulse_theme', next);
+      icon();
+    });
+    icon();
+  })();
+  </script>
+</body>
+</html>

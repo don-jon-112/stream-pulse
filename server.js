@@ -55,6 +55,7 @@ import { decryptToken, getUserFromReq, refreshTwitchToken, getUserTikTokSessionI
 import { StreamManager } from './lib/streamManager.js';
 import { migrateCustomCss } from './lib/migrateCustomCss.js';
 import { setupSubtitle } from './lib/subtitle.js';
+import { setupFishingGame } from './lib/fishingGame.js';
 import { emoteManager } from './lib/emoteManager.js';
 
 import { createSpotlightRouter } from './routes/spotlight.js';
@@ -156,6 +157,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
 const streamManager = new StreamManager(io);
 setOverlaysIo(io);
 setupSubtitle(app, io);
+setupFishingGame(app, io, streamManager);
 
 // Hubungkan StreamManager dengan Twitch Token Auto-Refresh
 streamManager.setTokenRefreshHandler((ch) => refreshTwitchToken(ch, dbModule));
@@ -461,6 +463,14 @@ app.get(['/features', '/roadmap'], (req, res) => {
 
 app.get('/overlay', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'overlay.html'));
+});
+
+app.get('/fishing', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'fishing.html'));
+});
+
+app.get('/fishing-overlay', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'fishing-overlay.html'));
 });
 
 app.get(['/overlay-studio', '/studio'], (req, res) => {

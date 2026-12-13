@@ -156,6 +156,18 @@
         </a>
       </div>
 
+      <!-- Menu game: hanya muncul untuk akun pemilik game (lihat lib/fishingGame.js) -->
+      <div class="drawer-section" id="drawerGameSection" hidden>
+        <div class="drawer-section-title">TIKTOK INTEGRATED GAME</div>
+        <a href="/fishing" class="drawer-nav-item">
+          <div class="drawer-icon-wrap" style="color:#0ea5e9; background:rgba(14,165,233,0.12);">🎣</div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Game Memancing</span>
+            <span class="drawer-nav-desc">Penonton TikTok ikut mancing lewat like</span>
+          </div>
+        </a>
+      </div>
+
       <!-- Section 3: Komunitas & Informasi -->
       <div class="drawer-section">
         <div class="drawer-section-title">KOMUNITAS & BANTUAN</div>
@@ -515,6 +527,14 @@
     }
   }
 
+  async function showGameMenu(userToken) {
+    try {
+      const res = await fetch('/api/fishing/access', { headers: { 'x-user-token': userToken } });
+      const section = document.getElementById('drawerGameSection');
+      if (section && res.ok) section.hidden = !(await res.json()).allowed;
+    } catch (_) {}
+  }
+
   // Synchronize User profile from localStorage or API
   async function syncUserProfile() {
     try {
@@ -543,6 +563,7 @@
           });
           if (res.ok) {
             const u = await res.json();
+            showGameMenu(userToken);
             if (drawerUserHero) drawerUserHero.href = '/studio';
             if (drawerUserName) drawerUserName.textContent = u.username || 'Streamer Terdaftar';
             if (drawerLogoutLabel && u.username) {
