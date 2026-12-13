@@ -1,0 +1,45 @@
+/* Tema overlay "kafe" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Kartu krem berbekas cangkir dengan alas kopi di bawah */
+body.theme-kafe .overlay-item {
+  --kopi: #6f4326;
+  position: relative;
+  overflow: hidden;
+  padding: 11px 48px 14px 14px;
+  background:
+    radial-gradient(circle at calc(100% - 20px) 12px, transparent 17px, rgba(111, 67, 38, 0.3) 18px 21px, transparent 22px),
+    radial-gradient(circle at calc(100% - 32px) 20px, transparent 14px, rgba(111, 67, 38, 0.14) 15px 17px, transparent 18px),
+    linear-gradient(0deg, var(--kopi) 0 6px, #c99b6d 6px 8px, transparent 8px),
+    var(--bg-custom, #f7ecdc);
+  border: 1px solid #dcc3a1;
+  border-radius: 16px;
+  box-shadow: 0 8px 18px rgba(60, 33, 14, 0.35);
+  backdrop-filter: none;
+}
+body.theme-kafe .overlay-item.platform-twitch { --kopi: #6b3fa0; }
+body.theme-kafe .overlay-item.platform-youtube { --kopi: #a9342a; }
+body.theme-kafe .overlay-item.platform-tiktok { --kopi: #17767a; }
+body.theme-kafe #overlayChatContainer.direction-horizontal .overlay-item { padding: 9px 50px 13px 14px !important; }
+body.theme-kafe .overlay-item.overlay-event,
+body.theme-kafe .overlay-item.is-redeem {
+  background:
+    radial-gradient(circle at calc(100% - 20px) 14px, rgba(255, 255, 255, 0.95) 0 6px, transparent 7px),
+    radial-gradient(circle at calc(100% - 30px) 24px, rgba(255, 255, 255, 0.7) 0 4px, transparent 5px),
+    linear-gradient(0deg, var(--kopi) 0 6px, #c99b6d 6px 8px, transparent 8px),
+    linear-gradient(180deg, rgba(240, 201, 143, 0.9), rgba(236, 185, 118, 0.9)),
+    var(--bg-custom, #f0c98f) !important;
+  border: 2px solid #8a5a33 !important;
+  box-shadow: 0 0 20px 4px rgba(240, 180, 100, 0.55);
+}
+body.theme-kafe .overlay-avatar { border: 3px solid #ffffff; box-shadow: 0 0 0 2px var(--kopi); }
+body.theme-kafe .overlay-author-name { color: var(--author-custom, var(--kopi)) !important; font-weight: 700; text-shadow: none !important; }
+body.theme-kafe .overlay-event-title,
+body.theme-kafe .overlay-text,
+body.theme-kafe .overlay-message-content,
+body.theme-kafe .redeem-msg,
+body.theme-kafe .overlay-reply-quote,
+body.theme-kafe .overlay-reply-author,
+body.theme-kafe .overlay-reply-text { color: var(--text-custom, #3d2616) !important; text-shadow: none !important; }
+body.theme-kafe:not([style*="font-family"]) .overlay-text { font-family: 'Quicksand', 'Segoe UI', sans-serif; font-weight: 700; }
+body.theme-kafe:not([style*="font-family"]) .overlay-author-name,
+body.theme-kafe:not([style*="font-family"]) .overlay-event-title { font-family: 'Caveat', 'Comic Sans MS', cursive; font-size: 1.32rem; line-height: 1.15; }

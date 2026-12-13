@@ -1,0 +1,38 @@
+/* Tema overlay "papan" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Papan tulis hijau berbingkai kayu dengan tulisan kapur */
+body.theme-papan .overlay-item {
+  --kapur: #ffffff;
+  padding: 10px 18px 10px 14px;
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 55%),
+    radial-gradient(ellipse at 80% 90%, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 50%),
+    var(--bg-custom, #234b39);
+  border: 6px solid #a9743f;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 16px rgba(0, 0, 0, 0.45), 0 0 0 1px #5c3b1c, 0 8px 16px rgba(0, 0, 0, 0.4);
+  backdrop-filter: none;
+}
+body.theme-papan .overlay-item.platform-twitch { --kapur: #d9c2ff; }
+body.theme-papan .overlay-item.platform-youtube { --kapur: #ffb9b0; }
+body.theme-papan .overlay-item.platform-tiktok { --kapur: #a9f2ee; }
+body.theme-papan .overlay-item.overlay-event,
+body.theme-papan .overlay-item.is-redeem {
+  --kapur: #ffe680;
+  background: var(--bg-custom, #1d3f30) !important;
+  border: 6px solid #a9743f !important;
+  outline: 2px dashed #ffe680;
+  outline-offset: -12px;
+  padding: 16px 24px;
+}
+body.theme-papan .overlay-avatar { border: 2px dashed var(--kapur); }
+body.theme-papan .overlay-author-name { color: var(--kapur) !important; font-weight: 700; text-decoration: underline wavy 1px; text-underline-offset: 4px; }
+body.theme-papan .overlay-event-title { color: #ffe680 !important; }
+body.theme-papan .overlay-text,
+body.theme-papan .overlay-message-content { color: var(--text-custom, #f4f8f2) !important; }
+body.theme-papan .overlay-text,
+body.theme-papan .overlay-event-title,
+body.theme-papan .overlay-author-name { text-shadow: 0 0 2px rgba(255, 255, 255, 0.45); }
+body.theme-papan:not([style*="font-family"]) .overlay-text,
+body.theme-papan:not([style*="font-family"]) .overlay-author-name,
+body.theme-papan:not([style*="font-family"]) .overlay-event-title { font-family: 'Schoolbell', 'Comic Sans MS', cursive; font-size: 1.18rem; letter-spacing: 0.02em; }

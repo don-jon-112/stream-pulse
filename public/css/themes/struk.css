@@ -1,0 +1,67 @@
+/* Tema overlay "struk" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Cetakan struk kasir: kertas termal bertepi gerigi dan garis putus-putus */
+body.theme-struk .overlay-item {
+  --tinta: #222222;
+  --kertas: #fbfaf5;
+  position: relative;
+  isolation: isolate;
+  padding: 16px 18px 15px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+}
+body.theme-struk .overlay-item.platform-twitch { --tinta: #5b21b6; }
+body.theme-struk .overlay-item.platform-youtube { --tinta: #b91c1c; }
+body.theme-struk .overlay-item.platform-tiktok { --tinta: #0f6b70; }
+body.theme-struk .overlay-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-custom, #fbfaf5);
+  /* Gerigi sobekan di atas dan bawah */
+  -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x;
+}
+body.theme-struk .overlay-header { padding-bottom: 3px; margin-bottom: 4px; border-bottom: 2px dashed rgba(0, 0, 0, 0.35); }
+body.theme-struk #overlayChatContainer.direction-horizontal .overlay-item { padding: 12px 16px 11px !important; }
+body.theme-struk #overlayChatContainer.direction-horizontal .overlay-header { border-bottom: none; border-right: 2px dashed rgba(0, 0, 0, 0.35); padding: 0 10px 0 0; margin: 0; }
+body.theme-struk .overlay-item.overlay-event,
+body.theme-struk .overlay-item.is-redeem {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none;
+}
+body.theme-struk .overlay-item.overlay-event::before,
+body.theme-struk .overlay-item.is-redeem::before { background-color: #fff2a8; }
+/* Barcode di bawah alert */
+body.theme-struk .overlay-item.overlay-event .overlay-body::after,
+body.theme-struk .overlay-item.is-redeem .overlay-body::after {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 14px;
+  margin-top: 5px;
+  background: repeating-linear-gradient(90deg, #222 0 2px, transparent 2px 4px, #222 4px 5px, transparent 5px 8px, #222 8px 11px, transparent 11px 13px);
+}
+body.theme-struk #overlayChatContainer.direction-horizontal .overlay-item .overlay-body::after { display: none; }
+body.theme-struk .overlay-avatar { border: 2px solid var(--tinta); border-radius: 3px; filter: grayscale(1) contrast(1.15); }
+body.theme-struk .overlay-author-name { color: var(--tinta) !important; font-weight: 700; text-transform: uppercase; text-shadow: none !important; }
+body.theme-struk .overlay-event-title,
+body.theme-struk .overlay-text,
+body.theme-struk .overlay-message-content,
+body.theme-struk .redeem-msg,
+body.theme-struk .overlay-reply-quote,
+body.theme-struk .overlay-reply-author,
+body.theme-struk .overlay-reply-text { color: var(--text-custom, #222222) !important; text-shadow: none !important; }
+body.theme-struk:not([style*="font-family"]) .overlay-text,
+body.theme-struk:not([style*="font-family"]) .overlay-author-name,
+body.theme-struk:not([style*="font-family"]) .overlay-event-title { font-family: 'Courier Prime', 'Courier New', monospace; }

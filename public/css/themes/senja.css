@@ -1,0 +1,46 @@
+/* Tema overlay "senja" - dimuat oleh overlay.html hanya saat tema ini dipakai */
+
+/* Langit jingga ke ungu dengan matahari tenggelam dan siluet perbukitan */
+body.theme-senja .overlay-item {
+  --bukit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16' viewBox='0 0 120 16'%3E%3Cpath fill='%23221238' d='M0 16V11Q15 2 32 9T64 8Q80 1 96 8T120 11V16Z'/%3E%3C/svg%3E");
+  --garis: #ffb36b;
+  position: relative;
+  overflow: hidden;
+  padding: 11px 46px 17px 14px;
+  background:
+    var(--bukit) left bottom / 120px 16px repeat-x,
+    radial-gradient(circle at calc(100% - 24px) calc(100% - 10px), #ffe29a 0 13px, rgba(255, 196, 110, 0.55) 14px, transparent 30px),
+    linear-gradient(180deg, rgba(60, 24, 92, 0.96), rgba(190, 60, 100, 0.55) 70%, rgba(255, 140, 70, 0.45)),
+    var(--bg-custom, #6b2a63);
+  border: none;
+  border-top: 2px solid var(--garis);
+  border-radius: 14px;
+  box-shadow: 0 8px 18px rgba(30, 8, 40, 0.45);
+  backdrop-filter: none;
+}
+body.theme-senja .overlay-item.platform-twitch { --garis: #c8a2ff; }
+body.theme-senja .overlay-item.platform-youtube { --garis: #ff8a8a; }
+body.theme-senja .overlay-item.platform-tiktok { --garis: #7ff0e8; }
+body.theme-senja #overlayChatContainer.direction-horizontal .overlay-item { padding: 8px 46px 14px 14px !important; }
+body.theme-senja .overlay-item.overlay-event,
+body.theme-senja .overlay-item.is-redeem {
+  background:
+    var(--bukit) left bottom / 120px 16px repeat-x,
+    radial-gradient(circle at calc(100% - 28px) calc(100% - 12px), #fff6c9 0 17px, rgba(255, 224, 130, 0.7) 18px, transparent 42px),
+    linear-gradient(180deg, rgba(150, 40, 90, 0.9), rgba(232, 100, 60, 0.75)),
+    var(--bg-custom, #a83f50) !important;
+  border: none !important;
+  border-top: 3px solid #ffe29a !important;
+  box-shadow: 0 0 22px 5px rgba(255, 160, 90, 0.55);
+}
+body.theme-senja .overlay-avatar { border: 2px solid var(--garis); }
+body.theme-senja .overlay-author-name { color: #ffd9a0 !important; font-weight: 700; }
+body.theme-senja .overlay-event-title { color: #fff0c2 !important; }
+body.theme-senja .overlay-text,
+body.theme-senja .overlay-message-content { color: var(--text-custom, #fff5ee) !important; }
+body.theme-senja .overlay-text,
+body.theme-senja .overlay-event-title,
+body.theme-senja .overlay-author-name { text-shadow: 0 1px 4px rgba(30, 8, 45, 0.9); }
+body.theme-senja:not([style*="font-family"]) .overlay-text,
+body.theme-senja:not([style*="font-family"]) .overlay-author-name,
+body.theme-senja:not([style*="font-family"]) .overlay-event-title { font-family: 'Josefin Sans', 'Segoe UI', sans-serif; }
