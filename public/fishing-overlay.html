@@ -11,29 +11,29 @@
     /* Semua ukuran UI mengikuti lebar layar agar sama di 1080×1920 maupun preview kecil */
     #ui { position: fixed; inset: 0; pointer-events: none; font-size: min(2.7vw, 1.55vh); color: #fff; }
     .panel { background: rgba(10, 34, 58, 0.78); border: 0.12em solid rgba(255, 255, 255, 0.35); border-radius: 0.9em; }
-    #head { position: absolute; top: 1.2em; left: 1.2em; right: 1.2em; padding: 0.6em 0.9em; text-align: center; }
-    #title { font-size: 1.7em; font-weight: 700; color: #ffe27a; }
-    #how { font-size: 1.05em; line-height: 1.35; }
+    #head { position: absolute; top: 0.6em; left: 0.8em; right: 0.8em; padding: 0.3em 0.6em; text-align: center; }
+    #title { font-size: 1.3em; font-weight: 700; color: #ffe27a; line-height: 1.2; }
+    #how { font-size: 0.9em; line-height: 1.25; }
     #how b { color: #ff8fb1; }
     #pending { display: flex; gap: 0.5em; justify-content: center; flex-wrap: wrap; margin-top: 0.4em; }
     .wait { position: relative; overflow: hidden; border-radius: 0.6em; background: rgba(255, 255, 255, 0.14); padding: 0.2em 0.7em; white-space: nowrap; }
     .wait i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 110, 150, 0.6); }
     .wait span { position: relative; }
-    #top { margin-top: 0.4em; font-size: 0.88em; color: #ffe27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #count { font-size: 0.95em; font-weight: 600; margin-top: 0.2em; }
-    #next { font-size: 0.82em; color: #a7f3d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #top { font-size: 0.8em; color: #ffe27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #count { font-size: 0.85em; font-weight: 600; }
+    #next { font-size: 0.8em; color: #a7f3d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #flash { position: absolute; inset: 0; background: #0b2239; opacity: 0; }
     #flash.go { animation: kilas 0.55s ease-out; }
     @keyframes kilas { 0% { opacity: 0.9; } 100% { opacity: 0; } }
-    #welcome { position: absolute; left: 1.2em; right: 1.2em; bottom: 13.5em; padding: 0.5em 0 0.4em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); border-color: #4ade80; }
+    #welcome { position: absolute; left: 1.2em; right: 1.2em; bottom: 7em; padding: 0.5em 0 0.4em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); border-color: #4ade80; }
     #welcome .h { font-size: 1.35em; font-weight: 700; color: #a7f3d0; }
-    #spots { position: absolute; left: 1.2em; right: 1.2em; bottom: 13.6em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+    #spots { position: absolute; left: 1.2em; right: 1.2em; bottom: 7em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
     .spot { padding: 0.35em 0.9em; font-weight: 700; border-color: #ffd83d; animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
-    #welcomeView { display: block; width: 100%; aspect-ratio: 5 / 2; }
+    #welcomeView { display: block; width: 100%; aspect-ratio: 7 / 2; }
     #welcome .n { font-size: 1em; font-weight: 700; padding: 0 0.6em; }
     .tagname.me b { color: #111827; background: #ffd83d; border-radius: 0.5em; padding: 0 0.4em; text-shadow: none; max-width: 11em; font-size: 1.25em; }
-    #log { position: absolute; left: 1.2em; right: 1.2em; bottom: 1.2em; display: flex; flex-direction: column; gap: 0.3em; }
-    .entry { padding: 0.35em 0.8em; display: flex; gap: 0.5em; align-items: baseline; animation: masuk 0.3s ease-out; white-space: nowrap; overflow: hidden; }
+    #log { position: absolute; left: 0.8em; right: 0.8em; bottom: 0.6em; display: flex; flex-direction: column; gap: 0.2em; }
+    .entry { padding: 0.15em 0.7em; font-size: 0.9em; background: rgba(10, 34, 58, 0.62); display: flex; gap: 0.5em; align-items: baseline; animation: masuk 0.3s ease-out; white-space: nowrap; overflow: hidden; }
     .entry .who { font-weight: 700; color: #ffe27a; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
     .entry .what { font-weight: 700; }
     .entry .tag2 { font-size: 0.75em; opacity: 0.7; }
@@ -107,20 +107,49 @@
     const camBase = new THREE.Vector3(), lookBase = new THREE.Vector3(0, 0, 0.6);
     const lookNow = lookBase.clone(), camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3();
     let focus = null; // { point, until } saat ikan langka terangkat
-    function resize() {
+    const POND_X = 6, POND_Z = 10.5;
+    // Titik-titik tepi kolam beserta tinggi karakter dan namanya, yang harus selalu terlihat
+    const frame = [];
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2, x = Math.cos(a) * (POND_X + 2), z = Math.sin(a) * (POND_Z + 2);
+      frame.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 3.4, z));
+    }
+    // Kolam dipaskan di ruang kosong antara panel atas dan log, apa pun rasio layarnya
+    function fit() {
       const w = innerWidth, h = innerHeight;
-      renderer.setSize(w, h);
-      camera.aspect = w / h;
-      // Jarak kamera diatur agar lebar kolam selalu muat, apa pun rasio layarnya
-      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-      const dist = Math.max(39, 10.4 / half);
+      const em = parseFloat(getComputedStyle($('ui')).fontSize) || 16;
+      const top = $('head').offsetTop + $('head').offsetHeight + em * 0.3;
+      const bottom = h - em * 6.2; // tempat 3 baris log
+      const keep = camera.position.clone();
+      camera.clearViewOffset();
+      let dist = 39, box;
+      for (let pass = 0; pass < 6; pass++) {
+        camera.position.set(0, dist * 0.82, dist * 0.6);
+        camera.lookAt(lookBase);
+        camera.updateMatrixWorld();
+        camera.updateProjectionMatrix();
+        box = new THREE.Box2();
+        for (const p of frame) {
+          const v = p.clone().project(camera);
+          box.expandByPoint(new THREE.Vector2((v.x + 1) / 2 * w, (1 - v.y) / 2 * h));
+        }
+        dist *= Math.max((box.max.x - box.min.x) / (w * 0.93), (box.max.y - box.min.y) / Math.max(h * 0.3, bottom - top));
+      }
+      const center = box.getCenter(new THREE.Vector2());
       camBase.set(0, dist * 0.82, dist * 0.6);
+      camera.position.copy(keep);
+      camera.setViewOffset(w, h, center.x - w / 2, center.y - (top + bottom) / 2, w, h);
+    }
+    function resize() {
+      renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight;
+      fit();
       camera.position.copy(camBase);
       camera.lookAt(lookBase);
-      camera.updateProjectionMatrix();
     }
     addEventListener('resize', resize);
     resize();
+    new ResizeObserver(fit).observe($('head')); // panel atas membesar saat ada yang mau join
 
     const unitBox = new THREE.BoxGeometry(1, 1, 1);
     const materials = new Map();
@@ -138,7 +167,6 @@
     }
 
     // Kolam lonjong: rumput, dermaga kayu mengelilingi, air di tengah
-    const POND_X = 6, POND_Z = 10.5;
     function disc(rx, rz, y, color, material) {
       const m = new THREE.Mesh(new THREE.CircleGeometry(1, 64), material || mat(color));
       m.rotation.x = -Math.PI / 2;
@@ -315,7 +343,7 @@
       for (const p of players.values()) addAngler(p);
       const ponds = new Set([...players.values()].map(p => p.pond)).size || 1;
       $('count').textContent = settings.maxPonds === 1
-        ? `📍 ${theme.name}  |  ${players.size} pemancing`
+        ? ''
         : `📍 Kolam ${viewPond + 1} · ${theme.name}  |  ${ponds} kolam, ${players.size} pemancing`;
       applyHighlight();
     }
@@ -346,7 +374,7 @@
     function renderNext(names = nextNames) {
       nextNames = names;
       $('next').textContent = line.total ? `⏳ Antre ${line.total} · giliran ${settings.turnMinutes} menit · ${short(line.next)}`
-        : names.length ? 'Berikutnya: ' + short(names) : 'Ketik !saya untuk menyorot karaktermu';
+        : names.length ? 'Berikutnya: ' + short(names) : settings.maxPonds === 1 ? '' : 'Ketik !saya untuk menyorot karaktermu';
     }
     function renderLine(info) { line = info; renderNext(); }
 
@@ -397,7 +425,7 @@
     const welcomeLight = new THREE.DirectionalLight('#fff3d6', 1.6);
     welcomeLight.position.set(3, 4, 5);
     welcomeScene.add(welcomeLight);
-    const welcomeCam = new THREE.PerspectiveCamera(30, 5 / 2, 0.1, 100);
+    const welcomeCam = new THREE.PerspectiveCamera(30, 7 / 2, 0.1, 100);
 
     function queueWelcome(p) {
       welcomeQueue.push(p);
@@ -444,14 +472,14 @@
         ? `🎉 ${one.name.slice(0, 16)} ${one.returning ? 'kembali mancing!' : 'ikut mancing!'} ${inPond(one.pond)}`
         : `🎉 ${list.length + rest} pemancing baru!`;
       el.querySelector('.n').textContent = upgrade ? `Lebih cepat digigit, ikan langka lebih sering` : list.length === 1 ? 'Ketik !saya untuk melihatnya lagi'
-        : list.map(p => `${p.name.slice(0, 10)} (K${p.pond + 1})`).join(' · ');
+        : list.map(p => p.name.slice(0, 10) + (settings.maxPonds === 1 ? '' : ` (K${p.pond + 1})`)).join(' · ');
       el.style.display = 'none';
       void el.offsetWidth;
       el.style.display = 'block';
       welcomeRenderer ||= new THREE.WebGLRenderer({ canvas: $('welcomeView'), antialias: true, alpha: true, preserveDrawingBuffer: true });
       welcomeRenderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
       const width = $('welcomeView').clientWidth;
-      welcomeRenderer.setSize(width, width * 0.4, false);
+      welcomeRenderer.setSize(width, width * 2 / 7, false);
       const dist = Math.max(6.8, (list.length * 1.7 + 1) / 1.3);
       welcomeCam.position.set(0, 1.9, dist);
       welcomeCam.lookAt(0, 1.25, 0);
@@ -500,7 +528,7 @@
       const how = $('how');
       how.textContent = '';
       const strong = (t) => Object.assign(document.createElement('b'), { textContent: t });
-      how.append('Tap like ', strong(settings.joinLikes + '×'), ' untuk ikut · tiap ', strong(settings.castLikes + ' like'), ' = 1 lemparan · ketik ', strong('!saya'), ' · ', strong('gift'), ' = upgrade pancingan');
+      how.append(strong(settings.joinLikes + ' like'), ' ikut · ', strong(settings.castLikes + ' like'), ' lempar · ', strong('!saya'), ' · ', strong('gift'), ' upgrade');
     }
     function renderPending(list) {
       $('pending').replaceChildren(...list.map(w => {
@@ -530,7 +558,7 @@
       el.append(...(settings.maxPonds === 1 ? [] : [span('tag2', `K${entry.pond + 1}`)]), span('who', entry.name), span('', 'dapat'), span('what', `${c.name} ${fmtKg(c.weight)}`, c.rarityColor), span('tag', c.points ? `${c.rarityLabel} +${c.points}` : c.rarityLabel));
       const log = $('log');
       log.append(el);
-      while (log.children.length > 5) log.firstChild.remove();
+      while (log.children.length > 3) log.firstChild.remove();
     }
 
     // ---------- Pameran ikan langka ----------
@@ -638,7 +666,7 @@
       renderTop(snap.top);
       scores.clear();
       $('log').replaceChildren();
-      snap.log.slice(-5).forEach(e => addLog({ ...e, pond: players.get(e.playerId)?.pond ?? 0 }));
+      snap.log.slice(-3).forEach(e => addLog({ ...e, pond: players.get(e.playerId)?.pond ?? 0 }));
     }
 
     const showMessage = (text) => { $('msg').textContent = text; $('msg').style.display = text ? 'block' : 'none'; };
