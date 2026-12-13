@@ -157,7 +157,7 @@
       </div>
 
       <!-- Menu game: hanya muncul untuk akun pemilik game (lihat lib/fishingGame.js) -->
-      <div class="drawer-section" id="drawerGameSection" hidden>
+      <div class="drawer-section" id="drawerGameSection" style="display:none">
         <div class="drawer-section-title">TIKTOK INTEGRATED GAME</div>
         <a href="/fishing" class="drawer-nav-item">
           <div class="drawer-icon-wrap" style="color:#0ea5e9; background:rgba(14,165,233,0.12);">🎣</div>
@@ -531,7 +531,7 @@
     try {
       const res = await fetch('/api/fishing/access', { headers: { 'x-user-token': userToken } });
       const section = document.getElementById('drawerGameSection');
-      if (section && res.ok) section.hidden = !(await res.json()).allowed;
+      if (section && res.ok) section.style.display = (await res.json()).allowed ? '' : 'none';
     } catch (_) {}
   }
 
