@@ -1480,11 +1480,12 @@
       bannerTimer = setTimeout(() => { el.style.display = 'none'; }, ms);
     }
 
+    const BOSS_LANE_S = 6; // lama bos di satu jalur sebelum pindah
     let bossShade = null;
     function setBossShade(on) {
       if (!on) { if (bossShade) scene.remove(bossShade); bossShade = null; return; }
       if (bossShade) return;
-      bossShade = new THREE.Group(); // bayangan besar di salah satu jalur air
+      bossShade = new THREE.Group(); // satu bayangan besar, bergantian di kedua jalur air
       box(bossShade, 1.7, 0.1, 4.6, '#06233a');
       box(bossShade, 1.1, 0.1, 1, '#06233a', 0, 0, 2.8);
       box(bossShade, 2.1, 0.1, 1.1, '#06233a', 0, 0, -3);
@@ -1694,8 +1695,17 @@
       last = now;
       const t = now / 1000;
 
-      if (bossShade) { // meronta di jalur air kiri
-        bossShade.position.set(-CANAL_X + Math.sin(t * 5) * 0.25, 0.06, Math.sin(t * 0.7) * (CANAL_Z - 4));
+      if (bossShade) { // meronta di satu jalur, lalu menyelam dan muncul di jalur seberang
+        const u = bossShade.userData, age = t - (u.since ??= t), part = age % BOSS_LANE_S;
+        const side = Math.floor(age / BOSS_LANE_S) % 2 ? 1 : -1; // mulai dari kiri
+        bossShade.position.set(side * CANAL_X + Math.sin(t * 5) * 0.25, 0.06, Math.sin(t * 0.7) * (CANAL_Z - 4));
+        bossShade.scale.setScalar(Math.max(0.05, Math.min(1, part / 0.5, (BOSS_LANE_S - part) / 0.5)));
+        if (u.side !== side) { // cipratan besar di tempat menyelam dan tempat muncul
+          for (const at of [u.last, bossShade.position]) if (at) { splash(at.clone(), 40, 6); fx.ripple(at, 2.6); fx.ripple(at, 3.6, '#ffffff', 0.2); }
+          u.side = side;
+          u.last = new THREE.Vector3();
+        }
+        u.last.copy(bossShade.position);
         bossShade.rotation.y = (Math.cos(t * 0.7) > 0 ? 0 : Math.PI) + Math.sin(t * 6) * 0.08;
       }
       for (const water of waters) water.position.y = Math.sin(t * 1.4) * 0.015;
