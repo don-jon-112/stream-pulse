@@ -25,18 +25,31 @@
     #flash { position: absolute; inset: 0; background: #0b2239; opacity: 0; }
     #flash.go { animation: kilas 0.55s ease-out; }
     @keyframes kilas { 0% { opacity: 0.9; } 100% { opacity: 0; } }
-    #welcome { position: absolute; left: 1.2em; right: 1.2em; bottom: 7em; padding: 0.5em 0 0.4em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); border-color: #4ade80; }
+    #welcome { position: absolute; left: 1.2em; right: 1.2em; bottom: 11em; padding: 0.5em 0 0.4em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); border-color: #4ade80; }
     #welcome .h { font-size: 1.35em; font-weight: 700; color: #a7f3d0; }
-    #spots { position: absolute; left: 1.2em; right: 1.2em; bottom: 7em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+    #spots { position: absolute; left: 1.2em; right: 1.2em; bottom: 11em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
     .spot { padding: 0.35em 0.9em; font-weight: 700; border-color: #ffd83d; animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
     /* Saat ada antrean, kartu pindah ke atas air supaya kepala barisan tidak tertutup */
     #ui.antre #welcome { left: 20%; right: 20%; bottom: 34%; }
     #ui.antre #spots { bottom: 36%; }
     /* Jawaban !saya untuk yang antre: lingkaran di kanan bawah, di atas log */
-    #peek { position: absolute; right: 0.9em; bottom: 6.4em; width: 11em; height: 11em; border-radius: 50%; overflow: hidden; display: none; background: radial-gradient(circle at 50% 35%, #d6f0ff, #4f97c9); border: 0.25em solid #ffd83d; box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.45); animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
+    #peek { position: absolute; right: 0.9em; bottom: 10.8em; width: 11em; height: 11em; border-radius: 50%; overflow: hidden; display: none; background: radial-gradient(circle at 50% 35%, #d6f0ff, #4f97c9); border: 0.25em solid #ffd83d; box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.45); animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
     #peekView { display: block; width: 100%; height: 100%; }
     #peek .nm { position: absolute; top: 0.55em; left: 1.4em; right: 1.4em; text-align: center; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0.08em 0.25em #000, 0 0 0.2em #000; }
     #peek .no { position: absolute; left: 50%; bottom: 0.3em; transform: translateX(-50%); min-width: 1.4em; padding: 0 0.35em; text-align: center; font-size: 1.9em; font-weight: 700; line-height: 1.25; color: #3f2a14; background: #fff3d6; border: 0.12em solid #6b4a2b; border-radius: 0.35em; }
+    /* Deretan ikan berjalan tepat di atas log */
+    #catalog { position: absolute; left: 0.8em; right: 0.8em; bottom: 6.5em; height: 3.6em; overflow: hidden; background: rgba(10, 34, 58, 0.62); }
+    #catalog .run { display: flex; width: max-content; height: 100%; animation: jalan 75s linear infinite; }
+    #catalog .item { display: flex; align-items: center; gap: 0.3em; padding-right: 1.2em; white-space: nowrap; line-height: 1.15; font-size: 0.8em; font-weight: 700; }
+    #catalog img { width: 4.6em; height: 3.45em; }
+    #catalog small { display: block; font-size: 0.95em; color: #ffe27a; }
+    @keyframes jalan { to { transform: translateX(-50%); } }
+    #board { position: absolute; left: 9%; right: 9%; top: 27%; padding: 0.6em 0.8em 0.8em; text-align: center; display: none; border-color: #ffd83d; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); background: rgba(10, 34, 58, 0.93); }
+    #board .h { font-size: 1.6em; font-weight: 700; color: #ffe27a; margin-bottom: 0.3em; }
+    #board .row { display: flex; gap: 0.6em; align-items: baseline; padding: 0.25em 0.5em; font-size: 1.2em; font-weight: 700; border-radius: 0.5em; }
+    #board .row:nth-child(2) { background: rgba(255, 216, 61, 0.28); }
+    #board .row span:nth-child(2) { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #board .row span:last-child { color: #a7f3d0; }
     #welcomeView { display: block; width: 100%; aspect-ratio: 7 / 2; }
     #welcome .n { font-size: 1em; font-weight: 700; padding: 0 0.6em; }
     .tagname.me b { color: #111827; background: #ffd83d; border-radius: 0.5em; padding: 0 0.4em; text-shadow: none; max-width: 11em; font-size: 1.25em; }
@@ -89,10 +102,12 @@
       <div id="count"></div>
       <div id="next"></div>
     </div>
+    <div id="catalog" class="panel" hidden><div class="run"></div></div>
     <div id="log"></div>
     <div id="welcome" class="panel"><div class="h"></div><canvas id="welcomeView"></canvas><div class="n"></div></div>
     <div id="spots"></div>
     <div id="peek"><canvas id="peekView"></canvas><div class="nm"></div><div class="no"></div></div>
+    <div id="board" class="panel"></div>
     <div id="show"><div id="rays"></div><div id="card" class="panel"><div class="r"></div><canvas id="model"></canvas><div class="f"></div><div class="w"></div><div class="p"></div></div></div>
     <div id="msg" class="panel"></div>
   </div>
@@ -142,7 +157,7 @@
       const w = innerWidth, h = innerHeight;
       const em = parseFloat(getComputedStyle($('ui')).fontSize) || 16;
       const top = $('head').offsetTop + $('head').offsetHeight + em * 0.3;
-      const bottom = h - em * 6.2; // tempat 3 baris log
+      const bottom = h - em * 10.6; // tempat deretan ikan dan 3 baris log
       const keep = camera.position.clone();
       camera.clearViewOffset();
       let dist = 39, box;
@@ -802,7 +817,7 @@
       // Tunggu pameran ikan dan sorotan !saya selesai, dan sisakan jeda setelah kartu sebelumnya
       const wait = welcomeClosedAt + Math.max(7000, (settings.cardGapSeconds ?? 20) * 500) - performance.now();
       const upgrade = welcomeQueue[0].upgrade;
-      if (showing || (!upgrade && (shotType === 'saya' || shotType === 'legend' || wait > 0))) {
+      if (showing || boardOpen || (!upgrade && (shotType === 'saya' || shotType === 'legend' || wait > 0))) {
         welcomeTimer = setTimeout(showWelcome, upgrade ? 800 : Math.max(800, wait));
         return;
       }
@@ -899,8 +914,59 @@
     }
     const scores = new Map();
     function bumpTop(name, player) {
-      scores.set(player.id, { name, points: player.points });
+      scores.set(player.id, { name, points: player.points, fish: player.fish });
       renderTop([...scores.values()].filter(p => p.points > 0).sort((a, b) => b.points - a.points).slice(0, 5));
+    }
+
+    // ---------- Papan juara berkala ----------
+    let boardOpen = false, lastBoard = performance.now();
+    function showBoard(list) {
+      lastBoard = performance.now();
+      const top = list || [...scores.values()].filter(p => p.points > 0).sort((a, b) => b.points - a.points).slice(0, 5);
+      if (!top.length) return;
+      const el = $('board');
+      const title = Object.assign(document.createElement('div'), { className: 'h', textContent: '🏆 PAPAN JUARA' });
+      el.replaceChildren(title, ...top.map((p, i) => {
+        const row = Object.assign(document.createElement('div'), { className: 'row' });
+        for (const text of [['🥇', '🥈', '🥉'][i] || `${i + 1}.`, p.name, `${p.points.toLocaleString('id-ID')} poin`]) {
+          row.append(Object.assign(document.createElement('span'), { textContent: text }));
+        }
+        return row;
+      }));
+      el.style.display = 'block';
+      boardOpen = true;
+      setTimeout(() => { el.style.display = 'none'; boardOpen = false; }, 8000);
+    }
+    setInterval(() => {
+      const every = (settings.boardMinutes ?? 3) * 60000;
+      // Tunggu kartu ikan selesai supaya tidak bertumpuk
+      if (every && !showing && !boardOpen && performance.now() - lastBoard >= every) showBoard();
+    }, 1000);
+
+    // ---------- Deretan ikan berjalan: gambarnya dipotret sekali dari model 3D ----------
+    function renderCatalog(list) {
+      stageRenderer.setSize(160, 120, false);
+      const items = list.map(c => {
+        const model = buildCatch(c.id);
+        model.rotation.y = -0.35;
+        stage.add(model);
+        stageRenderer.render(stage, stageCam);
+        const src = $('model').toDataURL();
+        stage.remove(model);
+        return { ...c, src };
+      });
+      const build = () => items.map(c => {
+        const item = Object.assign(document.createElement('div'), { className: 'item' });
+        const text = document.createElement('div');
+        const name = Object.assign(document.createElement('span'), { textContent: c.name });
+        name.style.color = c.color;
+        // Ikan makin berat, poinnya makin besar: sampai dua kali lipat
+        text.append(name, Object.assign(document.createElement('small'), { textContent: c.points ? `${c.points}–${c.points * 2} poin` : '0 poin' }));
+        item.append(Object.assign(document.createElement('img'), { src: c.src, alt: '' }), text);
+        return item;
+      });
+      $('catalog').querySelector('.run').replaceChildren(...build(), ...build()); // dua salinan agar putarannya mulus
+      $('catalog').hidden = false;
     }
 
     function addLog(entry) {
@@ -940,7 +1006,7 @@
     function queueShow(entry) {
       const mythic = entry.fish.rarity === 'mythic';
       const gap = (settings.cardGapSeconds ?? 20) * 1000 * GAP_FACTOR[entry.fish.rarity];
-      if (!mythic && (showing || queue.length || performance.now() - lastShowEnd < gap)) return false;
+      if (!mythic && (boardOpen || showing || queue.length || performance.now() - lastShowEnd < gap)) return false;
       queue.push(entry);
       queue.length = Math.min(queue.length, 2);
       if (!showing) nextShow();
@@ -1020,6 +1086,8 @@
       renderPending(snap.pending);
       renderTop(snap.top);
       scores.clear();
+      for (const p of snap.top) scores.set(p.id, { name: p.name, points: p.points, fish: p.fish });
+      if (snap.catches) renderCatalog(snap.catches);
       $('log').replaceChildren();
       snap.log.slice(-3).forEach(e => addLog({ ...e, pond: players.get(e.playerId)?.pond ?? 0 }));
     }
@@ -1096,6 +1164,7 @@
       if (special && !focus && (!queueShown || rank(entry.fish) >= 5)) focus = { point: a.g.position.clone().lerp(a.target, 0.3).setY(1.2), until: performance.now() + 1900 };
     });
     socket.on('fish:pending', renderPending);
+    socket.on('fish:board', showBoard);
     socket.on('fish:reset', loadSnapshot);
 
     // ---------- Animasi (dibatasi 30 fps agar ringan di OBS) ----------
