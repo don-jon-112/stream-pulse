@@ -91,11 +91,11 @@
         <form id="form">
           <label class="field">Like untuk join<input class="input" type="number" name="joinLikes" min="1"></label>
           <label class="field">Like untuk 1 lemparan<input class="input" type="number" name="castLikes" min="1"></label>
-          <label class="field">Tabungan lemparan maksimal<input class="input" type="number" name="maxCasts" min="1" max="100"></label>
-          <label class="field">Hilang setelah tidak aktif (menit)<input class="input" type="number" name="idleMinutes" min="1" max="120"></label>
+          <label class="field">Lama giliran kalau ada antrean (menit)<input class="input" type="number" name="turnMinutes" min="1" max="60"></label>
+          <label class="field">Keluar kolam setelah tidak aktif (menit, antrean tidak kena)<input class="input" type="number" name="idleMinutes" min="1" max="120"></label>
           <label class="field">Pemancing per kolam<input class="input" type="number" name="pondSize" min="4" max="30"></label>
           <label class="field">Jumlah kolam maksimal (1 = pakai antrean)<input class="input" type="number" name="maxPonds" min="1" max="100"></label>
-          <label class="field">Lama giliran kalau ada antrean (menit)<input class="input" type="number" name="turnMinutes" min="1" max="60"></label>
+          <label class="field">Diamond untuk maju 1 langkah di antrean<input class="input" type="number" name="stepDiamonds" min="1"></label>
           <label class="field">Like untuk antre lagi setelah giliran<input class="input" type="number" name="requeueLikes" min="1"></label>
           <label class="field">Kamera keliling per kolam (detik)<input class="input" type="number" name="tourSeconds" min="4" max="60"></label>
           <label class="field">Sorotan !saya (detik)<input class="input" type="number" name="sayaSeconds" min="4" max="30"></label>
@@ -122,6 +122,7 @@
           <button type="button" class="btn-icon" data-sim="crowd100">+100 pemancing</button>
           <button type="button" class="btn-icon" data-sim="saya">3 bot ketik !saya</button>
           <button type="button" class="btn-icon" data-sim="gift">🎁 Bot kirim gift</button>
+          <button type="button" class="btn-icon" data-sim="cut">⏩ Bot antre menyalip</button>
           <button type="button" class="btn-icon" data-sim="half">Like setengah jalan</button>
           <button type="button" class="btn-icon" data-sim="like">Semua bot kirim like</button>
           <button type="button" class="btn-icon" data-sim="catch">✨ Dapat ikan langka</button>

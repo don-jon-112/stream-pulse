@@ -29,6 +29,14 @@
     #welcome .h { font-size: 1.35em; font-weight: 700; color: #a7f3d0; }
     #spots { position: absolute; left: 1.2em; right: 1.2em; bottom: 7em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
     .spot { padding: 0.35em 0.9em; font-weight: 700; border-color: #ffd83d; animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
+    /* Saat ada antrean, kartu pindah ke atas air supaya kepala barisan tidak tertutup */
+    #ui.antre #welcome { left: 20%; right: 20%; bottom: 34%; }
+    #ui.antre #spots { bottom: 36%; }
+    /* Jawaban !saya untuk yang antre: lingkaran di kanan bawah, di atas log */
+    #peek { position: absolute; right: 0.9em; bottom: 6.4em; width: 11em; height: 11em; border-radius: 50%; overflow: hidden; display: none; background: radial-gradient(circle at 50% 35%, #d6f0ff, #4f97c9); border: 0.25em solid #ffd83d; box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.45); animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
+    #peekView { display: block; width: 100%; height: 100%; }
+    #peek .nm { position: absolute; top: 0.55em; left: 1.4em; right: 1.4em; text-align: center; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0.08em 0.25em #000, 0 0 0.2em #000; }
+    #peek .no { position: absolute; left: 50%; bottom: 0.3em; transform: translateX(-50%); min-width: 1.4em; padding: 0 0.35em; text-align: center; font-size: 1.9em; font-weight: 700; line-height: 1.25; color: #3f2a14; background: #fff3d6; border: 0.12em solid #6b4a2b; border-radius: 0.35em; }
     #welcomeView { display: block; width: 100%; aspect-ratio: 7 / 2; }
     #welcome .n { font-size: 1em; font-weight: 700; padding: 0 0.6em; }
     .tagname.me b { color: #111827; background: #ffd83d; border-radius: 0.5em; padding: 0 0.4em; text-shadow: none; max-width: 11em; font-size: 1.25em; }
@@ -59,6 +67,11 @@
     .tagname { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; text-shadow: 0 0.08em 0.25em #000, 0 0 0.2em #000; line-height: 1.15; font-size: 0.82em; }
     .tagname b { display: block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; }
     .tagname small { font-size: 0.85em; color: #bfe8ff; }
+    .tagname.antre { font-size: 0.68em; }
+    .tagname.antre.bawah { transform: translate(-50%, 0); }
+    .tagname.antre b { max-width: 4.8em; }
+    .gate { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 0.9em; text-shadow: 0 0.08em 0.2em #000; }
+    .tagname.lagi { transform: translate(-50%, 0); font-weight: 700; font-size: 0.95em; color: #ffe27a; }
     .float { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 1.05em; white-space: nowrap; text-shadow: 0 0.08em 0.3em #000, 0 0 0.25em #000; animation: naik 2.4s forwards; }
     @keyframes naik { 0% { opacity: 0; margin-top: 1em; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; margin-top: -3em; } }
     #msg { position: absolute; left: 10%; right: 10%; top: 45%; padding: 1em; text-align: center; display: none; }
@@ -79,6 +92,7 @@
     <div id="log"></div>
     <div id="welcome" class="panel"><div class="h"></div><canvas id="welcomeView"></canvas><div class="n"></div></div>
     <div id="spots"></div>
+    <div id="peek"><canvas id="peekView"></canvas><div class="nm"></div><div class="no"></div></div>
     <div id="show"><div id="rays"></div><div id="card" class="panel"><div class="r"></div><canvas id="model"></canvas><div class="f"></div><div class="w"></div><div class="p"></div></div></div>
     <div id="msg" class="panel"></div>
   </div>
@@ -108,12 +122,17 @@
     const lookNow = lookBase.clone(), camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3();
     let focus = null; // { point, until } saat ikan langka terangkat
     const POND_X = 6, POND_Z = 10.5;
+    const LANE_X = POND_X + 3.6, LANE_Z = POND_Z + 3.7; // jalur antrean persegi di luar dermaga oval
+    let queueShown = false;
     // Titik-titik tepi kolam beserta tinggi karakter dan namanya, yang harus selalu terlihat
     const frame = [];
     for (let i = 0; i < 32; i++) {
       const a = (i / 32) * Math.PI * 2, x = Math.cos(a) * (POND_X + 2), z = Math.sin(a) * (POND_Z + 2);
       frame.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 3.4, z));
     }
+    // Saat ada antrean, seluruh jalur perseginya yang dipaskan ke layar
+    const queueFrame = [-LANE_X - 1.1, LANE_X + 1.1].flatMap(x => [-LANE_Z - 1, LANE_Z + 3.9]
+      .flatMap(z => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, z < 0 ? 2.8 : 0.6, z)]));
     // Kolam dipaskan di ruang kosong antara panel atas dan log, apa pun rasio layarnya
     function fit() {
       const w = innerWidth, h = innerHeight;
@@ -129,7 +148,7 @@
         camera.updateMatrixWorld();
         camera.updateProjectionMatrix();
         box = new THREE.Box2();
-        for (const p of frame) {
+        for (const p of queueShown ? queueFrame : frame) {
           const v = p.clone().project(camera);
           box.expandByPoint(new THREE.Vector2((v.x + 1) / 2 * w, (1 - v.y) / 2 * h));
         }
@@ -204,11 +223,18 @@
       const a = (i / 48) * Math.PI * 2;
       box(scene, 0.35, 0.55, 0.35, '#000', Math.cos(a) * (POND_X + 0.35), 0, Math.sin(a) * (POND_Z + 0.35), env.post);
     }
-    // Pohon dan batu di sudut layar
-    for (const [x, z, s] of [[-10, -13, 1.4], [10, -12, 1.2], [-11, 2, 1], [11, 6, 1.1], [-10, 14, 1.3], [10, 15, 1], [0, -17, 1.5]]) {
-      box(scene, 0.6 * s, 2 * s, 0.6 * s, '#000', x, s, z, env.trunk);
-      box(scene, 2.6 * s, 1.4 * s, 2.6 * s, '#000', x, 2.6 * s, z, env.leaf);
-      box(scene, 1.6 * s, 1.1 * s, 1.6 * s, '#000', x, 3.8 * s, z, env.leaf2);
+    // Pohon di sudut layar; digeser ke luar saat jalur antrean muncul
+    const trees = [[-10, -13, 1.4], [10, -12, 1.2], [-11, 2, 1], [11, 6, 1.1], [-10, 14, 1.3], [10, 15, 1], [0, -17, 1.5]].map(([x, z, s]) => {
+      const tree = new THREE.Group();
+      box(tree, 0.6 * s, 2 * s, 0.6 * s, '#000', 0, s, 0, env.trunk);
+      box(tree, 2.6 * s, 1.4 * s, 2.6 * s, '#000', 0, 2.6 * s, 0, env.leaf);
+      box(tree, 1.6 * s, 1.1 * s, 1.6 * s, '#000', 0, 3.8 * s, 0, env.leaf2);
+      tree.position.set(x, 0, z);
+      scene.add(tree);
+      return { tree, x, z };
+    });
+    function placeTrees(wide) {
+      for (const { tree, x, z } of trees) tree.position.set(wide && x ? Math.sign(x) * 13.5 : x, 0, wide && !x ? -19 : z);
     }
     // Bayangan ikan berenang di bawah air
     const shadows = Array.from({ length: 14 }, (_, i) => {
@@ -280,7 +306,7 @@
     const anglers = new Map();  // id -> model di layar (hanya penghuni kolam yang tampil)
     let viewPond = 0;
     let highlight = new Set();  // id yang sedang disorot kamera
-    let settings = { joinLikes: 500, castLikes: 50, pondSize: 24, maxCasts: 10 };
+    let settings = { joinLikes: 500, castLikes: 50, pondSize: 24 };
     let pondSlots = [];
     const flying = [];          // ikan yang sedang melompat ke pemain
 
@@ -373,17 +399,255 @@
     const inPond = (pond) => (settings.maxPonds === 1 ? '' : `· Kolam ${pond + 1}`);
     function renderNext(names = nextNames) {
       nextNames = names;
-      $('next').textContent = line.total ? `⏳ Antre ${line.total} · giliran ${settings.turnMinutes} menit · ${short(line.next)}`
+      $('next').textContent = line.total ? `⏳ Antre ${line.total} · giliran ${settings.turnMinutes} menit · 🎁 ${settings.stepDiamonds} diamond = maju 1`
         : names.length ? 'Berikutnya: ' + short(names) : settings.maxPonds === 1 ? '' : 'Ketik !saya untuk menyorot karaktermu';
     }
-    function renderLine(info) { line = info; renderNext(); }
+    function renderLine(info) { line = info; renderNext(); renderQueue(); }
 
-    // Jawaban !saya untuk yang masih antre
+    // ---------- Antrean di jalur persegi: masuk lewat palang START, keluar ke kolam lewat palang END ----------
+    const queuers = new Map(); // id -> model
+    const SHOWN = 30, GAP = 3.3; // GAP: setengah lebar celah bawah tempat kedua palang
+    // Nomor 1 di dekat END (bawah kiri), lalu ke belakang: kiri, atas, kanan, sampai START (bawah kanan)
+    const corners = [[-GAP, LANE_Z], [-LANE_X, LANE_Z], [-LANE_X, -LANE_Z], [LANE_X, -LANE_Z], [LANE_X, LANE_Z], [GAP, LANE_Z]];
+    const segments = corners.slice(1).map(([x, z], i) => {
+      const [x0, z0] = corners[i];
+      return { x0, z0, dx: x - x0, dz: z - z0, len: Math.hypot(x - x0, z - z0) };
+    });
+    const LANE = segments.reduce((sum, seg) => sum + seg.len, 0);
+    const SPACE = LANE / SHOWN;
+    function laneAt(distance) {
+      let d = Math.max(0, Math.min(LANE, distance));
+      for (const seg of segments) {
+        if (d <= seg.len || seg === segments[segments.length - 1]) return { x: seg.x0 + seg.dx * d / seg.len, z: seg.z0 + seg.dz * d / seg.len };
+        d -= seg.len;
+      }
+    }
+
+    // Lantai jalur, pagar pembatas, dan kedua palang
+    const lane = new THREE.Group();
+    lane.visible = false;
+    scene.add(lane);
+    for (const { x0, z0, dx, dz, len } of segments) {
+      const flat = Math.abs(dx) > 0;
+      const cx = x0 + dx / 2, cz = z0 + dz / 2;
+      box(lane, flat ? len + 1.9 : 1.9, 0.1, flat ? 1.9 : len + 1.9, '#000', cx, -0.19, cz, env.deck);
+    }
+    for (const side of [-1, 1]) { // pagar dalam dan luar
+      const x = LANE_X + side * 0.95, z = LANE_Z + side * 0.95;
+      const rail = (x0, z0, x1, z1) => {
+        const len = Math.hypot(x1 - x0, z1 - z0);
+        box(lane, x0 === x1 ? 0.12 : len, 0.12, x0 === x1 ? len : 0.12, '#000', (x0 + x1) / 2, 0.45, (z0 + z1) / 2, env.rim);
+        const posts = Math.round(len / 2.4);
+        for (let i = 0; i <= posts; i++) box(lane, 0.2, 0.55, 0.2, '#000', x0 + (x1 - x0) * i / posts, 0.2, z0 + (z1 - z0) * i / posts, env.post);
+      };
+      rail(-x, -z, x, -z);
+      rail(-x, -z, -x, z);
+      rail(x, -z, x, z);
+      rail(-x, z, -GAP, z);
+      rail(GAP, z, x, z);
+    }
+    // Petak bernomor; angkanya di paruh depan supaya tidak tertutup karakter yang berdiri di atasnya
+    const tileGeometry = new THREE.PlaneGeometry(1.8, 1.8);
+    function numberTile(n) {
+      const art = Object.assign(document.createElement('canvas'), { width: 128, height: 128 });
+      const c = art.getContext('2d');
+      c.fillStyle = n === 1 ? '#ffd83d' : '#fff3d6';
+      c.fillRect(0, 0, 128, 128);
+      c.lineWidth = 10;
+      c.strokeStyle = '#6b4a2b';
+      c.strokeRect(5, 5, 118, 118);
+      c.fillStyle = '#3f2a14';
+      c.font = `bold ${n > 99 ? 50 : 66}px Fredoka, "Segoe UI", sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(String(n), 64, 91);
+      const map = new THREE.CanvasTexture(art);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      const tile = new THREE.Mesh(tileGeometry, new THREE.MeshBasicMaterial({ map }));
+      tile.rotation.x = -Math.PI / 2;
+      return tile;
+    }
+    for (let i = 0; i < SHOWN; i++) {
+      const tile = numberTile(i + 1), at = laneAt(i * SPACE);
+      tile.position.set(at.x, -0.12, at.z);
+      lane.add(tile);
+    }
+    const GATE_Z = LANE_Z + 2.1; // palang berdiri di depan jalur
+    const gates = [['END', -1.7, '#ef4444'], ['START', 1.7, '#22c55e']].map(([text, x, color]) => {
+      for (const side of [-1.2, 1.2]) box(lane, 0.24, 1.5, 0.24, '#f8fafc', x + side, 0.6, GATE_Z);
+      box(lane, 2.8, 0.95, 0.2, color, x, 1.3, GATE_Z);
+      const label = Object.assign(document.createElement('div'), { className: 'gate', textContent: text });
+      label.hidden = true;
+      $('tags').append(label);
+      return { x, label };
+    });
+    const queueMore = Object.assign(document.createElement('div'), { className: 'tagname antre bawah lagi' });
+    $('tags').append(queueMore);
+
+    function removeQueuer(id) {
+      const q = queuers.get(id);
+      scene.remove(q.g);
+      q.tag.remove();
+      queuers.delete(id);
+    }
+    function renderQueue() {
+      const list = (line.queue || []).slice(0, SHOWN);
+      const ids = new Set(list.map(p => p.id));
+      for (const id of [...queuers.keys()]) if (!ids.has(id)) removeQueuer(id);
+      list.forEach((p, i) => {
+        const target = i * SPACE;
+        let q = queuers.get(p.id);
+        let from = LANE, cutUntil = 0; // pendatang baru berjalan masuk dari START
+        if (q && q.rod !== p.rod) { from = q.s; cutUntil = q.cutUntil; removeQueuer(p.id); q = null; } // ganti pancingan
+        if (!q) {
+          const ch = buildCharacter(p.id, p.rod);
+          ch.arm.rotation.x = -1.2; // joran dipegang tegak
+          ch.g.scale.setScalar(0.95);
+          scene.add(ch.g);
+          const tag = document.createElement('div');
+          tag.className = 'tagname antre';
+          tag.append(document.createElement('b'));
+          $('tags').append(tag);
+          q = { ...ch, tag, rod: p.rod, s: from, cutUntil, phase: hash(p.id) % 10 };
+          queuers.set(p.id, q);
+        }
+        q.target = target;
+        q.tag.children[0].textContent = p.name;
+      });
+      lane.visible = list.length > 0;
+      for (const gate of gates) gate.label.hidden = !list.length;
+      queueMore.textContent = line.total > list.length ? `+${line.total - list.length} antre lagi` : '';
+      if (queueShown !== list.length > 0) {
+        queueShown = list.length > 0;
+        $('ui').classList.toggle('antre', queueShown);
+        placeTrees(queueShown);
+        fit();
+      }
+    }
+
+    // Maju menyusuri jalur; yang menyalip melompat lewat sisi luar
+    function animateQueue(t, dt) {
+      const now = performance.now();
+      for (const q of queuers.values()) {
+        q.s += (q.target - q.s) * Math.min(1, dt * 3);
+        const moving = Math.abs(q.target - q.s) > 0.15, cutting = now < q.cutUntil;
+        const at = laneAt(q.s), back = laneAt(q.s + 0.4), front = laneAt(q.s - 0.4);
+        // Keluar jalur ke sisi luar saat menyalip
+        const out = cutting ? 1.3 : 0;
+        const ox = Math.abs(at.x) >= LANE_X - 0.01 ? Math.sign(at.x) * out : 0, oz = ox ? 0 : Math.sign(at.z) * out;
+        q.g.position.set(at.x + ox, Math.abs(Math.sin(t * (moving || cutting ? 12 : 2) + q.phase)) * (cutting ? 0.9 : moving ? 0.3 : 0.05), at.z + oz - 0.3);
+        q.g.rotation.y = Math.atan2(front.x - back.x, front.z - back.z); // menghadap orang di depannya
+        const [x, y] = toScreen(tipWorld.set(q.g.position.x, 2.4, q.g.position.z));
+        q.tag.style.left = x + 'px';
+        q.tag.style.top = y + 'px';
+      }
+      for (const gate of gates) {
+        const [x, y] = toScreen(tipWorld.set(gate.x, 1.3, GATE_Z + 0.15));
+        gate.label.style.left = x + 'px';
+        gate.label.style.top = y + 'px';
+      }
+      if (queueMore.textContent) {
+        const [x, y] = toScreen(tipWorld.set(0, -0.1, GATE_Z + 0.9));
+        queueMore.style.left = x + 'px';
+        queueMore.style.top = y + 'px';
+      }
+    }
+
+    // ---------- Jawaban !saya untuk yang antre: kamera bulat yang menyorot karakternya di barisan ----------
+    const peekQueue = [];
+    let peek = null, peekRenderer = null;
+    const peekCam = new THREE.PerspectiveCamera(37, 1, 0.1, 80);
+    const STAGE_Z = 48; // potongan jalur di luar layar untuk yang nomornya belum tergambar
+    const marker = new THREE.Group();
+    box(marker, 0.28, 0.55, 0.28, '#ffd83d', 0, 0.45, 0);
+    box(marker, 0.7, 0.22, 0.28, '#ffd83d', 0, 0.1, 0);
+    box(marker, 0.4, 0.2, 0.28, '#ffd83d', 0, -0.1, 0);
+    box(marker, 0.16, 0.18, 0.28, '#ffd83d', 0, -0.28, 0);
+    marker.visible = false;
+    scene.add(marker);
+
+    // Belum ikut tergambar (di atas 30): buat potongan barisan dengan nomor aslinya
+    function buildStage(p) {
+      const group = new THREE.Group();
+      box(group, 11, 0.1, 1.9, '#000', 0, -0.19, 0, env.deck);
+      for (const side of [-0.95, 0.95]) box(group, 11, 0.12, 0.12, '#000', 0, 0.45, side, env.rim);
+      const tiles = [];
+      let model;
+      for (const step of [-1, 0, 1]) {
+        const n = p.position + step, x = -step * 2.15; // yang di depan ada di kanan
+        if (n < 1 || n > p.total) continue;
+        const tile = numberTile(n);
+        tile.position.set(x, -0.12, 0);
+        group.add(tile);
+        tiles.push(tile);
+        const c = buildCharacter(step ? `${p.id}:${step}` : p.id, step ? 0 : p.tier);
+        c.arm.rotation.x = -1.2;
+        c.g.position.set(x, 0, -0.3);
+        c.g.rotation.y = 0.6;
+        group.add(c.g);
+        if (!step) model = c.g;
+      }
+      group.position.z = STAGE_Z;
+      scene.add(group);
+      return { group, tiles, model };
+    }
+    function queuePeek(p) {
+      const i = peekQueue.findIndex(q => q.id === p.id);
+      if (i >= 0) peekQueue[i] = p;
+      else if (peekQueue.length < 6) peekQueue.push(p);
+      if (!peek) nextPeek();
+    }
+    function nextPeek() {
+      if (peek?.stage) {
+        scene.remove(peek.stage.group);
+        for (const tile of peek.stage.tiles) { tile.material.map.dispose(); tile.material.dispose(); }
+      }
+      peek = null;
+      marker.visible = false;
+      const p = peekQueue.shift();
+      const el = $('peek');
+      el.style.display = 'none';
+      if (!p) return;
+      const stage = queuers.has(p.id) ? null : buildStage(p);
+      const target = new THREE.Vector3();
+      el.querySelector('.nm').textContent = p.name;
+      el.querySelector('.no').textContent = p.position;
+      el.style.display = 'block';
+      peekRenderer ||= new THREE.WebGLRenderer({ canvas: $('peekView'), antialias: true, preserveDrawingBuffer: true });
+      peekRenderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      peekRenderer.setSize($('peekView').clientWidth, $('peekView').clientHeight, false);
+      peek = { id: p.id, stage, target, start: performance.now() };
+      setTimeout(nextPeek, 4500);
+    }
+    function animatePeek(now) {
+      if (!peek) return;
+      const model = peek.stage ? peek.stage.model : queuers.get(peek.id)?.g;
+      if (model) { // kalau sudah masuk kolam, kamera diam di tempat terakhirnya
+        model.getWorldPosition(peek.target);
+        peek.target.y = 0;
+      }
+      const t = (now - peek.start) / 1000;
+      const zoom = 1 + Math.max(0, 1 - t / 0.7) * 0.9; // mulai agak jauh lalu mendekat
+      marker.visible = !!model;
+      marker.position.set(peek.target.x, 3.25 + Math.sin(t * 6) * 0.15, peek.target.z);
+      marker.rotation.y = t * 3;
+      peekCam.position.set(peek.target.x, 6.2 * zoom, peek.target.z + 8 * zoom);
+      peekCam.lookAt(peek.target.x, 1.3, peek.target.z);
+      marker.visible = false; // di lingkaran sudah jelas; panah hanya untuk layar utama
+      peekRenderer.render(scene, peekCam);
+      marker.visible = !!model;
+    }
+
+    // Pengumuman menyalip atau upgrade saat antre
     function showPosition(p) {
+      if (!p.steps && !p.rod) return queuePeek(p); // jawaban !saya
       const el = document.createElement('div');
       el.className = 'panel spot';
       const rod = p.rod ? ` · 🎁 Pancingan ${RODS[p.rod].name}` : '';
-      el.textContent = `⏳ ${p.name.slice(0, 14)}: antrean ke-${p.position} · ±${p.minutes} menit${rod}`;
+      el.textContent = p.steps
+        ? `⏩ ${p.name.slice(0, 14)} maju ${p.steps} langkah, sekarang ke-${p.position}${rod}`
+        : `⏳ ${p.name.slice(0, 14)}: antrean ke-${p.position} · ±${p.minutes} menit${rod}`;
       $('spots').append(el);
       while ($('spots').children.length > 4) $('spots').firstChild.remove();
       setTimeout(() => el.remove(), 5000);
@@ -412,7 +676,8 @@
       fillPond();
       // Satu orang saja: dekati. Beberapa orang: tetap lebar supaya semua terlihat
       const only = shot.ids.length === 1 && anglers.get(shot.ids[0]);
-      if (only) focus = { point: only.g.position.clone().multiplyScalar(0.72).setY(1.2), until: performance.now() + Math.max(1500, shot.seconds * 1000 - 800) };
+      // Saat ada antrean, pendatang baru cukup diberi panah: mendekat akan memotong barisan
+      if (only && !(queueShown && shot.type === 'join')) focus = { point: only.g.position.clone().multiplyScalar(0.72).setY(1.2), until: performance.now() + Math.max(1500, shot.seconds * 1000 - 800) };
       else if (shot.type !== 'tour') focus = null;
       renderNext(shot.next || []);
     }
@@ -660,7 +925,9 @@
       players.clear();
       for (const p of snap.players) players.set(p.id, p);
       line = snap.line;
+      for (const id of [...queuers.keys()]) removeQueuer(id);
       applyCamera(snap.camera, true);
+      renderQueue();
       renderHow();
       renderPending(snap.pending);
       renderTop(snap.top);
@@ -695,7 +962,11 @@
     socket.on('fish:camera', (shot) => applyCamera(shot));
     socket.on('fish:next', renderNext);
     socket.on('fish:line', renderLine);
-    socket.on('fish:position', showPosition);
+    socket.on('fish:position', (p) => {
+      const q = p.steps && queuers.get(p.id);
+      if (q) q.cutUntil = performance.now() + 2000;
+      showPosition(p);
+    });
     socket.on('fish:leave', ({ id }) => { players.delete(id); removeAngler(id); fillPond(); });
     socket.on('fish:update', (p) => { players.set(p.id, p); updateTag(p.id); });
     socket.on('fish:cast', (p) => {
@@ -734,7 +1005,7 @@
       fish.scale.setScalar(0.8 + entry.fish.size * 0.35 + rank(entry.fish) * 0.13);
       scene.add(fish);
       flying.push({ fish, from: a.target.clone(), to: a.g.position.clone().setY(3.3), t: 0, entry, special });
-      if (special && !focus) focus = { point: a.g.position.clone().lerp(a.target, 0.3).setY(1.2), until: performance.now() + 1900 };
+      if (special && !focus && (!queueShown || rank(entry.fish) >= 5)) focus = { point: a.g.position.clone().lerp(a.target, 0.3).setY(1.2), until: performance.now() + 1900 };
     });
     socket.on('fish:pending', renderPending);
     socket.on('fish:reset', loadSnapshot);
@@ -811,6 +1082,8 @@
         }
       }
 
+      animateQueue(t, dt);
+
       for (let i = drops.length - 1; i >= 0; i--) {
         const d = drops[i];
         d.life -= dt;
@@ -837,6 +1110,7 @@
 
       animateShow(now);
       animateWelcome(now);
+      animatePeek(now);
 
       renderer.render(scene, camera);
     });
