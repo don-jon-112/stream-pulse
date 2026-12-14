@@ -105,6 +105,8 @@
           <label class="field">Jeda antar kartu ikan langka (detik)<input class="input" type="number" name="cardGapSeconds" min="0" max="300"></label>
           <label class="field">Jeda !saya per orang (detik)<input class="input" type="number" name="sayaCooldown" min="0" max="600"></label>
           <label class="field">Sorotan upgrade pancingan (detik)<input class="input" type="number" name="upgradeSeconds" min="4" max="30"></label>
+          <label class="field">Volume musik latar (0–100)<input class="input" type="number" name="musicVolume" min="0" max="100"></label>
+          <label class="field">Volume efek suara (0–100)<input class="input" type="number" name="sfxVolume" min="0" max="100"></label>
           <label class="field">Diamond untuk Pancingan Fiber<input class="input" type="number" name="fiberDiamonds" min="1"></label>
           <label class="field">Diamond untuk Pancingan Emas<input class="input" type="number" name="goldDiamonds" min="1"></label>
           <label class="field">Diamond untuk Pancingan Legendaris<input class="input" type="number" name="legendDiamonds" min="1"></label>
@@ -175,7 +177,7 @@
         if ($('url').value !== url) {
           $('url').value = url;
           $('btnOpen').href = url;
-          $('preview').src = url;
+          $('preview').src = url + '&mute=1';
         }
         if (!settingsLoaded) {
           for (const [name, value] of Object.entries(s.settings)) $('form').elements[name].value = value;
@@ -190,7 +192,7 @@
         settingsLoaded = false;
         await run(api('config', Object.fromEntries(new FormData(e.target))));
         $('saved').textContent = 'Tersimpan. Muat ulang overlay agar tampilannya ikut.';
-        $('preview').src = $('url').value;
+        $('preview').src = $('url').value + '&mute=1';
       });
       $('btnCopy').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText($('url').value); $('btnCopy').textContent = 'Tersalin ✓'; }

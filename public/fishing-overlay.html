@@ -89,6 +89,9 @@
     .tagname.antre b { max-width: 4.8em; }
     .gate { position: absolute; white-space: nowrap; transform: translate(-50%, -50%); font-weight: 700; font-size: 0.9em; text-shadow: 0 0.08em 0.2em #000; }
     .tagname.lagi { transform: translate(-50%, 0); font-weight: 700; font-size: 0.95em; color: #ffe27a; }
+    .bye { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; text-align: center; line-height: 1.2; padding: 0.2em 0.7em; border-radius: 0.8em; background: #fff; color: #14304a; border: 0.15em solid #4ade80; animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); z-index: 2; }
+    .bye b { display: block; font-size: 0.95em; }
+    .bye span { font-size: 0.8em; font-weight: 600; color: #15803d; }
     .float { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 1.05em; white-space: nowrap; text-shadow: 0 0.08em 0.3em #000, 0 0 0.25em #000; animation: naik 2.4s forwards; }
     @keyframes naik { 0% { opacity: 0; margin-top: 1em; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; margin-top: -3em; } }
     #msg { position: absolute; left: 10%; right: 10%; top: 45%; padding: 1em; text-align: center; display: none; }
@@ -120,9 +123,16 @@
   <script type="module">
     import * as THREE from '/vendor/three/three.module.js';
     import { buildCatch } from '/js/fishing-models.js';
+    import { createFx } from '/js/fishing-fx.js';
+    import { createAudio } from '/js/fishing-audio.js';
 
     const $ = (id) => document.getElementById(id);
-    const key = new URLSearchParams(location.search).get('key') || '';
+    const params = new URLSearchParams(location.search);
+    const key = params.get('key') || '';
+    // ?mute=1 dipakai preview di halaman pengaturan supaya tidak ikut bersuara
+    const audio = params.has('mute') ? null : createAudio();
+    const sound = (name, arg) => audio?.play(name, arg);
+    const applyVolumes = () => audio?.setVolumes(settings.musicVolume ?? 35, settings.sfxVolume ?? 60);
 
     // ---------- Dunia ----------
     const screenSize = { w: 0, h: 0 }; // ukuran layar 9:16 di dalam jendela
@@ -246,6 +256,7 @@
       sun.intensity = theme.sun[1];
     }
     setTheme(0);
+    const fx = createFx(scene, POND_X, POND_Z);
     disc(60, 60, -0.3, '#000', env.ground);
     disc(POND_X + 2.6, POND_Z + 2.6, -0.2, '#000', env.deck);
     disc(POND_X + 0.35, POND_Z + 0.35, -0.12, '#000', env.rim);
@@ -509,18 +520,95 @@
       if (a.hooked) scene.remove(a.hooked.g);
       a.hooked = null;
     }
-    // Keluar kolam: berjalan ke pintu dulu, baru menghilang
-    function walkOut(id) {
+    // Ember berisi ikan, dijinjing tangan kiri saat pulang
+    function addBucket(c, count) {
+      const bucket = new THREE.Group();
+      bucket.position.set(-0.04, -0.82, 0.1);
+      box(bucket, 0.52, 0.42, 0.48, '#2563eb');
+      box(bucket, 0.6, 0.08, 0.56, '#93c5fd', 0, 0.23, 0);
+      for (let i = 0; i < Math.min(3, count); i++) { // ekor ikan menyembul
+        const tail = new THREE.Group();
+        tail.position.set(-0.13 + i * 0.13, 0.36, 0);
+        tail.rotation.z = (i - 1) * 0.35;
+        box(tail, 0.1, 0.26, 0.09, ['#f97316', '#94a3b8', '#facc15'][i]);
+        box(tail, 0.24, 0.1, 0.09, ['#f97316', '#94a3b8', '#facc15'][i], 0, 0.17, 0);
+        bucket.add(tail);
+      }
+      c.armL.add(bucket);
+    }
+    // Selesai memancing: berdiri, bersorak sambil melambai, lalu pulang menenteng ikan
+    const BYE_MS = 1900;
+    function walkOut(id, info = {}) {
       const a = anglers.get(id);
       if (!a) return;
       const angle = pondSlots[a.slot]?.angle ?? Math.PI / 2;
-      const path = [...deckPath(angle, Math.PI / 2), new THREE.Vector3(0, 0, POND_Z + 3.4)];
+      const name = players.get(id)?.name || a.tag.children[0].textContent;
       const g = a.g;
       removeAngler(id);
-      a.arm.rotation.x = -1.2;
-      a.g.rotation.x = 0;
+      if (info.silent) return;
+      // Mundur selangkah supaya tidak menumpuk dengan pemancing berikutnya di kursi yang sama
+      const seat = seatPoint(angle), back = seat.clone().multiplyScalar(1.1);
+      g.position.copy(seat);
+      g.scale.setScalar(1.12);
+      a.g.rotation.set(0, 0, 0); // menghadap penonton
+      walkPose(a, 0, 0);
       scene.add(g);
-      leavers.push({ c: a, walk: makeWalk(path) });
+      const bubble = Object.assign(document.createElement('div'), { className: 'bye' });
+      bubble.append(
+        Object.assign(document.createElement('b'), { textContent: `👋 ${name.slice(0, 14)}` }),
+        Object.assign(document.createElement('span'), { textContent: info.fish ? `🐟 ${info.fish} ikan · +${info.points} poin` : 'sampai jumpa!' })
+      );
+      if (leavers.filter(l => l.bubble.isConnected).length < 3) $('tags').append(bubble);
+      const path = [back, ...deckPath(angle, Math.PI / 2), new THREE.Vector3(0, 0, POND_Z + (queueShown ? 3.4 : 2.1))];
+      leavers.push({ c: a, bubble, seat, back, fish: info.fish || 0, start: performance.now() + Math.min(12, leavers.filter(l => !l.walking).length) * 220, walk: makeWalk(path) });
+      fx.burst(seat.clone().setY(2.6), { amount: 16, palette: ['#ffd83d', '#ffffff', '#4ade80'], power: 3.4, size: 0.16 });
+      fx.ripple(seat, 1.6, '#ffd83d', 0, 0.12);
+      sound('bye');
+    }
+    function removeLeaver(i) {
+      scene.remove(leavers[i].c.g);
+      leavers[i].bubble.remove();
+      leavers.splice(i, 1);
+    }
+    function animateLeavers(now, t, dt) {
+      for (let i = leavers.length - 1; i >= 0; i--) {
+        const l = leavers[i], { c } = l;
+        const age = Math.max(0, now - l.start);
+        if (age < BYE_MS) { // bersorak di tempat
+          c.g.position.lerpVectors(l.seat, l.back, Math.min(1, age / 350));
+          c.g.position.y = Math.abs(Math.sin(age / 1000 * Math.PI * 2)) * 0.75;
+          c.arm.rotation.x = -1.5;
+          c.armL.rotation.set(-2.7, 0, Math.sin(t * 14) * 0.5);
+        } else {
+          if (!l.walking) {
+            l.walking = true;
+            l.bubble.remove(); // nama hanya selama pamitan
+            c.armL.rotation.set(0, 0, 0);
+            c.arm.rotation.x = -1.2;
+            if (l.fish) addBucket(c, l.fish);
+          }
+          if (!l.done) {
+            l.done = stepWalk(c.g, l.walk, dt * 0.8);
+            c.g.position.y += Math.abs(Math.sin(t * 11)) * 0.09;
+            walkPose(c, t, 1);
+            c.armL.rotation.x *= 0.3; // tangan yang menjinjing ember tidak banyak berayun
+          } else { // sampai di pintu: mengecil lalu lenyap dalam kepulan asap
+            l.shrink = (l.shrink || 0) + dt / 0.3;
+            c.g.scale.setScalar(1.12 * Math.max(0.01, 1 - l.shrink));
+            if (l.shrink >= 1) {
+              const at = c.g.position.clone().setY(1);
+              fx.burst(at, { amount: 18, palette: ['#ffffff', '#e2e8f0', '#cbd5e1'], power: 1.8, gravity: -1.5, life: 0.8, size: 0.34, lift: 0.5 });
+              fx.burst(at, { amount: 8, palette: ['#ffd83d'], power: 3.5, size: 0.14 });
+              removeLeaver(i);
+              continue;
+            }
+          }
+        }
+        if (!l.bubble.isConnected) continue;
+        const [x, y] = toScreen(tipWorld.copy(c.g.position).setY(c.g.position.y + 3));
+        l.bubble.style.left = Math.min(screenSize.w * 0.84, Math.max(screenSize.w * 0.16, x)) + 'px';
+        l.bubble.style.top = y + 'px';
+      }
     }
 
     function removeAngler(id) {
@@ -1009,6 +1097,7 @@
       }));
       el.style.display = 'block';
       boardOpen = true;
+      sound('board');
       setTimeout(() => { el.style.display = 'none'; boardOpen = false; }, 8000);
     }
     setInterval(() => {
@@ -1148,6 +1237,8 @@
     // ---------- Server ----------
     function loadSnapshot(snap) {
       settings = snap.settings;
+      applyVolumes();
+      while (leavers.length) removeLeaver(0);
       pondSlots = makeSlots(settings.pondSize);
       for (const id of [...anglers.keys()]) removeAngler(id);
       players.clear();
@@ -1188,6 +1279,7 @@
       } else {      // pendatang baru jatuh dari atas, ditandai panah sebentar
         a.drop = performance.now();
         a.newUntil = a.drop + 3500;
+        sound('join');
         a.g.position.y = DROP_HEIGHT;
         applyHighlight();
         setTimeout(applyHighlight, 3600);
@@ -1200,7 +1292,9 @@
         setRod(a.rod, a.tip, p.rod);
         a.happy = performance.now();
         splash(a.g.position, 26, 4.5);
+        fx.beam(a.g.position, (RODS[p.rod] || RODS[0]).color);
       }
+      sound('upgrade');
       updateTag(p.id);
       queueUpgrade(p);
     });
@@ -1212,12 +1306,13 @@
       if (q) q.cutUntil = performance.now() + 2000;
       showPosition(p);
     });
-    socket.on('fish:leave', ({ id }) => { players.delete(id); walkOut(id); fillPond(); });
+    socket.on('fish:leave', (p) => { walkOut(p.id, p); players.delete(p.id); fillPond(); });
+    socket.on('fish:settings', (next) => { settings = next; applyVolumes(); renderHow(); renderNext(); });
     socket.on('fish:update', (p) => { players.set(p.id, p); updateTag(p.id); });
     socket.on('fish:cast', (p) => {
       players.set(p.id, p);
       const a = anglers.get(p.id);
-      if (a) a.cast = 0.001;
+      if (a) { a.cast = 0.001; a.wet = false; sound('cast'); }
       updateTag(p.id);
     });
     socket.on('fish:bite', ({ id }) => {
@@ -1239,6 +1334,8 @@
       a.bang = Object.assign(document.createElement('div'), { className: 'bang', textContent: '!' });
       $('tags').append(a.bang);
       splash(a.target, 8, 2.6);
+      fx.ripple(a.target, 1.2);
+      sound('bite');
     });
     socket.on('fish:catch', (entry) => {
       players.set(entry.playerId, entry.player);
@@ -1247,6 +1344,7 @@
       bumpTop(entry.name, entry.player);
       const special = rank(entry.fish) >= 3;
       const a = anglers.get(entry.playerId);
+      sound(entry.fish.rarity === 'junk' ? 'junk' : 'catch', rank(entry.fish));
       updateTag(entry.playerId);
       // Dari kolam lain hanya Legenda dan Mitos yang dipamerkan
       if (!a) { if (rank(entry.fish) >= 5) queueShow(entry); return; }
@@ -1257,6 +1355,9 @@
       dropHooked(a);
       a.happy = performance.now();
       splash(a.target, special ? 34 : 18, special ? 5 : 3.6);
+      fx.ripple(a.target, 1.5);
+      fx.ripple(a.target, 2.2, '#ffffff', 0.2);
+      if (special) fx.beam(a.g.position, entry.fish.rarityColor, 2.4);
       const fish = buildCatch(entry.fish.id);
       fish.scale.setScalar(0.8 + entry.fish.size * 0.35 + rank(entry.fish) * 0.13);
       scene.add(fish);
@@ -1360,6 +1461,12 @@
           const k = Math.min(1, (a.cast - 0.45) / 0.55);
           a.bobber.position.lerpVectors(tipWorld, a.target, k);
           a.bobber.position.y += Math.sin(k * Math.PI) * 2 + (k >= 1 ? Math.sin(t * 4 + a.phase) * 0.07 : 0);
+          if (k >= 1 && !a.wet && !a.bite) { // pelampung menyentuh air
+            a.wet = true;
+            fx.ripple(a.target, 0.9);
+            fx.burst(a.target, { amount: 5, palette: ['#e0f7ff'], power: 1.8, size: 0.1 });
+            sound('plop');
+          }
           if (a.bite) {
             // Pelampung terseret mendekat sambil meronta ke kiri-kanan
             const near = Math.min(1, (now - a.bite) / 2300) * 0.6;
@@ -1392,13 +1499,8 @@
         }
       }
 
-      for (let i = leavers.length - 1; i >= 0; i--) {
-        const { c, walk } = leavers[i];
-        const gone = stepWalk(c.g, walk, dt);
-        c.g.position.y += Math.abs(Math.sin(t * 11)) * 0.09;
-        walkPose(c, t, 1);
-        if (gone) { scene.remove(c.g); leavers.splice(i, 1); }
-      }
+      animateLeavers(now, t, dt);
+      fx.update(t, dt, theme);
 
       animateQueue(t, dt);
 

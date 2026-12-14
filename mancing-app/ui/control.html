@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mancing Bareng</title>
+  <style>
+    :root { --bg: #0f1726; --card: #18233a; --soft: #22304d; --line: #30415f; --ink: #eef3fb; --dim: #9fb0cc; --accent: #2f8fe0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font: 14px/1.5 'Segoe UI', system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; }
+    section, details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+    h2, summary { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+    summary { cursor: pointer; margin: 0; }
+    details[open] summary { margin-bottom: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hint { font-size: 12px; color: var(--dim); margin: 8px 0 0; }
+    input { font: inherit; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+    button { font: inherit; font-weight: 600; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); }
+    button.big { width: 100%; padding: 12px; font-size: 16px; }
+    .grow { flex: 1; min-width: 180px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+    .stat { background: var(--soft); border-radius: 10px; padding: 8px 10px; font-size: 11px; color: var(--dim); text-transform: uppercase; font-weight: 700; }
+    .stat b { display: block; font-size: 20px; color: var(--ink); }
+    .field { display: grid; grid-template-columns: 1fr 110px; gap: 10px; align-items: center; margin-bottom: 8px; }
+    #gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .fish-card { background: var(--soft); border: 2px solid var(--c); padding: 6px; }
+    .fish-card img { width: 100%; aspect-ratio: 4 / 3; display: block; }
+    .fish-card b, .fish-card small { display: block; font-size: 12px; }
+    .fish-card small { color: var(--c); }
+  </style>
+</head>
+<body>
+<main>
+  <section>
+    <h2>🎣 Sambungan TikTok LIVE</h2>
+    <form id="userForm" class="row">
+      <input id="username" class="grow" placeholder="Username TikTok, misal joo_nathan" autocomplete="off">
+      <button type="submit" class="primary">Simpan &amp; sambungkan</button>
+    </form>
+    <p class="hint" id="status">Memuat...</p>
+  </section>
+
+  <section>
+    <button type="button" id="btnGame" class="primary big">🎮 Buka game</button>
+    <p class="hint">Di OBS: tambah <b>Window Capture</b>, pilih jendela <b>Mancing Bareng - Game</b>, lalu tekan Ctrl+F. TikTok tersambung selama game terbuka.</p>
+    <div class="row" style="margin-top:8px;">
+      <input id="url" class="grow" readonly>
+      <button type="button" id="btnCopy">Salin URL</button>
+    </div>
+    <p class="hint">Alternatif: tempel URL ini sebagai Browser Source 1080 × 1920 (tanpa membuka jendela game).</p>
+  </section>
+
+  <section>
+    <div class="stats">
+      <div class="stat">Memancing<b id="sActive">0</b></div>
+      <div class="stat">Antre<b id="sQueued">0</b></div>
+      <div class="stat">Mau join<b id="sWaiting">0</b></div>
+      <div class="stat">Pernah main<b id="sPlayers">0</b></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>🔊 Suara</h2>
+    <label class="field">Musik latar<input type="range" id="musicVolume" min="0" max="100"></label>
+    <label class="field">Efek suara<input type="range" id="sfxVolume" min="0" max="100"></label>
+    <p class="hint">Suara keluar dari jendela game. Window Capture tidak membawa suara: di OBS tambahkan juga <b>Application Audio Capture</b> dan pilih Mancing Bareng.</p>
+  </section>
+
+  <details>
+    <summary>⚙️ Aturan main</summary>
+    <form id="form">
+      <label class="field">Like untuk join<input type="number" name="joinLikes" min="1"></label>
+      <label class="field">Like untuk 1 lemparan<input type="number" name="castLikes" min="1"></label>
+      <label class="field">Lama giliran kalau ada antrean (menit)<input type="number" name="turnMinutes" min="1" max="60"></label>
+      <label class="field">Keluar kolam setelah tidak aktif (menit)<input type="number" name="idleMinutes" min="1" max="120"></label>
+      <label class="field">Pemancing per kolam<input type="number" name="pondSize" min="4" max="30"></label>
+      <label class="field">Jumlah kolam maksimal (1 = pakai antrean)<input type="number" name="maxPonds" min="1" max="100"></label>
+      <label class="field">Papan juara muncul tiap (menit, 0 = mati)<input type="number" name="boardMinutes" min="0" max="60"></label>
+      <label class="field">Diamond untuk maju 1 langkah di antrean<input type="number" name="stepDiamonds" min="1"></label>
+      <label class="field">Like untuk antre lagi setelah giliran<input type="number" name="requeueLikes" min="1"></label>
+      <label class="field">Kamera keliling per kolam (detik)<input type="number" name="tourSeconds" min="4" max="60"></label>
+      <label class="field">Sorotan !saya (detik)<input type="number" name="sayaSeconds" min="4" max="30"></label>
+      <label class="field">Sorotan pendatang baru (detik)<input type="number" name="joinSeconds" min="4" max="30"></label>
+      <label class="field">Sorotan ikan legenda/mitos (detik)<input type="number" name="legendSeconds" min="4" max="30"></label>
+      <label class="field">Jeda antar kartu ikan langka (detik)<input type="number" name="cardGapSeconds" min="0" max="300"></label>
+      <label class="field">Jeda !saya per orang (detik)<input type="number" name="sayaCooldown" min="0" max="600"></label>
+      <label class="field">Sorotan upgrade pancingan (detik)<input type="number" name="upgradeSeconds" min="4" max="30"></label>
+      <label class="field">Diamond untuk Pancingan Fiber<input type="number" name="fiberDiamonds" min="1"></label>
+      <label class="field">Diamond untuk Pancingan Emas<input type="number" name="goldDiamonds" min="1"></label>
+      <label class="field">Diamond untuk Pancingan Legendaris<input type="number" name="legendDiamonds" min="1"></label>
+      <div class="row">
+        <button type="submit" class="primary">Simpan</button>
+        <span class="hint" id="saved" style="margin:0;"></span>
+      </div>
+    </form>
+  </details>
+
+  <details>
+    <summary>🤖 Coba tanpa live</summary>
+    <div class="row">
+      <button type="button" data-sim="join">+1 pemancing</button>
+      <button type="button" data-sim="crowd">+12 pemancing</button>
+      <button type="button" data-sim="crowd100">+100 pemancing</button>
+      <button type="button" data-sim="saya">3 bot ketik !saya</button>
+      <button type="button" data-sim="gift">🎁 Bot kirim gift</button>
+      <button type="button" data-sim="board">🏆 Papan juara</button>
+      <button type="button" data-sim="cut">⏩ Bot antre menyalip</button>
+      <button type="button" data-sim="half">Like setengah jalan</button>
+      <button type="button" data-sim="like">Semua bot kirim like</button>
+      <button type="button" data-sim="catch">✨ Dapat ikan langka</button>
+      <button type="button" data-sim="clear">Hapus semua bot</button>
+    </div>
+    <p class="hint">Pemain simulasi tidak disimpan.</p>
+  </details>
+
+  <details id="fishBox">
+    <summary>🐟 Koleksi ikan</summary>
+    <div id="gallery"></div>
+    <p class="hint">Klik salah satu untuk mencoba adegannya di jendela game (memakai pemain simulasi).</p>
+  </details>
+
+  <details>
+    <summary>💾 Data</summary>
+    <div class="row">
+      <button type="button" id="btnBackup">Cadangkan</button>
+      <button type="button" id="btnRestore">Pulihkan / impor</button>
+    </div>
+    <p class="hint" id="dataMessage">Data tersimpan di komputer ini. Cadangan harian dibuat otomatis saat aplikasi dibuka (7 hari terakhir).</p>
+  </details>
+</main>
+
+<script type="module">
+  import * as THREE from '/vendor/three/three.module.js';
+  import { buildCatch } from '/js/fishing-models.js';
+
+  const $ = (id) => document.getElementById(id);
+  const token = location.hash.slice(1);
+  let loaded = false;
+
+  async function request(path, body) {
+    const res = await fetch(path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'x-user-token': token, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Gagal (' + res.status + ')');
+    return data;
+  }
+  const api = (path, body) => request('/api/fishing/' + path, body);
+
+  function show(s) {
+    $('sActive').textContent = s.active;
+    $('sQueued').textContent = s.queued;
+    $('sWaiting').textContent = s.waiting;
+    $('sPlayers').textContent = s.players;
+    $('url').value = location.origin + '/fishing-overlay?key=' + s.key;
+    $('status').textContent = !s.tiktok ? 'Isi username TikTok Anda dulu.'
+      : !s.overlays ? `@${s.tiktok} tersimpan. Buka game untuk menyambung.`
+      : `@${s.tiktok}: ${s.tiktokStatus.replace("'Segarkan Koneksi'", "'Simpan & sambungkan'")}`;
+    if (!loaded) {
+      $('username').value = s.tiktok;
+      for (const [name, value] of Object.entries(s.settings)) ($('form').elements[name] || $(name)).value = value;
+      loaded = true;
+    }
+  }
+
+  const fail = (e) => { $('status').textContent = e.message; };
+  const run = (promise) => promise.then(show).catch(fail);
+  const refresh = () => run(api('config'));
+
+  $('userForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const { username } = await request('/app/username', { username: $('username').value });
+      $('username').value = username;
+      const s = await api('config');
+      show(s);
+      if (username && s.overlays) show(await api('reconnect', {}));
+    } catch (error) { fail(error); }
+  });
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loaded = false;
+    await run(api('config', Object.fromEntries(new FormData(e.target))));
+    $('saved').textContent = 'Tersimpan.';
+  });
+
+  for (const id of ['musicVolume', 'sfxVolume']) $(id).addEventListener('change', () => run(api('config', { [id]: $(id).value })));
+  $('btnGame').addEventListener('click', () => { if ($('url').value) window.open($('url').value, '_blank'); });
+  $('btnCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('url').value); $('btnCopy').textContent = 'Tersalin ✓'; }
+    catch (_) { $('url').select(); }
+    setTimeout(() => { $('btnCopy').textContent = 'Salin URL'; }, 1500);
+  });
+  document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', () => run(api('simulate', { action: b.dataset.sim }))));
+  for (const [button, action] of [['btnBackup', 'backup'], ['btnRestore', 'restore']]) {
+    $(button).addEventListener('click', async () => {
+      try {
+        const { message } = await request('/app/' + action, {});
+        if (message) $('dataMessage').textContent = message;
+      } catch (error) { fail(error); }
+    });
+  }
+
+  refresh();
+  setInterval(refresh, 3000);
+
+  // Gambar koleksi ikan baru dibuat saat bagiannya dibuka, supaya aplikasi ringan
+  let drawn = false;
+  $('fishBox').addEventListener('toggle', async () => {
+    if (drawn || !$('fishBox').open) return;
+    drawn = true;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(320, 240);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight('#ffffff', '#56708f', 2));
+    const light = new THREE.DirectionalLight('#fff3d6', 1.8);
+    light.position.set(3, 4, 5);
+    scene.add(light);
+    const camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 50);
+    camera.position.set(0, 0.3, 3.7);
+    camera.lookAt(0, 0, 0);
+    for (const c of await api('catches')) {
+      const model = buildCatch(c.id);
+      model.rotation.y = -0.45;
+      scene.add(model);
+      renderer.render(scene, camera);
+      scene.remove(model);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'fish-card';
+      card.style.setProperty('--c', c.color);
+      card.append(
+        Object.assign(document.createElement('img'), { src: renderer.domElement.toDataURL(), alt: c.name }),
+        Object.assign(document.createElement('b'), { textContent: c.name }),
+        Object.assign(document.createElement('small'), { textContent: c.label })
+      );
+      card.addEventListener('click', () => run(api('simulate', { action: 'catch', fish: c.id })));
+      $('gallery').append(card);
+    }
+    renderer.dispose();
+    renderer.forceContextLoss();
+  });
+</script>
+</body>
+</html>

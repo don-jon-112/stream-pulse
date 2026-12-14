@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Tray, Menu, nativeImage, shell, ipcMain, globalShortcut } from 'electron';
+import { app, BrowserWindow, Tray, Menu, nativeImage, shell, ipcMain, globalShortcut, screen } from 'electron';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -34,6 +34,8 @@ app.commandLine.appendSwitch('mute-audio');
 
 let mainWindow = null;
 let overlayWindow = null;
+let gameWindow = null;
+const GAME_TITLE = 'Mancing Bareng - Game';
 let isOverlayLocked = false;
 let tray = null;
 let isQuitting = false;
@@ -67,10 +69,9 @@ function createWindow() {
   // Mute audio di level browser webContents
   mainWindow.webContents.setAudioMuted(true);
 
-  // Bersihkan cache storage Electron agar selalu memuat versi bersih terbaru
+  // Bersihkan cache agar selalu memuat versi terbaru (penyimpanan dibiarkan supaya tetap login)
   try {
     mainWindow.webContents.session.clearCache();
-    mainWindow.webContents.session.clearStorageData();
   } catch (_) {}
 
   // Load the web app
@@ -83,6 +84,10 @@ function createWindow() {
 
   // Open external links in default browser, but open HUD overlay in Electron's transparent window
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith(`${APP_URL}/fishing-overlay?`)) {
+      createGameWindow(url);
+      return { action: 'deny' };
+    }
     if (url.includes('/in-game-overlay') || url.includes('/hud') || url.includes('/game-overlay')) {
       createOverlayWindow();
       return { action: 'deny' };
@@ -98,6 +103,45 @@ function createWindow() {
     app.quit();
     process.exit(0);
   });
+}
+
+// Jendela game vertikal (9:16) untuk ditangkap OBS / TikTok LIVE Studio lewat Window Capture
+function createGameWindow(url) {
+  if (gameWindow && !gameWindow.isDestroyed()) {
+    if (gameWindow.webContents.getURL() !== url) gameWindow.loadURL(url);
+    gameWindow.show();
+    gameWindow.focus();
+    return;
+  }
+
+  // Setinggi mungkin di layar ini, supaya hasil tangkapan setajam mungkin
+  const frameAllowance = 40;
+  const height = Math.min(screen.getPrimaryDisplay().workAreaSize.height - frameAllowance, 1920);
+
+  gameWindow = new BrowserWindow({
+    width: Math.round(height * 9 / 16),
+    height,
+    useContentSize: true,
+    minimizable: false,              // jendela yang di-minimize tidak bisa ditangkap
+    fullscreenable: false,
+    backgroundColor: '#0b1622',
+    title: GAME_TITLE,
+    icon: path.join(__dirname, '..', 'public', 'icons', 'icon-512.png'),
+    autoHideMenuBar: true,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      spellcheck: false,
+      devTools: false,
+      backgroundThrottling: false    // tetap bergerak walau tertutup jendela lain
+    }
+  });
+
+  gameWindow.setAspectRatio(9 / 16);
+  // Judul tetap, supaya OBS selalu menemukan jendela yang sama
+  gameWindow.on('page-title-updated', (event) => event.preventDefault());
+  gameWindow.on('closed', () => { gameWindow = null; });
+  gameWindow.loadURL(url);
 }
 
 function createOverlayWindow() {
