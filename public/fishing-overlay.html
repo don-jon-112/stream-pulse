@@ -70,7 +70,7 @@
     .tagname.antre { font-size: 0.68em; }
     .tagname.antre.bawah { transform: translate(-50%, 0); }
     .tagname.antre b { max-width: 4.8em; }
-    .gate { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 0.9em; text-shadow: 0 0.08em 0.2em #000; }
+    .gate { position: absolute; white-space: nowrap; transform: translate(-50%, -50%); font-weight: 700; font-size: 0.9em; text-shadow: 0 0.08em 0.2em #000; }
     .tagname.lagi { transform: translate(-50%, 0); font-weight: 700; font-size: 0.95em; color: #ffe27a; }
     .float { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 1.05em; white-space: nowrap; text-shadow: 0 0.08em 0.3em #000, 0 0 0.25em #000; animation: naik 2.4s forwards; }
     @keyframes naik { 0% { opacity: 0; margin-top: 1em; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; margin-top: -3em; } }
@@ -124,6 +124,8 @@
     const POND_X = 6, POND_Z = 10.5;
     const LANE_X = POND_X + 3.6, LANE_Z = POND_Z + 3.7; // jalur antrean persegi di luar dermaga oval
     let queueShown = false;
+    const SHOP_Z = -16.4, SHOP_Z_QUEUE = -18.4; // deretan toko di atas kolam
+    const shopFrame = (z) => [-8.4, 8.4].map(x => new THREE.Vector3(x, 4.6, z - 0.9)); // atapnya ikut harus terlihat
     // Titik-titik tepi kolam beserta tinggi karakter dan namanya, yang harus selalu terlihat
     const frame = [];
     for (let i = 0; i < 32; i++) {
@@ -131,8 +133,10 @@
       frame.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 3.4, z));
     }
     // Saat ada antrean, seluruh jalur perseginya yang dipaskan ke layar
-    const queueFrame = [-LANE_X - 1.1, LANE_X + 1.1].flatMap(x => [-LANE_Z - 1, LANE_Z + 3.9]
+    const queueFrame = [-LANE_X - 1.1, LANE_X + 1.1].flatMap(x => [-LANE_Z - 1, LANE_Z + 4.9]
       .flatMap(z => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, z < 0 ? 2.8 : 0.6, z)]));
+    frame.push(...shopFrame(SHOP_Z));
+    queueFrame.push(...shopFrame(SHOP_Z_QUEUE));
     // Kolam dipaskan di ruang kosong antara panel atas dan log, apa pun rasio layarnya
     function fit() {
       const w = innerWidth, h = innerHeight;
@@ -224,7 +228,7 @@
       box(scene, 0.35, 0.55, 0.35, '#000', Math.cos(a) * (POND_X + 0.35), 0, Math.sin(a) * (POND_Z + 0.35), env.post);
     }
     // Pohon di sudut layar; digeser ke luar saat jalur antrean muncul
-    const trees = [[-10, -13, 1.4], [10, -12, 1.2], [-11, 2, 1], [11, 6, 1.1], [-10, 14, 1.3], [10, 15, 1], [0, -17, 1.5]].map(([x, z, s]) => {
+    const trees = [[-10, -13, 1.4], [10, -12, 1.2], [-11, 2, 1], [11, 6, 1.1], [-10, 14, 1.3], [10, 15, 1]].map(([x, z, s]) => {
       const tree = new THREE.Group();
       box(tree, 0.6 * s, 2 * s, 0.6 * s, '#000', 0, s, 0, env.trunk);
       box(tree, 2.6 * s, 1.4 * s, 2.6 * s, '#000', 0, 2.6 * s, 0, env.leaf);
@@ -233,8 +237,12 @@
       scene.add(tree);
       return { tree, x, z };
     });
+    const market = new THREE.Group(); // isinya dibuat setelah pembuat karakter tersedia
+    market.position.z = SHOP_Z;
+    scene.add(market);
     function placeTrees(wide) {
-      for (const { tree, x, z } of trees) tree.position.set(wide && x ? Math.sign(x) * 13.5 : x, 0, wide && !x ? -19 : z);
+      for (const { tree, x, z } of trees) tree.position.set(wide ? Math.sign(x) * 13.5 : x, 0, z);
+      market.position.z = wide ? SHOP_Z_QUEUE : SHOP_Z;
     }
     // Bayangan ikan berenang di bawah air
     const shadows = Array.from({ length: 14 }, (_, i) => {
@@ -299,6 +307,77 @@
       g.add(arm);
       setRod(rod, tip, tier);
       return { g, arm, tip, rod };
+    }
+
+    // ---------- Deretan toko (hiasan) ----------
+    function signBoard(text, background) {
+      const art = Object.assign(document.createElement('canvas'), { width: 512, height: 128 });
+      const c = art.getContext('2d');
+      const map = new THREE.CanvasTexture(art);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      const draw = () => {
+        c.fillStyle = background;
+        c.fillRect(0, 0, 512, 128);
+        c.lineWidth = 12;
+        c.strokeStyle = '#fff3d6';
+        c.strokeRect(6, 6, 500, 116);
+        c.fillStyle = '#ffffff';
+        c.font = 'bold 62px Fredoka, "Segoe UI", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(text, 256, 68, 470);
+        map.needsUpdate = true;
+      };
+      draw();
+      document.fonts?.ready.then(draw); // huruf Fredoka bisa baru selesai dimuat
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15), new THREE.MeshBasicMaterial({ map }));
+      board.rotation.x = -0.45; // agak mendongak ke arah kamera
+      return board;
+    }
+    function buildShop(x, name, roof, keeper) {
+      const g = new THREE.Group();
+      g.position.x = x;
+      box(g, 4.8, 0.2, 2.6, '#8a6a3f', 0, -0.15, 0);                 // alas
+      box(g, 4.6, 2.3, 0.2, '#c99b62', 0, 1.15, -1.1);               // dinding belakang
+      for (const sx of [-2.25, 2.25]) box(g, 0.22, 2.7, 0.22, '#6b4a2b', sx, 1.35, 0.9);
+      box(g, 4.4, 0.85, 0.7, '#a9784a', 0, 0.42, 0.75);              // meja jualan
+      box(g, 4.6, 0.14, 0.9, '#6b4a2b', 0, 0.9, 0.75);
+      for (let i = 0; i < 8; i++) {                                   // atap belang dan rumbainya
+        const sx = -2.1 + i * 0.6, color = i % 2 ? '#f8fafc' : roof;
+        box(g, 0.6, 0.16, 2.3, color, sx, 2.85, 0).rotation.x = 0.22;
+        box(g, 0.6, 0.3, 0.1, color, sx, 2.42, 1.14);
+      }
+      const board = signBoard(name, roof);
+      board.position.set(0, 3.75, -0.2);
+      g.add(board);
+      const c = buildCharacter(keeper, 0);                            // penjaga toko
+      c.rod.visible = false;
+      c.g.position.set(-0.5, 0.15, -0.15);
+      g.add(c.g);
+      market.add(g);
+      return g;
+    }
+    const tackle = buildShop(0, 'TOKO PANCING', '#dc2626', 'penjaga-pancing');
+    for (const [i, color] of ['#c8a15a', '#38bdf8', '#facc15', '#e879f9'].entries()) { // joran dipajang
+      box(tackle, 0.1, 1.7, 0.1, color, 0.5 + i * 0.42, 1.65, -0.9).rotation.z = 0.12;
+    }
+    box(tackle, 0.4, 0.3, 0.4, '#ef4444', -1.6, 1.1, 0.75);
+    box(tackle, 0.4, 0.3, 0.4, '#22c55e', 1.5, 1.1, 0.75);
+    const fishStall = buildShop(-5.6, 'PASAR IKAN', '#2563eb', 'penjaga-ikan');
+    for (const [fx, color] of [[-1.3, '#94a3b8'], [0.3, '#f97316'], [1.4, '#22c55e']]) { // ikan di meja
+      box(fishStall, 0.75, 0.22, 0.3, color, fx, 1.08, 0.75);
+      box(fishStall, 0.22, 0.4, 0.12, color, fx - 0.45, 1.1, 0.75);
+      box(fishStall, 0.09, 0.09, 0.06, '#111827', fx + 0.22, 1.13, 0.93);
+    }
+    const cafe = buildShop(5.6, 'WARUNG KOPI', '#15803d', 'penjaga-kopi');
+    for (const cx of [0.4, 1.0, 1.6]) {                                               // gelas kopi
+      box(cafe, 0.28, 0.34, 0.28, '#f8fafc', cx, 1.14, 0.75);
+      box(cafe, 0.22, 0.05, 0.22, '#5b3a1e', cx, 1.33, 0.75);
+    }
+    for (const bx of [-2.75, 2.75]) { // tong di sela toko
+      box(market, 0.55, 0.85, 0.55, '#8a5a32', bx, 0.4, 1.2);
+      box(market, 0.62, 0.12, 0.62, '#4a2c17', bx, 0.65, 1.2);
     }
 
     // ---------- Pemain di kolam ----------
@@ -474,16 +553,27 @@
       lane.add(tile);
     }
     const GATE_Z = LANE_Z + 2.1; // palang berdiri di depan jalur
-    const gates = [['END', -1.7, '#ef4444'], ['START', 1.7, '#22c55e']].map(([text, x, color]) => {
+    // Palang kanan lebih lebar: saat antrean melebihi yang tergambar, isinya jumlah yang menunggu di belakangnya
+    const gates = [['END', -1.7, '#ef4444', 2.8], ['START', 2, '#22c55e', 3.4]].map(([text, x, color, width]) => {
       for (const side of [-1.2, 1.2]) box(lane, 0.24, 1.5, 0.24, '#f8fafc', x + side, 0.6, GATE_Z);
-      box(lane, 2.8, 0.95, 0.2, color, x, 1.3, GATE_Z);
+      box(lane, width, 0.95, 0.2, color, x, 1.3, GATE_Z);
       const label = Object.assign(document.createElement('div'), { className: 'gate', textContent: text });
       label.hidden = true;
       $('tags').append(label);
       return { x, label };
     });
-    const queueMore = Object.assign(document.createElement('div'), { className: 'tagname antre bawah lagi' });
-    $('tags').append(queueMore);
+    // Gerombolan abu-abu: mewakili yang belum muat di jalur
+    const crowd = [[0.7, 1.1], [1.8, 1.0], [2.9, 1.2], [1.2, 2.1], [2.4, 2.2], [3.6, 2.0], [3.9, 1.0]].map(([x, z], i) => {
+      const c = buildCharacter(`tunggu-${i}`, 0);
+      c.rod.visible = false;
+      c.g.traverse(m => { if (m.isMesh) m.material = mat(i % 2 ? '#7d8b99' : '#98a6b3'); });
+      c.g.scale.setScalar(0.8);
+      c.g.position.set(x, 0, GATE_Z + z);
+      c.g.rotation.y = Math.PI + (x - 2) * -0.15; // menghadap ke arah palang
+      c.g.visible = false;
+      lane.add(c.g);
+      return c.g;
+    });
 
     function removeQueuer(id) {
       const q = queuers.get(id);
@@ -517,7 +607,9 @@
       });
       lane.visible = list.length > 0;
       for (const gate of gates) gate.label.hidden = !list.length;
-      queueMore.textContent = line.total > list.length ? `+${line.total - list.length} antre lagi` : '';
+      const waiting = line.total - list.length;
+      gates[1].label.textContent = waiting > 0 ? `+${waiting} ANTRE` : 'START';
+      crowd.forEach((g, i) => { g.visible = i < waiting; });
       if (queueShown !== list.length > 0) {
         queueShown = list.length > 0;
         $('ui').classList.toggle('antre', queueShown);
@@ -547,11 +639,7 @@
         gate.label.style.left = x + 'px';
         gate.label.style.top = y + 'px';
       }
-      if (queueMore.textContent) {
-        const [x, y] = toScreen(tipWorld.set(0, -0.1, GATE_Z + 0.9));
-        queueMore.style.left = x + 'px';
-        queueMore.style.top = y + 'px';
-      }
+      crowd.forEach((g, i) => { g.position.y = Math.abs(Math.sin(t * 2 + i * 1.3)) * 0.06; });
     }
 
     // ---------- Jawaban !saya untuk yang antre: kamera bulat yang menyorot karakternya di barisan ----------
