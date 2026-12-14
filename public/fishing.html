@@ -89,13 +89,27 @@
       <section class="box">
         <h2>Aturan main</h2>
         <form id="form">
+          <label class="field">Angka like otomatis sesuai keramaian (1 = ya, 0 = pakai angka di bawah)<input class="input" type="number" name="autoTarget" min="0" max="1"></label>
+          <label class="field">Pindah map: target like bersama (0 = tetap di satu map)<input class="input" type="number" name="mapLikes" min="0" max="100000000"></label>
           <label class="field">Like untuk join<input class="input" type="number" name="joinLikes" min="1"></label>
           <label class="field">Like untuk 1 lemparan<input class="input" type="number" name="castLikes" min="1"></label>
           <label class="field">Lama giliran kalau ada antrean (menit)<input class="input" type="number" name="turnMinutes" min="1" max="60"></label>
           <label class="field">Keluar kolam setelah tidak aktif (menit, antrean tidak kena)<input class="input" type="number" name="idleMinutes" min="1" max="120"></label>
-          <label class="field">Pemancing per kolam<input class="input" type="number" name="pondSize" min="4" max="30"></label>
+          <label class="field">Pemancing per kolam<input class="input" type="number" name="pondSize" min="4" max="48"></label>
           <label class="field">Jumlah kolam maksimal (1 = pakai antrean)<input class="input" type="number" name="maxPonds" min="1" max="100"></label>
           <label class="field">Papan juara muncul tiap (menit, 0 = mati)<input class="input" type="number" name="boardMinutes" min="0" max="60"></label>
+          <label class="field">Lomba ikan terberat tiap (menit, 0 = mati)<input class="input" type="number" name="contestMinutes" min="0" max="240"></label>
+          <label class="field">Lomba ikan terberat: lama (detik)<input class="input" type="number" name="contestSeconds" min="60" max="900"></label>
+          <label class="field">Papan sultan tiap (menit, 0 = mati)<input class="input" type="number" name="sultanMinutes" min="0" max="240"></label>
+          <label class="field">Hujan rezeki: target like bersama (0 = mati)<input class="input" type="number" name="rainLikes" min="0" max="10000000"></label>
+          <label class="field">Hujan rezeki: lama (detik)<input class="input" type="number" name="rainSeconds" min="10" max="600"></label>
+          <label class="field">Ikan bos muncul tiap (menit, 0 = mati)<input class="input" type="number" name="bossMinutes" min="0" max="240"></label>
+          <label class="field">Ikan bos: tenaga (jumlah like)<input class="input" type="number" name="bossLikes" min="10" max="10000000"></label>
+          <label class="field">Ikan bos: waktu menarik (detik)<input class="input" type="number" name="bossSeconds" min="20" max="300"></label>
+          <label class="field">Follow: lemparan gratis (0 = mati)<input class="input" type="number" name="followCasts" min="0" max="50"></label>
+          <label class="field">Share: lemparan gratis (0 = mati)<input class="input" type="number" name="shareCasts" min="0" max="50"></label>
+          <label class="field">Gift pemicu hujan rezeki (koin, 0 = mati)<input class="input" type="number" name="rainDiamonds" min="0" max="10000000"></label>
+          <label class="field">Gift pemanggil ikan bos (koin, 0 = mati)<input class="input" type="number" name="bossDiamonds" min="0" max="10000000"></label>
           <label class="field">Diamond untuk maju 1 langkah di antrean<input class="input" type="number" name="stepDiamonds" min="1"></label>
           <label class="field">Like untuk antre lagi setelah giliran<input class="input" type="number" name="requeueLikes" min="1"></label>
           <label class="field">Kamera keliling per kolam (detik)<input class="input" type="number" name="tourSeconds" min="4" max="60"></label>
@@ -107,6 +121,17 @@
           <label class="field">Sorotan upgrade pancingan (detik)<input class="input" type="number" name="upgradeSeconds" min="4" max="30"></label>
           <label class="field">Volume musik latar (0–100)<input class="input" type="number" name="musicVolume" min="0" max="100"></label>
           <label class="field">Volume efek suara (0–100)<input class="input" type="number" name="sfxVolume" min="0" max="100"></label>
+          <label class="field">Volume: Lempar pancing (0–100)<input class="input" type="number" name="sfxCast" min="0" max="100"></label>
+          <label class="field">Volume: Pelampung kena air (0–100)<input class="input" type="number" name="sfxPlop" min="0" max="100"></label>
+          <label class="field">Volume: Umpan digigit (0–100)<input class="input" type="number" name="sfxBite" min="0" max="100"></label>
+          <label class="field">Volume: Dapat ikan (0–100)<input class="input" type="number" name="sfxCatch" min="0" max="100"></label>
+          <label class="field">Volume: Dapat sampah (0–100)<input class="input" type="number" name="sfxJunk" min="0" max="100"></label>
+          <label class="field">Volume: Pemain baru (0–100)<input class="input" type="number" name="sfxJoin" min="0" max="100"></label>
+          <label class="field">Volume: Pemain pulang (0–100)<input class="input" type="number" name="sfxBye" min="0" max="100"></label>
+          <label class="field">Volume: Upgrade pancingan (0–100)<input class="input" type="number" name="sfxUpgrade" min="0" max="100"></label>
+          <label class="field">Volume: Papan juara (0–100)<input class="input" type="number" name="sfxBoard" min="0" max="100"></label>
+          <label class="field">Ruang kosong di atas (% layar)<input class="input" type="number" name="safeTop" min="0" max="20"></label>
+          <label class="field">Ruang komentar TikTok di bawah (% layar)<input class="input" type="number" name="safeBottom" min="0" max="35"></label>
           <label class="field">Diamond untuk Pancingan Fiber<input class="input" type="number" name="fiberDiamonds" min="1"></label>
           <label class="field">Diamond untuk Pancingan Emas<input class="input" type="number" name="goldDiamonds" min="1"></label>
           <label class="field">Diamond untuk Pancingan Legendaris<input class="input" type="number" name="legendDiamonds" min="1"></label>
@@ -125,6 +150,16 @@
           <button type="button" class="btn-icon" data-sim="crowd100">+100 pemancing</button>
           <button type="button" class="btn-icon" data-sim="saya">3 bot ketik !saya</button>
           <button type="button" class="btn-icon" data-sim="gift">🎁 Bot kirim gift</button>
+          <button type="button" class="btn-icon" data-sim="rain">🌧️ Hujan rezeki</button>
+          <button type="button" class="btn-icon" data-sim="boss">⚔️ Ikan bos</button>
+          <button type="button" class="btn-icon" data-sim="mapfill">🗺️ Isi progres map</button>
+          <button type="button" class="btn-icon" data-sim="mapnext">✈️ Pindah map</button>
+          <button type="button" class="btn-icon" data-sim="contest">⚖️ Lomba mulai/selesai</button>
+          <button type="button" class="btn-icon" data-sim="sultan">👑 Papan sultan</button>
+          <button type="button" class="btn-icon" data-sim="follow">➕ Bot follow</button>
+          <button type="button" class="btn-icon" data-sim="share">📢 Bot share</button>
+          <button type="button" class="btn-icon" data-sim="giftrain">🎁 Gift hujan</button>
+          <button type="button" class="btn-icon" data-sim="giftboss">🎁 Gift ikan bos</button>
           <button type="button" class="btn-icon" data-sim="board">🏆 Tampilkan papan juara</button>
           <button type="button" class="btn-icon" data-sim="cut">⏩ Bot antre menyalip</button>
           <button type="button" class="btn-icon" data-sim="half">Like setengah jalan</button>
@@ -133,6 +168,14 @@
           <button type="button" class="btn-icon" data-sim="clear">Hapus semua bot</button>
         </div>
         <p class="hint">Pemain simulasi tidak disimpan dan bisa dihapus kapan saja.</p>
+      </section>
+
+      <section class="box">
+        <h2>Data</h2>
+        <div class="row">
+          <button type="button" class="btn-icon" id="btnReset">🗑️ Reset semua data</button>
+        </div>
+        <p class="hint" id="resetMessage">Menghapus semua pemain, poin, pancingan, dan antrean, misalnya saat ganti channel. Aturan main dan URL overlay tetap. Data lama dicadangkan di server.</p>
       </section>
 
       <section class="box">
@@ -202,6 +245,24 @@
       $('btnReconnect').addEventListener('click', () => run(api('reconnect', {})));
       document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', () => run(api('simulate', { action: b.dataset.sim }))));
 
+      // Dua kali klik supaya tidak terhapus tanpa sengaja
+      let resetArmed;
+      $('btnReset').addEventListener('click', async () => {
+        if (!resetArmed) {
+          $('btnReset').textContent = '⚠️ Yakin? Klik sekali lagi';
+          resetArmed = setTimeout(() => { resetArmed = 0; $('btnReset').textContent = '🗑️ Reset semua data'; }, 5000);
+          return;
+        }
+        clearTimeout(resetArmed);
+        resetArmed = 0;
+        $('btnReset').textContent = '🗑️ Reset semua data';
+        try {
+          const s = await api('reset', {});
+          show(s);
+          $('resetMessage').textContent = 'Data direset. Cadangan: ' + s.backup;
+        } catch (e) { $('resetMessage').textContent = e.message; }
+      });
+
       api('config').then((s) => {
         $('app').hidden = false;
         show(s);
@@ -241,7 +302,7 @@
         card.append(
           Object.assign(document.createElement('img'), { src: renderer.domElement.toDataURL(), alt: c.name }),
           Object.assign(document.createElement('b'), { textContent: c.name }),
-          Object.assign(document.createElement('small'), { textContent: c.label })
+          Object.assign(document.createElement('small'), { textContent: c.label + (c.map ? ` · ${c.map}` : '') })
         );
         card.addEventListener('click', () => {
           fetch('/api/fishing/simulate', { method: 'POST', headers, body: JSON.stringify({ action: 'catch', fish: c.id }) });

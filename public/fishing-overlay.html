@@ -15,37 +15,59 @@
     /* Semua ukuran UI mengikuti lebar layar agar sama di 1080×1920 maupun preview kecil */
     #ui { position: fixed; inset: 0; pointer-events: none; font-size: calc(var(--w) * 0.027); color: #fff; }
     .panel { background: rgba(10, 34, 58, 0.78); border: 0.12em solid rgba(255, 255, 255, 0.35); border-radius: 0.9em; }
-    #head { position: absolute; top: 0.6em; left: 0.8em; right: 0.8em; padding: 0.3em 0.6em; text-align: center; }
-    #title { font-size: 1.3em; font-weight: 700; color: #ffe27a; line-height: 1.2; }
-    #how { font-size: 0.9em; line-height: 1.25; }
+    #head { position: absolute; top: calc(var(--safe-top, 0px) + 0.4em); left: 0.8em; right: 0.8em; padding: 0.3em 0.6em; text-align: center; }
+    #title { font-size: 1.3em; font-weight: 700; color: #ffe27a; line-height: 1.2; padding: 0 2em; }
+    /* Jam lingkaran hujan rezeki, di pojok panel supaya hemat tempat */
+    #ring { position: absolute; left: 0.35em; top: 0.35em; width: 2.4em; height: 2.4em; border-radius: 50%; background: conic-gradient(var(--c, #38bdf8) var(--p, 0%), rgba(255, 255, 255, 0.2) 0); }
+    #ring::before { content: ''; position: absolute; inset: 0.28em; border-radius: 50%; background: #16324a; }
+    #ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.9em; font-weight: 700; }
+    #ring.turun { background: conic-gradient(#4ade80 var(--p, 0%), rgba(255, 255, 255, 0.2) 0); animation: ajak 0.6s ease-in-out infinite alternate; }
+    /* Progres pindah map: batang paling besar */
+    #map { margin-top: 0.3em; height: 2.1em; border: 0.12em solid #ffd83d; }
+    #map i { background: linear-gradient(90deg, #f59e0b, #f97316); }
+    #map span { font-size: 0.92em; line-height: 2.05em; }
+    #map.dekat { animation: ajak 0.6s ease-in-out infinite alternate; }
+    #contest { font-size: 0.85em; font-weight: 700; color: #7dd3fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #curtain { position: absolute; inset: 0; z-index: 4; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #0b1622; }
+    #curtain.go { display: flex; animation: tirai 3.6s forwards; }
+    #curtain .i { font-size: 5em; line-height: 1.2; }
+    #curtain b { font-size: 2.2em; color: #ffe27a; }
+    #curtain span { font-size: 1.1em; opacity: 0.9; }
+    @keyframes tirai { 0% { opacity: 0; } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+    #how { font-size: 1.15em; font-weight: 700; line-height: 1.35; white-space: nowrap; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); }
     #how b { color: #ff8fb1; }
-    #pending { display: flex; gap: 0.5em; justify-content: center; flex-wrap: wrap; margin-top: 0.4em; }
-    .wait { position: relative; overflow: hidden; border-radius: 0.6em; background: rgba(255, 255, 255, 0.14); padding: 0.2em 0.7em; white-space: nowrap; }
-    .wait i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 110, 150, 0.6); }
-    .wait span { position: relative; }
     #top { font-size: 0.8em; color: #ffe27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #count { font-size: 0.85em; font-weight: 600; }
     #next { font-size: 0.8em; color: #a7f3d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Batang bersama: hujan rezeki dan ikan bos */
+    .meter { position: relative; margin-top: 0.25em; height: 1.45em; border-radius: 1em; overflow: hidden; background: rgba(255, 255, 255, 0.18); }
+    .meter i { position: absolute; left: 0; top: 0; bottom: 0; background: #2b8fd9; transition: width 0.4s; }
+    .meter span { position: relative; display: block; font-size: 0.85em; font-weight: 700; line-height: 1.7em; white-space: nowrap; text-shadow: 0 0.08em 0.2em #000; }
+    .meter.turun i { background: #16a34a; }
+    .meter.bos i { background: #e11d48; }
+    #banner { position: absolute; left: 7%; right: 7%; top: 40%; padding: 0.5em 0.6em; display: none; text-align: center; border-color: #ffd83d; background: rgba(10, 34, 58, 0.93); animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); z-index: 3; }
+    #banner b { display: block; font-size: 1.5em; color: #ffe27a; line-height: 1.2; }
+    #banner span { font-size: 1.05em; font-weight: 600; }
     #flash { position: absolute; inset: 0; background: #0b2239; opacity: 0; }
     #flash.go { animation: kilas 0.55s ease-out; }
     @keyframes kilas { 0% { opacity: 0.9; } 100% { opacity: 0; } }
-    #welcome { position: absolute; left: 1.2em; right: 1.2em; bottom: 11em; padding: 0.5em 0 0.4em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); border-color: #4ade80; }
+    #welcome { position: absolute; left: 1.2em; right: 1.2em; bottom: calc(var(--safe-bottom, 0px) + 1em); padding: 0.5em 0 0.4em; text-align: center; display: none; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); border-color: #4ade80; }
     #welcome .h { font-size: 1.35em; font-weight: 700; color: #a7f3d0; }
-    #spots { position: absolute; left: 1.2em; right: 1.2em; bottom: 11em; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+    #spots { position: absolute; left: 1.2em; right: 1.2em; bottom: calc(var(--safe-bottom, 0px) + 1em); display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
     .spot { padding: 0.35em 0.9em; font-weight: 700; border-color: #ffd83d; animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
     /* Saat ada antrean, kartu pindah ke atas air supaya kepala barisan tidak tertutup */
     #ui.antre #welcome { left: 20%; right: 20%; bottom: 34%; }
     #ui.antre #spots { bottom: 36%; }
     /* Jawaban !saya untuk yang antre: lingkaran di kanan bawah, di atas log */
-    #peek { position: absolute; right: 0.9em; bottom: 10.8em; width: 11em; height: 11em; border-radius: 50%; overflow: hidden; display: none; background: radial-gradient(circle at 50% 35%, #d6f0ff, #4f97c9); border: 0.25em solid #ffd83d; box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.45); animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
+    #peek { position: absolute; right: 0.9em; bottom: calc(var(--safe-bottom, 0px) + 0.8em); width: 11em; height: 11em; border-radius: 50%; overflow: hidden; display: none; background: radial-gradient(circle at 50% 35%, #d6f0ff, #4f97c9); border: 0.25em solid #ffd83d; box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.45); animation: pop 0.4s cubic-bezier(.2,1.7,.4,1); }
     #peekView { display: block; width: 100%; height: 100%; }
     #peek .nm { position: absolute; top: 0.55em; left: 1.4em; right: 1.4em; text-align: center; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0.08em 0.25em #000, 0 0 0.2em #000; }
     #peek .no { position: absolute; left: 50%; bottom: 0.3em; transform: translateX(-50%); min-width: 1.4em; padding: 0 0.35em; text-align: center; font-size: 1.9em; font-weight: 700; line-height: 1.25; color: #3f2a14; background: #fff3d6; border: 0.12em solid #6b4a2b; border-radius: 0.35em; }
-    /* Deretan ikan berjalan tepat di atas log */
-    #catalog { position: absolute; left: 0.8em; right: 0.8em; bottom: 6.5em; height: 3.6em; overflow: hidden; background: rgba(10, 34, 58, 0.62); }
+    /* Deretan ikan berjalan di bawah panel atas (posisinya diatur fit) */
+    #catalog { position: absolute; left: 0.8em; right: 0.8em; height: 3.2em; overflow: hidden; background: rgba(10, 34, 58, 0.62); }
     #catalog .run { display: flex; width: max-content; height: 100%; animation: jalan 75s linear infinite; }
     #catalog .item { display: flex; align-items: center; gap: 0.3em; padding-right: 1.2em; white-space: nowrap; line-height: 1.15; font-size: 0.8em; font-weight: 700; }
-    #catalog img { width: 4.6em; height: 3.45em; }
+    #catalog img { width: 4.2em; height: 3.15em; }
     #catalog small { display: block; font-size: 0.95em; color: #ffe27a; }
     @keyframes jalan { to { transform: translateX(-50%); } }
     #board { position: absolute; left: 9%; right: 9%; top: 27%; padding: 0.6em 0.8em 0.8em; text-align: center; display: none; border-color: #ffd83d; animation: pop 0.45s cubic-bezier(.2,1.7,.4,1); background: rgba(10, 34, 58, 0.93); }
@@ -57,12 +79,14 @@
     #welcomeView { display: block; width: 100%; aspect-ratio: 7 / 2; }
     #welcome .n { font-size: 1em; font-weight: 700; padding: 0 0.6em; }
     .tagname.me b { color: #111827; background: #ffd83d; border-radius: 0.5em; padding: 0 0.4em; text-shadow: none; max-width: 11em; font-size: 1.25em; }
-    #log { position: absolute; left: 0.8em; right: 0.8em; bottom: 0.6em; display: flex; flex-direction: column; gap: 0.2em; }
-    .entry { padding: 0.15em 0.7em; font-size: 0.9em; background: rgba(10, 34, 58, 0.62); display: flex; gap: 0.5em; align-items: baseline; animation: masuk 0.3s ease-out; white-space: nowrap; overflow: hidden; }
-    .entry .who { font-weight: 700; color: #ffe27a; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+    /* Hasil tangkapan sebentar di bawah deretan ikan (menimpa hiasan toko) */
+    #log { position: absolute; left: 12%; right: 12%; display: flex; flex-direction: column; gap: 0.2em; }
+    .entry { display: flex; gap: 0.5em; align-items: baseline; justify-content: center; padding: 0.1em 0.7em; font-size: 0.85em; background: rgba(10, 34, 58, 0.93); white-space: nowrap; overflow: hidden; animation: masuk 0.3s ease-out, pudar 0.8s 5s forwards; }
+    .entry span:not(.who, .what, .tag) { display: none; }
+    .entry .who { font-weight: 700; color: #ffe27a; max-width: 8em; overflow: hidden; text-overflow: ellipsis; }
     .entry .what { font-weight: 700; }
-    .entry .tag2 { font-size: 0.75em; opacity: 0.7; }
-    .entry .tag { margin-left: auto; font-size: 0.85em; opacity: 0.85; }
+    .entry .tag { font-size: 0.85em; opacity: 0.85; }
+    @keyframes pudar { to { opacity: 0; } }
     @keyframes masuk { from { transform: translateX(-3em); opacity: 0; } }
     #show { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
     #show.on { display: flex; }
@@ -76,15 +100,35 @@
     #card .w { font-size: 1.7em; font-weight: 700; color: #ffe27a; }
     #card .p { font-size: 1.15em; opacity: 0.9; }
     @keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+    /* Kartu kecil (Langka) dan sedang (Epik) menempel di atas kolam, supaya karakter tetap kelihatan */
+    #show.mini, #show.sedang { justify-content: flex-start; }
+    #show:not(.big) #rays { display: none; }
+    #show:not(.big) #card { background: #10263c; } /* pekat, supaya catatan di belakangnya tidak tembus */
+    #show.mini #card { display: grid; grid-template-columns: 6.6em 1fr auto; grid-template-areas: 'm r r' 'm f f' 'm w p'; align-items: center; column-gap: 0.4em; width: 84%; padding: 0.15em 0.6em 0.15em 0.2em; text-align: left; border-width: 0.16em; box-shadow: 0 0 0.9em var(--c); }
+    #show.mini #model { grid-area: m; }
+    #show.mini #card .r { grid-area: r; font-size: 0.85em; }
+    #show.mini #card .f { grid-area: f; font-size: 1.15em; }
+    #show.mini #card .w { grid-area: w; font-size: 1em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #show.mini #card .p { grid-area: p; font-size: 0.9em; }
+    #show.sedang #card { width: 58%; padding: 0.3em 0 0.5em; box-shadow: 0 0 1.4em var(--c); }
+    #show.sedang #model { width: 70%; margin: 0 auto; }
+    #show.sedang #card .r { font-size: 1.25em; }
+    #show.sedang #card .f { font-size: 1.35em; }
+    #show.sedang #card .w { font-size: 1.15em; }
+    #show.sedang #card .p { font-size: 0.95em; }
     @keyframes putar { to { transform: rotate(360deg); } }
     .confetti { position: absolute; top: calc(var(--h) * -0.03); width: 0.55em; height: 0.9em; animation: jatuh linear forwards; }
     @keyframes jatuh { to { transform: translateY(calc(var(--h) * 1.08)) rotate(720deg); } }
-    .bang { position: absolute; transform: translate(-50%, -100%); font-size: 2em; font-weight: 700; color: #fff; background: #ef4444; border: 0.1em solid #fff; border-radius: 50%; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; animation: kedip 0.28s infinite alternate; }
+    .bang { position: absolute; transform: translate(-50%, -100%); font-size: 1.15em; font-weight: 700; color: #fff; background: #ef4444; border: 0.1em solid #fff; border-radius: 50%; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; animation: kedip 0.28s infinite alternate; }
     @keyframes kedip { to { transform: translate(-50%, -115%) scale(1.18); } }
-    .tagname { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; text-shadow: 0 0.08em 0.25em #000, 0 0 0.2em #000; line-height: 1.15; font-size: 0.82em; }
-    .tagname b { display: block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; }
-    .tagname small { font-size: 0.85em; color: #bfe8ff; }
-    .tagname.antre { font-size: 0.68em; }
+    .tagname { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; text-shadow: 0 0.08em 0.25em #000, 0 0 0.2em #000; line-height: 1.1; font-size: 0.84em; font-weight: 700; }
+    .tagname b { display: block; max-width: 6.2em; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; }
+    .tagname.juara::before { content: '👑'; display: block; font-size: 1.5em; line-height: 1; }
+    .tagname small { display: inline-block; font-size: 0.85em; color: #fff; background: rgba(10, 34, 58, 0.78); border-radius: 1em; padding: 0 0.45em; text-shadow: none; }
+    /* Lemparan habis: ajak pemiliknya tap-tap lagi */
+    .tagname small.habis { color: #14304a; background: #ffd83d; animation: ajak 0.6s ease-in-out infinite alternate; }
+    @keyframes ajak { to { transform: scale(1.18); } }
+    .tagname.antre { font-size: 0.8em; }
     .tagname.antre.bawah { transform: translate(-50%, 0); }
     .tagname.antre b { max-width: 4.8em; }
     .gate { position: absolute; white-space: nowrap; transform: translate(-50%, -50%); font-weight: 700; font-size: 0.9em; text-shadow: 0 0.08em 0.2em #000; }
@@ -103,8 +147,11 @@
     <div id="flash"></div>
     <div id="head" class="panel">
       <div id="title">🎣 MANCING BARENG</div>
+      <div id="ring" hidden><span></span></div>
       <div id="how"></div>
-      <div id="pending"></div>
+      <div id="map" class="meter" hidden><i></i><span></span></div>
+      <div id="boss" class="meter bos" hidden><i></i><span></span></div>
+      <div id="contest" hidden></div>
       <div id="top" hidden></div>
       <div id="count"></div>
       <div id="next"></div>
@@ -115,7 +162,9 @@
     <div id="spots"></div>
     <div id="peek"><canvas id="peekView"></canvas><div class="nm"></div><div class="no"></div></div>
     <div id="board" class="panel"></div>
+    <div id="banner" class="panel"><b></b><span></span></div>
     <div id="show"><div id="rays"></div><div id="card" class="panel"><div class="r"></div><canvas id="model"></canvas><div class="f"></div><div class="w"></div><div class="p"></div></div></div>
+    <div id="curtain"><div class="i"></div><b></b><span></span></div>
     <div id="msg" class="panel"></div>
   </div>
 
@@ -132,9 +181,10 @@
     // ?mute=1 dipakai preview di halaman pengaturan supaya tidak ikut bersuara
     const audio = params.has('mute') ? null : createAudio();
     const sound = (name, arg) => audio?.play(name, arg);
-    const applyVolumes = () => audio?.setVolumes(settings.musicVolume ?? 35, settings.sfxVolume ?? 60);
+    const applyVolumes = () => audio?.setVolumes(settings.musicVolume ?? 35, settings.sfxVolume ?? 60, settings);
 
     // ---------- Dunia ----------
+    let settings = { joinLikes: 500, castLikes: 50, pondSize: 48 };
     const screenSize = { w: 0, h: 0 }; // ukuran layar 9:16 di dalam jendela
     if (window.obsstudio) document.documentElement.classList.add('obs');
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -152,19 +202,22 @@
     const camBase = new THREE.Vector3(), lookBase = new THREE.Vector3(0, 0, 0.6);
     const lookNow = lookBase.clone(), camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3();
     let focus = null; // { point, until } saat ikan langka terangkat
-    const POND_X = 6, POND_Z = 10.5;
-    const LANE_X = POND_X + 3.6, LANE_Z = POND_Z + 3.7; // jalur antrean persegi di luar dermaga oval
+    // Kolam: 2 jalur air tegak, pemancing berbaris 4 kolom mengapitnya
+    const DECK_X = 7.6, DECK_Z = 12.2;          // setengah lebar dan panjang dermaga
+    const CANAL_X = 4.25, CANAL_W = 1.4, CANAL_Z = 11.2;
+    const COLUMNS = [[-6.6, 1], [-1.9, -1], [1.9, 1], [6.6, -1]]; // [posisi, arah hadap ke air]
+    const ROWS = 12, AISLE_Z = 11.75;           // lorong melintang di ujung bawah
+    const LANE_X = 10.2, LANE_Z = 15;           // jalur antrean persegi, berjarak rumput dari dermaga
     let queueShown = false;
-    const SHOP_Z = -16.4, SHOP_Z_QUEUE = -18.4; // deretan toko di atas kolam
+    const SHOP_Z = -16, SHOP_Z_QUEUE = -18.9; // deretan toko di atas kolam
     const shopFrame = (z) => [-8.4, 8.4].map(x => new THREE.Vector3(x, 4.6, z - 0.9)); // atapnya ikut harus terlihat
     // Titik-titik tepi kolam beserta tinggi karakter dan namanya, yang harus selalu terlihat
     const frame = [];
-    for (let i = 0; i < 32; i++) {
-      const a = (i / 32) * Math.PI * 2, x = Math.cos(a) * (POND_X + 2), z = Math.sin(a) * (POND_Z + 2);
-      frame.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 3.4, z));
+    for (const x of [-DECK_X - 0.6, DECK_X + 0.6]) for (const z of [-DECK_Z - 0.6, DECK_Z + 0.6]) {
+      frame.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, z < 0 ? 3.4 : 1, z));
     }
     // Saat ada antrean, seluruh jalur perseginya yang dipaskan ke layar
-    const queueFrame = [-LANE_X - 1.1, LANE_X + 1.1].flatMap(x => [-LANE_Z - 1, LANE_Z + 4.9]
+    const queueFrame = [-LANE_X - 1.1, LANE_X + 1.1].flatMap(x => [-LANE_Z - 1, LANE_Z + 2.7]
       .flatMap(z => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, z < 0 ? 2.8 : 0.6, z)]));
     frame.push(...shopFrame(SHOP_Z));
     queueFrame.push(...shopFrame(SHOP_Z_QUEUE));
@@ -172,8 +225,10 @@
     function fit() {
       const { w, h } = screenSize;
       const em = parseFloat(getComputedStyle($('ui')).fontSize) || 16;
-      const top = $('head').offsetTop + $('head').offsetHeight + em * 0.3;
-      const bottom = h - em * 10.6; // tempat deretan ikan dan 3 baris log
+      const catalogTop = $('head').offsetTop + $('head').offsetHeight + em * 0.3;
+      $('catalog').style.top = catalogTop + 'px';
+      const top = catalogTop + ($('catalog').hidden ? 0 : $('catalog').offsetHeight + em * 0.2);
+      const bottom = h * (1 - (settings.safeBottom ?? 18) / 100); // di bawahnya tertutup komentar TikTok
       const keep = camera.position.clone();
       camera.clearViewOffset();
       let dist = 39, box;
@@ -193,6 +248,7 @@
       camBase.set(0, dist * 0.82, dist * 0.6);
       camera.position.copy(keep);
       camera.setViewOffset(w, h, center.x - w / 2, center.y - (top + bottom) / 2, w, h);
+      $('log').style.top = top + em * 0.1 + 'px';
     }
     function measure() {
       screenSize.w = Math.min(innerWidth, innerHeight * 9 / 16);
@@ -204,9 +260,15 @@
       measure();
       renderer.setSize(screenSize.w, screenSize.h);
       camera.aspect = screenSize.w / screenSize.h;
-      fit();
+      applyLayout();
       camera.position.copy(camBase);
       camera.lookAt(lookBase);
+    }
+    // Batas atas-bawah yang tertutup tampilan TikTok, bisa diatur dari halaman pengaturan
+    function applyLayout() {
+      $('ui').style.setProperty('--safe-top', screenSize.h * (settings.safeTop ?? 4) / 100 + 'px');
+      $('ui').style.setProperty('--safe-bottom', screenSize.h * (settings.safeBottom ?? 18) / 100 + 'px');
+      fit();
     }
     addEventListener('resize', resize);
     resize();
@@ -239,16 +301,18 @@
     // Bahan lingkungan dibuat terpisah supaya warnanya bisa diganti per kolam
     const env = Object.fromEntries(['ground', 'deck', 'rim', 'post', 'deep', 'fishShade', 'trunk', 'leaf', 'leaf2'].map(k => [k, new THREE.MeshLambertMaterial()]));
     env.water = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.88 });
+    // Urutannya sama dengan daftar map di server (BIOMES)
     const THEMES = [
-      { name: 'Hutan', sky: '#7ec8f2', ground: '#6fbf4a', deck: '#b98a55', rim: '#6b4a2b', post: '#8a5a32', water: '#2b9fd9', deep: '#1b6f9e', fishShade: '#145a82', trunk: '#7a4a24', leaf: '#3f8f3a', leaf2: '#4fa845', hemi: 1.6, sun: ['#fff3d6', 1.5] },
-      { name: 'Pantai', sky: '#9fe3ff', ground: '#f2d58c', deck: '#c99b62', rim: '#8a6a3f', post: '#a9784a', water: '#22c7c9', deep: '#149aa6', fishShade: '#0f7b86', trunk: '#9a6b3a', leaf: '#2fae5a', leaf2: '#52c96b', hemi: 1.8, sun: ['#fff1c1', 1.7] },
-      { name: 'Senja', sky: '#ff9e6b', ground: '#a7783f', deck: '#8c5a3c', rim: '#5a3522', post: '#70442c', water: '#7a5fb5', deep: '#54418a', fishShade: '#3d2f6b', trunk: '#5a3520', leaf: '#c2572b', leaf2: '#e07b2f', hemi: 1.3, sun: ['#ffb36b', 1.8] },
-      { name: 'Salju', sky: '#cfe8ff', ground: '#eef5fb', deck: '#9c7a5c', rim: '#5f4a38', post: '#7b5e44', water: '#5aa9d6', deep: '#3b7fab', fishShade: '#2f6689', trunk: '#6b4a32', leaf: '#dbeefa', leaf2: '#ffffff', hemi: 1.5, sun: ['#eaf4ff', 1.2] },
-      { name: 'Malam', sky: '#14213d', ground: '#2f5a44', deck: '#6f5640', rim: '#3f2f22', post: '#584030', water: '#1f4f8f', deep: '#163a6b', fishShade: '#0f2a50', trunk: '#4a3322', leaf: '#1f5c46', leaf2: '#2b7458', hemi: 1.05, sun: ['#a9c1ff', 1.1] }
+      { name: 'Kolam Desa', rezeki: { kind: 'rain', icon: '🌧️', name: 'Hujan Rezeki', color: '#38bdf8' }, sky: '#7ec8f2', ground: '#6fbf4a', deck: '#b98a55', rim: '#6b4a2b', post: '#8a5a32', water: '#2b9fd9', deep: '#1b6f9e', fishShade: '#145a82', trunk: '#7a4a24', leaf: '#3f8f3a', leaf2: '#4fa845', hemi: 1.6, sun: ['#fff3d6', 1.5] },
+      { name: 'Sungai Rimba', rezeki: { kind: 'storm', icon: '⛈️', name: 'Badai Rimba', color: '#a3e635' }, sky: '#8fc9a8', ground: '#2f6b35', deck: '#7a5433', rim: '#4a3320', post: '#5d4026', water: '#6b8f4e', deep: '#4a6b37', fishShade: '#33502a', trunk: '#4e3017', leaf: '#1f5c2e', leaf2: '#2f7a3c', hemi: 1.4, sun: ['#e9ffd0', 1.4] },
+      { name: 'Laut Tropis', rezeki: { kind: 'tide', icon: '🌊', name: 'Air Pasang', color: '#22d3ee' }, sky: '#9fe3ff', ground: '#f2d58c', deck: '#c99b62', rim: '#8a6a3f', post: '#a9784a', water: '#17bfc9', deep: '#0e8fa6', fishShade: '#0b6f86', trunk: '#9a6b3a', leaf: '#2fae5a', leaf2: '#52c96b', hemi: 1.8, sun: ['#fff1c1', 1.7] },
+      { name: 'Perairan Kutub', rezeki: { kind: 'snow', icon: '❄️', name: 'Badai Salju', color: '#e0f2fe' }, sky: '#cfe8ff', ground: '#e8f2fa', deck: '#9c7a5c', rim: '#5f4a38', post: '#7b5e44', water: '#5aa9d6', deep: '#3b7fab', fishShade: '#2f6689', trunk: '#6b4a32', leaf: '#2f6f6a', leaf2: '#f8fdff', hemi: 1.5, sun: ['#eaf4ff', 1.2] }
     ];
     let theme = null;
-    function setTheme(pond) {
-      theme = THEMES[pond % THEMES.length];
+    let biome = 0;
+    function setTheme(index) {
+      biome = index % THEMES.length;
+      theme = THEMES[biome];
       for (const k of Object.keys(env)) env[k].color.set(theme[k]);
       scene.background.set(theme.sky);
       hemi.intensity = theme.hemi;
@@ -256,16 +320,31 @@
       sun.intensity = theme.sun[1];
     }
     setTheme(0);
-    const fx = createFx(scene, POND_X, POND_Z);
+    // Titik acak di permukaan air, untuk kilau dan ikan meloncat
+    const inWater = () => new THREE.Vector3((Math.random() < 0.5 ? -1 : 1) * CANAL_X + (Math.random() - 0.5) * CANAL_W * 1.3, 0, (Math.random() - 0.5) * CANAL_Z * 1.8);
+    const fx = createFx(scene, inWater);
     disc(60, 60, -0.3, '#000', env.ground);
-    disc(POND_X + 2.6, POND_Z + 2.6, -0.2, '#000', env.deck);
-    disc(POND_X + 0.35, POND_Z + 0.35, -0.12, '#000', env.rim);
-    const water = disc(POND_X, POND_Z, 0, '#000', env.water);
-    disc(POND_X * 0.6, POND_Z * 0.6, -0.05, '#000', env.deep);
-    for (let i = 0; i < 48; i++) {
-      const a = (i / 48) * Math.PI * 2;
-      box(scene, 0.35, 0.55, 0.35, '#000', Math.cos(a) * (POND_X + 0.35), 0, Math.sin(a) * (POND_Z + 0.35), env.post);
+    // Persegi bersudut bulat yang rebah di tanah
+    function slab(x, hx, hz, r, y, material) {
+      const s = new THREE.Shape();
+      s.moveTo(-hx + r, -hz); s.lineTo(hx - r, -hz); s.quadraticCurveTo(hx, -hz, hx, -hz + r);
+      s.lineTo(hx, hz - r); s.quadraticCurveTo(hx, hz, hx - r, hz); s.lineTo(-hx + r, hz);
+      s.quadraticCurveTo(-hx, hz, -hx, hz - r); s.lineTo(-hx, -hz + r); s.quadraticCurveTo(-hx, -hz, -hx + r, -hz);
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 16), material);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, 0);
+      scene.add(m);
+      return m;
     }
+    slab(0, DECK_X, DECK_Z, 2, -0.2, env.deck);
+    const waters = [-CANAL_X, CANAL_X].map(x => {
+      slab(x, CANAL_W + 0.3, CANAL_Z + 0.3, 1.5, -0.12, env.rim);
+      slab(x, CANAL_W * 0.55, CANAL_Z - 0.7, 0.7, -0.05, env.deep);
+      for (const side of [-1, 1]) { // tiang di tepi jalur
+        for (let z = -CANAL_Z + 1; z <= CANAL_Z - 1; z += 1.87) box(scene, 0.24, 0.42, 0.24, '#000', x + side * (CANAL_W + 0.2), 0, z, env.post);
+      }
+      return slab(x, CANAL_W, CANAL_Z, 1.2, 0, env.water);
+    });
     // Pohon di sudut layar; digeser ke luar saat jalur antrean muncul
     const trees = [[-10, -13, 1.4], [10, -12, 1.2], [-11, 2, 1], [11, 6, 1.1], [-10, 14, 1.3], [10, 15, 1]].map(([x, z, s]) => {
       const tree = new THREE.Group();
@@ -283,10 +362,88 @@
       for (const { tree, x, z } of trees) tree.position.set(wide ? Math.sign(x) * 13.5 : x, 0, z);
       market.position.z = wide ? SHOP_Z_QUEUE : SHOP_Z;
     }
+    // ---------- Hiasan khas tiap map (urutan sama dengan THEMES) ----------
+    const decor = THEMES.map(() => { const g = new THREE.Group(); g.visible = false; scene.add(g); return g; });
+    const spots = (list, fn) => list.forEach(([x, z, s = 1], i) => fn(x, z, s, i));
+    const OUTSIDE = [[-10.6, -7, 1], [10.8, -3, 1.1], [-12, -2, 0.9], [11.6, 12, 1], [-11, 9, 1.1], [12.5, 2, 0.8], [-6, 17.5, 1], [6.5, 18, 0.9], [0.5, 19.5, 1.1]];
+    const IN_WATER = [[-CANAL_X - 0.8, -8], [CANAL_X + 0.7, -5], [-CANAL_X + 0.7, 1], [CANAL_X - 0.8, 6], [-CANAL_X - 0.6, 9]];
+    // Desa: daun teratai dan rumpun padi
+    spots(IN_WATER, (x, z, s, i) => {
+      box(decor[0], 0.8, 0.05, 0.7, '#2f9e44', x, 0.04, z);
+      if (i % 2) box(decor[0], 0.22, 0.22, 0.22, '#f9a8d4', x + 0.1, 0.17, z);
+    });
+    spots(OUTSIDE, (x, z) => {
+      for (let k = 0; k < 7; k++) box(decor[0], 0.12, 0.6 + (k % 3) * 0.18, 0.12, k % 2 ? '#d9c95a' : '#a8c94a', x + (k % 3) * 0.4 - 0.4, 0.3, z + Math.floor(k / 3) * 0.4 - 0.4);
+    });
+    // Rimba: semak lebat, batang tumbang, jamur
+    spots(OUTSIDE, (x, z, s, i) => {
+      box(decor[1], 1.5 * s, 0.7 * s, 1.3 * s, '#256d33', x, 0.3, z);
+      box(decor[1], 0.9 * s, 0.6 * s, 0.9 * s, '#3b8f45', x + 0.3, 0.85 * s, z - 0.2);
+      if (i % 3 === 0) { box(decor[1], 2.6, 0.55, 0.55, '#5d3d1f', x - 0.4, 0.25, z + 1.2); box(decor[1], 0.2, 0.6, 0.6, '#c9a06a', x - 1.75, 0.25, z + 1.2); }
+      if (i % 3 === 1) { box(decor[1], 0.18, 0.4, 0.18, '#f5f0dc', x + 1.1, 0.2, z + 0.5); box(decor[1], 0.6, 0.22, 0.6, '#d9480f', x + 1.1, 0.48, z + 0.5); }
+    });
+    spots(IN_WATER, (x, z) => { box(decor[1], 0.34, 0.16, 1.1, '#5d3d1f', x, 0.07, z); });
+    // Laut: kerang, bintang laut, batu karang, payung pantai
+    spots(OUTSIDE, (x, z, s, i) => {
+      if (i % 3 === 0) { box(decor[2], 0.14, 2.2, 0.14, '#f8fafc', x, 1.1, z); for (const turn of [0, Math.PI / 4]) box(decor[2], 2, 0.18, 2, '#ef4444', x, 2.25 + turn * 0.02, z).rotation.y = turn; box(decor[2], 1, 0.2, 1, '#f8fafc', x, 2.4, z).rotation.y = Math.PI / 4; }
+      else if (i % 3 === 1) { box(decor[2], 0.9, 0.1, 0.24, '#fb7185', x, 0.02, z); box(decor[2], 0.24, 0.1, 0.9, '#fb7185', x, 0.03, z); box(decor[2], 0.35, 0.28, 0.35, '#fff7ed', x + 1, 0.1, z + 0.6); }
+      else { box(decor[2], 1.3 * s, 0.7, 1.1 * s, '#8d8478', x, 0.25, z); box(decor[2], 0.7, 0.5, 0.7, '#a79e91', x + 0.6, 0.6, z + 0.2); }
+    });
+    spots(IN_WATER, (x, z, s, i) => { if (i % 2) box(decor[2], 0.5, 0.2, 0.5, '#f97316', x, 0.06, z); });
+    // Es: bongkahan es terapung, boneka salju, gundukan salju
+    spots(IN_WATER, (x, z, s, i) => { box(decor[3], 0.8 - (i % 2) * 0.25, 0.16, 0.7, '#eaf6ff', x, 0.07, z).rotation.y = i; });
+    spots(OUTSIDE, (x, z, s, i) => {
+      if (i % 3) { box(decor[3], 1.6 * s, 0.45, 1.3 * s, '#ffffff', x, 0.15, z); box(decor[3], 0.7, 0.6, 0.7, '#bae6fd', x + 0.4, 0.5, z); return; }
+      box(decor[3], 1.1, 1, 1.1, '#ffffff', x, 0.5, z); box(decor[3], 0.75, 0.7, 0.75, '#ffffff', x, 1.35, z);
+      box(decor[3], 0.12, 0.12, 0.4, '#f97316', x, 1.4, z + 0.55);
+      for (const e of [-0.18, 0.18]) box(decor[3], 0.12, 0.12, 0.05, '#1f2937', x + e, 1.55, z + 0.4);
+      box(decor[3], 0.85, 0.16, 0.85, '#ef4444', x, 1.02, z);
+    });
+    // Pohon ikut berganti bentuk: bulat, rimba tinggi, kelapa, cemara
+    for (const { tree } of trees) {
+      const round = [...tree.children];
+      const extra = [[], [], [], []];
+      const add = (b, sx, sy, sz, material, x, y, z) => { const m = box(tree, sx, sy, sz, '#000', x, y, z, material); extra[b].push(m); return m; };
+      add(1, 1.9, 1.1, 1.9, env.leaf2, 1.2, 3.4, 0.6); add(1, 0.14, 2.2, 0.14, env.leaf, -1.4, 1.9, 0.9); add(1, 2.2, 1, 2.2, env.leaf, 0, 4.6, 0);
+      for (let k = 0; k < 4; k++) add(2, 0.45, 1.05, 0.45, env.trunk, k * 0.14, 0.5 + k, 0);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        add(2, dx ? 1.9 : 0.75, 0.22, dz ? 1.9 : 0.75, env.leaf, 0.42 + dx * 0.95, 4.15, dz * 0.95);
+        add(2, dx ? 0.9 : 0.55, 0.2, dz ? 0.9 : 0.55, env.leaf2, 0.42 + dx * 2.1, 3.85, dz * 2.1);
+      }
+      for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { // pelepah serong, supaya dari atas tidak seperti tanda tambah
+        add(2, 1.7, 0.18, 0.55, env.leaf2, 0.42 + dx * 0.75, 4.0, dz * 0.75).rotation.y = -Math.atan2(dz, dx);
+      }
+      add(2, 0.5, 0.45, 0.5, env.rim, 0.75, 3.75, 0.3);
+      add(3, 0.55, 1.2, 0.55, env.trunk, 0, 0.6, 0);
+      for (let k = 0; k < 4; k++) { const w = 2.8 - k * 0.6; add(3, w, 0.75, w, env.leaf, 0, 1.5 + k * 0.85, 0); add(3, w * 0.82, 0.14, w * 0.82, env.leaf2, 0, 1.92 + k * 0.85, 0); }
+      tree.userData.variants = [round, [...round, ...extra[1]], extra[2], extra[3]];
+    }
+    function setDecor(index) {
+      decor.forEach((g, i) => { g.visible = i === index; });
+      for (const { tree } of trees) {
+        const keep = new Set(tree.userData.variants[index]);
+        for (const m of tree.children) m.visible = keep.has(m);
+      }
+    }
+    setDecor(0);
+    // Pindah map: tirai nama map, lalu suasana dan daftar ikannya berganti
+    function setBiome(info) { setTheme(info.index); setDecor(info.index); }
+    function travel({ biome: next, catches }) {
+      const el = $('curtain');
+      el.querySelector('.i').textContent = next.icon;
+      el.querySelector('b').textContent = next.name.toUpperCase();
+      el.querySelector('span').textContent = 'Pindah map! Ikan baru menunggu 🎣';
+      el.className = '';
+      void el.offsetWidth;
+      el.className = 'go';
+      sound('upgrade');
+      setTimeout(() => { setBiome(next); renderCatalog(catches); confetti(70); }, 600); // di balik tirai
+    }
+
     // Bayangan ikan berenang di bawah air
     const shadows = Array.from({ length: 14 }, (_, i) => {
       const m = box(scene, 0.9, 0.04, 0.34, '#000', 0, 0.03, 0, env.fishShade);
-      return { m, r: 0.15 + (i % 7) * 0.11, speed: (i % 2 ? 1 : -1) * (0.12 + (i % 5) * 0.03), phase: i * 1.7 };
+      return { m, x: (i % 2 ? 1 : -1) * CANAL_X, speed: 0.1 + (i % 5) * 0.028, phase: i * 1.7 };
     });
 
     // ---------- Karakter ----------
@@ -368,14 +525,13 @@
     // ---------- Berjalan di tepi kolam ----------
     const WALK_SPEED = 6.5;
     const DROP_HEIGHT = 8, DROP_MS = 700;
-    const seatPoint = (a) => new THREE.Vector3(Math.cos(a) * (POND_X + 1.3), 0, Math.sin(a) * (POND_Z + 1.3));
-    const entrance = () => seatPoint(Math.PI / 2); // pintu kolam di sisi bawah
-    // Lewat dermaga (tidak memotong air), memilih arah yang lebih dekat
-    function deckPath(from, to) {
-      const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-      const steps = Math.max(1, Math.ceil(Math.abs(turn) / 0.15));
-      return Array.from({ length: steps + 1 }, (_, i) => seatPoint(from + turn * i / steps));
+    const entrance = () => new THREE.Vector3(0, 0, AISLE_Z); // pintu kolam di tengah sisi bawah
+    // Jalan dari pintu ke kursi: lewat lorong bawah, lalu menyusuri belakang barisan (tidak memotong air)
+    function aisle(slot) {
+      const behind = slot.x - slot.face * 0.7;
+      return [entrance(), new THREE.Vector3(behind, 0, AISLE_Z), new THREE.Vector3(behind, 0, slot.z), new THREE.Vector3(slot.x, 0, slot.z)];
     }
+    const facing = (slot) => slot.face * Math.PI / 2;
     function makeWalk(points) {
       const lengths = points.slice(1).map((p, i) => p.distanceTo(points[i]));
       const total = lengths.reduce((sum, len) => sum + len, 0);
@@ -469,18 +625,19 @@
     const anglers = new Map();  // id -> model di layar (hanya penghuni kolam yang tampil)
     let viewPond = 0;
     let highlight = new Set();  // id yang sedang disorot kamera
-    let settings = { joinLikes: 500, castLikes: 50, pondSize: 24 };
     let pondSlots = [];
     const flying = [];          // ikan yang sedang melompat ke pemain
 
     function makeSlots(n) {
-      // Posisi merata mengelilingi kolam, diisi berselang-seling agar tidak menumpuk di satu sisi
-      const order = [], step = [0, 4, 2, 6, 1, 5, 3, 7];
-      for (const s of step) for (let i = s; i < n; i += step.length) order.push(i);
-      return order.map(i => {
-        const a = ((i + 0.5) / n) * Math.PI * 2;
-        return { x: Math.cos(a) * (POND_X + 1.3), z: Math.sin(a) * (POND_Z + 1.3), angle: a };
-      });
+      // Baris dari bawah ke atas diisi berselang-seling, kolom bergantian, supaya tidak menumpuk di satu sisi
+      const slots = [];
+      for (const row of [11, 5, 8, 2, 10, 4, 7, 1, 9, 3, 6, 0]) {
+        for (const c of [0, 3, 1, 2]) {
+          const [x, face] = COLUMNS[c];
+          slots.push({ x, face, z: -CANAL_Z + (row + 0.5) * (CANAL_Z * 2 / ROWS) });
+        }
+      }
+      return slots.slice(0, n);
     }
 
     function addAngler(p) {
@@ -491,7 +648,7 @@
       const ch = buildCharacter(p.id, p.rod);
       ch.g.position.set(pos.x, 0, pos.z);
       ch.g.rotation.order = 'YXZ'; // putar hadap dulu, baru condong
-      ch.g.rotation.y = Math.atan2(-pos.x, -pos.z);
+      ch.g.rotation.y = facing(pos);
       scene.add(ch.g);
       const bobber = new THREE.Group();
       box(bobber, 0.24, 0.16, 0.24, '#ef4444', 0, 0.08, 0);
@@ -507,9 +664,9 @@
       tag.className = 'tagname';
       tag.append(document.createElement('b'), document.createElement('small'));
       $('tags').append(tag);
-      // Titik pelampung: maju dari pemain ke arah tengah kolam
-      const reach = 0.62 + (hash(p.id) % 100) / 500;
-      const target = new THREE.Vector3(Math.cos(pos.angle) * POND_X * reach, 0.04, Math.sin(pos.angle) * POND_Z * reach);
+      // Titik pelampung: di air depan pemain; dua sisi jalur digeser sedikit supaya tidak bertumpuk
+      const reach = 2.4 + (hash(p.id) % 100) / 160;
+      const target = new THREE.Vector3(pos.x + pos.face * reach, 0.04, pos.z + pos.face * 0.35);
       const a = { ...ch, slot, bobber, line, tag, target, cast: 0, joined: performance.now(), phase: hash(p.id) % 10 };
       anglers.set(p.id, a);
       if (p.state === 'waiting' || p.state === 'pulling') a.cast = 1;
@@ -541,15 +698,15 @@
     function walkOut(id, info = {}) {
       const a = anglers.get(id);
       if (!a) return;
-      const angle = pondSlots[a.slot]?.angle ?? Math.PI / 2;
+      const slot = pondSlots[a.slot] || makeSlots(1)[0];
       const name = players.get(id)?.name || a.tag.children[0].textContent;
       const g = a.g;
       removeAngler(id);
       if (info.silent) return;
       // Mundur selangkah supaya tidak menumpuk dengan pemancing berikutnya di kursi yang sama
-      const seat = seatPoint(angle), back = seat.clone().multiplyScalar(1.1);
+      const seat = new THREE.Vector3(slot.x, 0, slot.z), back = new THREE.Vector3(slot.x - slot.face * 0.7, 0, slot.z);
       g.position.copy(seat);
-      g.scale.setScalar(1.12);
+      g.scale.setScalar(1.05);
       a.g.rotation.set(0, 0, 0); // menghadap penonton
       walkPose(a, 0, 0);
       scene.add(g);
@@ -559,7 +716,7 @@
         Object.assign(document.createElement('span'), { textContent: info.fish ? `🐟 ${info.fish} ikan · +${info.points} poin` : 'sampai jumpa!' })
       );
       if (leavers.filter(l => l.bubble.isConnected).length < 3) $('tags').append(bubble);
-      const path = [back, ...deckPath(angle, Math.PI / 2), new THREE.Vector3(0, 0, POND_Z + (queueShown ? 3.4 : 2.1))];
+      const path = [back, ...aisle(slot).reverse().slice(1), new THREE.Vector3(0, 0, queueShown ? LANE_Z + 1.6 : DECK_Z + 1.3)];
       leavers.push({ c: a, bubble, seat, back, fish: info.fish || 0, start: performance.now() + Math.min(12, leavers.filter(l => !l.walking).length) * 220, walk: makeWalk(path) });
       fx.burst(seat.clone().setY(2.6), { amount: 16, palette: ['#ffd83d', '#ffffff', '#4ade80'], power: 3.4, size: 0.16 });
       fx.ripple(seat, 1.6, '#ffd83d', 0, 0.12);
@@ -594,7 +751,7 @@
             c.armL.rotation.x *= 0.3; // tangan yang menjinjing ember tidak banyak berayun
           } else { // sampai di pintu: mengecil lalu lenyap dalam kepulan asap
             l.shrink = (l.shrink || 0) + dt / 0.3;
-            c.g.scale.setScalar(1.12 * Math.max(0.01, 1 - l.shrink));
+            c.g.scale.setScalar(1.05 * Math.max(0.01, 1 - l.shrink));
             if (l.shrink >= 1) {
               const at = c.g.position.clone().setY(1);
               fx.burst(at, { amount: 18, palette: ['#ffffff', '#e2e8f0', '#cbd5e1'], power: 1.8, gravity: -1.5, life: 0.8, size: 0.34, lift: 0.5 });
@@ -784,6 +941,7 @@
         }
         q.target = target;
         q.tag.children[0].textContent = p.name;
+        q.tag.classList.toggle('juara', !!p.champion);
       });
       lane.visible = list.length > 0;
       for (const gate of gates) gate.label.hidden = !list.length;
@@ -932,7 +1090,6 @@
         for (const f of flying.splice(0)) scene.remove(f.fish);
         for (const d of drops.splice(0)) scene.remove(d.m);
         $('tags').querySelectorAll('.float').forEach(el => el.remove());
-        setTheme(viewPond);
         focus = null;
         if (!instant) {
           $('flash').className = '';
@@ -948,7 +1105,7 @@
       // Satu orang saja: dekati. Beberapa orang: tetap lebar supaya semua terlihat
       const only = shot.ids.length === 1 && anglers.get(shot.ids[0]);
       // Pendatang baru cukup diberi panah: kamera tidak mendekat agar layar tidak berubah-ubah
-      if (only && shot.type !== 'join') focus = { point: only.g.position.clone().multiplyScalar(0.72).setY(1.2), until: performance.now() + Math.max(1500, shot.seconds * 1000 - 800) };
+      if (only && shot.type !== 'join') focus = { point: only.g.position.clone().multiplyScalar(0.8).setY(1.2), until: performance.now() + Math.max(1500, shot.seconds * 1000 - 800) };
       else if (shot.type !== 'tour') focus = null;
       renderNext(shot.next || []);
     }
@@ -1027,11 +1184,44 @@
       welcomeRenderer.render(welcomeScene, welcomeCam);
     }
 
+    // Label yang bertabrakan dinaikkan; yang paling depan (bawah layar) tetap di tempatnya
+    function spreadTags() {
+      const items = [...anglers.values()].filter(a => !a.walk && !a.drop).map(a => {
+        const [x, y] = toScreen(tipWorld.copy(a.g.position).setY(2.75));
+        return { a, x, y, w: a.tag.offsetWidth, h: a.tag.offsetHeight };
+      }).sort((p, q) => q.y - p.y);
+      const placed = [];
+      for (const it of items) {
+        let lift = 0;
+        const hits = () => placed.some(o => Math.abs(it.x - o.x) < (it.w + o.w) * 0.46 && Math.abs(it.y - lift - o.y) < (it.h + o.h) * 0.42);
+        while (lift < it.h * 1.8 && hits()) lift += it.h * 0.45;
+        it.a.lift = lift;
+        placed.push({ x: it.x, y: it.y - lift, w: it.w, h: it.h });
+      }
+    }
+    setInterval(spreadTags, 500);
+
+    // Ajakan "like!" hanya pada beberapa pemancing bergantian; kalau semuanya sekaligus jadi ramai
+    const asking = new Set();
+    function rotateAsking() {
+      const empty = [...anglers.keys()].filter(id => players.get(id)?.casts === 0).sort(() => Math.random() - 0.5);
+      asking.clear();
+      for (const id of empty.slice(0, 4)) asking.add(id);
+      for (const id of anglers.keys()) updateTag(id);
+    }
+    setInterval(rotateAsking, 3000);
+
     function updateTag(id) {
       const a = anglers.get(id), p = players.get(id);
       if (!a || !p) return;
       a.tag.children[0].textContent = p.name;
-      a.tag.children[1].textContent = `${RODS[p.rod || 0].icon}🎣${p.casts} 🐟${p.fish}`;
+      a.tag.classList.toggle('juara', !!p.champion);
+      const badge = a.tag.children[1];
+      const ask = !p.casts && asking.has(id);
+      // Hanya nama, supaya badan karakter tetap kelihatan; angka lemparan tidak ditampilkan
+      badge.textContent = ask ? '👆 like!' : '';
+      badge.classList.toggle('habis', ask);
+      badge.hidden = !badge.textContent;
     }
 
     const projected = new THREE.Vector3();
@@ -1054,22 +1244,28 @@
     // ---------- UI ----------
     const fmtKg = (w) => (w < 1 ? Math.round(w * 1000) + ' gr' : w.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' kg');
 
+    // Ajakan bergantian supaya penonton baru langsung paham harus apa
+    let howStep = 0;
     function renderHow() {
+      const like = (n) => Object.assign(document.createElement('b'), { textContent: n });
+      const messages = [
+        ['👆 Tap-tap layar! ', like(settings.joinLikes + ' like'), ' = ikut mancing'],
+        ['❤️ Sudah duduk? ', like(settings.castLikes + ' like'), ' = 1 lemparan'],
+        ['🎁 Kirim ', like('gift'), ' = pancingan lebih jago'],
+        ['💬 Ketik ', like('!saya'), ' buat cari karaktermu']
+      ];
+      const { followCasts, shareCasts, rainDiamonds, bossDiamonds } = settings;
+      if (followCasts) messages.push(['➕ ', like('Follow'), ` = ${followCasts} lemparan gratis`]);
+      if (shareCasts) messages.push(['📢 ', like('Share'), ` = ${shareCasts} lemparan gratis`]);
+      if (rainDiamonds) messages.push(['🎁 Gift ', like(rainDiamonds + ' koin'), ` = ${theme.rezeki.name.toLowerCase()}!`]);
+      if (bossDiamonds) messages.push(['🎁 Gift ', like(bossDiamonds + ' koin'), ' = panggil ikan bos!']);
       const how = $('how');
-      how.textContent = '';
-      const strong = (t) => Object.assign(document.createElement('b'), { textContent: t });
-      how.append(strong(settings.joinLikes + ' like'), ' ikut · ', strong(settings.castLikes + ' like'), ' lempar · ', strong('!saya'), ' · ', strong('gift'), ' upgrade');
+      how.replaceChildren(...messages[howStep % messages.length]);
+      how.style.animation = 'none';
+      void how.offsetWidth; // ulangi animasi muncul
+      how.style.animation = '';
     }
-    function renderPending(list) {
-      $('pending').replaceChildren(...list.map(w => {
-        const el = document.createElement('div');
-        el.className = 'wait';
-        const bar = document.createElement('i');
-        bar.style.width = Math.min(100, w.likes / w.need * 100) + '%';
-        el.append(bar, Object.assign(document.createElement('span'), { textContent: `${w.name.slice(0, 14)} ${w.likes}/${w.need}` }));
-        return el;
-      }));
-    }
+    setInterval(() => { howStep++; renderHow(); }, 5000);
     function renderTop(list) {
       $('top').hidden = !list.length;
       $('top').textContent = '🏆 ' + list.slice(0, 3).map((p, i) => `${i + 1}. ${p.name.slice(0, 11)} ${p.points.toLocaleString('id-ID')}`).join('  ·  ');
@@ -1082,15 +1278,13 @@
 
     // ---------- Papan juara berkala ----------
     let boardOpen = false, lastBoard = performance.now();
-    function showBoard(list) {
-      lastBoard = performance.now();
-      const top = list || [...scores.values()].filter(p => p.points > 0).sort((a, b) => b.points - a.points).slice(0, 5);
-      if (!top.length) return;
+    let boardTimer;
+    function showPanel(heading, rows, ms = 8000) {
       const el = $('board');
-      const title = Object.assign(document.createElement('div'), { className: 'h', textContent: '🏆 PAPAN JUARA' });
-      el.replaceChildren(title, ...top.map((p, i) => {
+      const title = Object.assign(document.createElement('div'), { className: 'h', textContent: heading });
+      el.replaceChildren(title, ...rows.map((cells, i) => {
         const row = Object.assign(document.createElement('div'), { className: 'row' });
-        for (const text of [['🥇', '🥈', '🥉'][i] || `${i + 1}.`, p.name, `${p.points.toLocaleString('id-ID')} poin`]) {
+        for (const text of [['🥇', '🥈', '🥉'][i] || `${i + 1}.`, ...cells]) {
           row.append(Object.assign(document.createElement('span'), { textContent: text }));
         }
         return row;
@@ -1098,7 +1292,27 @@
       el.style.display = 'block';
       boardOpen = true;
       sound('board');
-      setTimeout(() => { el.style.display = 'none'; boardOpen = false; }, 8000);
+      clearTimeout(boardTimer);
+      boardTimer = setTimeout(() => { el.style.display = 'none'; boardOpen = false; }, ms);
+    }
+    function showBoard(list) {
+      lastBoard = performance.now();
+      const top = list || [...scores.values()].filter(p => p.points > 0).sort((a, b) => b.points - a.points).slice(0, 5);
+      if (top.length) showPanel('🏆 PAPAN JUARA', top.map(p => [p.name, `${p.points.toLocaleString('id-ID')} poin`]));
+    }
+    function contestEnd({ winners, top }) {
+      $('contest').hidden = true;
+      renderTop(top);
+      scores.clear();
+      for (const p of top) scores.set(p.id, { name: p.name, points: p.points, fish: p.fish });
+      lastBoard = performance.now();
+      if (!winners.length) return banner('⚖️ Lomba selesai', 'Belum ada ikan yang naik. Coba lagi nanti!');
+      showPanel('⚖️ IKAN TERBERAT', winners.map(w => [`${w.name} · ${w.fish} ${fmtKg(w.weight)}`, `+${w.points}`]), 10000);
+      confetti(90);
+    }
+    function showSultans(list) {
+      lastBoard = performance.now();
+      showPanel('👑 PAPAN SULTAN', list.map(p => [p.name, `${p.diamonds.toLocaleString('id-ID')} koin`]));
     }
     setInterval(() => {
       const every = (settings.boardMinutes ?? 3) * 60000;
@@ -1130,6 +1344,7 @@
       });
       $('catalog').querySelector('.run').replaceChildren(...build(), ...build()); // dua salinan agar putarannya mulus
       $('catalog').hidden = false;
+      fit();
     }
 
     function addLog(entry) {
@@ -1140,7 +1355,17 @@
       el.append(...(settings.maxPonds === 1 ? [] : [span('tag2', `K${entry.pond + 1}`)]), span('who', entry.name), span('', 'dapat'), span('what', `${c.name} ${fmtKg(c.weight)}`, c.rarityColor), span('tag', c.points ? `${c.rarityLabel} +${c.points}` : c.rarityLabel));
       const log = $('log');
       log.append(el);
-      while (log.children.length > 3) log.firstChild.remove();
+      while (log.children.length > 2) log.firstChild.remove();
+    }
+
+    function addBonus(b) {
+      const el = document.createElement('div');
+      el.className = 'entry panel';
+      const span = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+      el.append(span('who', b.name), span('what', `${b.type === 'follow' ? '➕ follow' : '📢 share'}: +${b.casts} lemparan`));
+      const log = $('log');
+      log.append(el);
+      while (log.children.length > 2) log.firstChild.remove();
     }
 
     // ---------- Pameran ikan langka ----------
@@ -1189,6 +1414,14 @@
       }
     }
 
+    function sizeCard(card) {
+      const el = $('show');
+      el.className = 'on ' + card;
+      el.style.paddingTop = card === 'big' ? '0' : $('log').style.top; // sejajar dengan catatan tangkapan
+      const size = $('model').clientWidth;
+      stageRenderer.setSize(size, size * 0.75, false);
+    }
+
     function nextShow() {
       const entry = queue.shift();
       const el = $('show');
@@ -1197,18 +1430,18 @@
       const c = entry.fish;
       el.className = '';
       void el.offsetWidth;
-      el.className = 'on' + (rank(c) >= 5 ? ' big' : '');
       el.style.setProperty('--c', c.rarityColor);
       el.querySelector('.r').textContent = `✨ ${c.rarityLabel.toUpperCase()}! ✨`;
       el.querySelector('.f').textContent = `${c.name} · ${fmtKg(c.weight)}`;
       el.querySelector('.w').textContent = `${entry.name} ${inPond(entry.pond)}`;
       el.querySelector('.p').textContent = `+${c.points} poin`;
-      const size = $('model').clientWidth;
-      stageRenderer.setSize(size, size * 0.75, false);
+      // Selama ikan bos ditarik semua kartu dikecilkan supaya pertarungannya kelihatan
+      const card = !$('boss').hidden ? 'mini' : rank(c) >= 5 ? 'big' : rank(c) >= 4 ? 'sedang' : 'mini';
+      sizeCard(card);
       const model = buildCatch(c.id);
       stage.add(model);
       showing = { model, start: performance.now() };
-      if (rank(c) >= 4) confetti(rank(c) >= 5 ? 90 : 40);
+      if (card !== 'mini') confetti(card === 'big' ? 90 : 40);
       setTimeout(nextShow, SHOW_MS[c.rarity] || 3200);
     }
 
@@ -1234,10 +1467,86 @@
       }
     }
 
+    // ---------- Hujan rezeki & ikan bos ----------
+    let bannerTimer = null;
+    function banner(title, text, ms = 4000) {
+      const el = $('banner');
+      el.style.display = 'none';
+      void el.offsetWidth;
+      el.querySelector('b').textContent = title;
+      el.querySelector('span').textContent = text;
+      el.style.display = 'block';
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => { el.style.display = 'none'; }, ms);
+    }
+
+    let bossShade = null;
+    function setBossShade(on) {
+      if (!on) { if (bossShade) scene.remove(bossShade); bossShade = null; return; }
+      if (bossShade) return;
+      bossShade = new THREE.Group(); // bayangan besar di salah satu jalur air
+      box(bossShade, 1.7, 0.1, 4.6, '#06233a');
+      box(bossShade, 1.1, 0.1, 1, '#06233a', 0, 0, 2.8);
+      box(bossShade, 2.1, 0.1, 1.1, '#06233a', 0, 0, -3);
+      box(bossShade, 0.18, 0.12, 0.18, '#ff4d6d', -0.35, 0.02, 2.9);
+      box(bossShade, 0.18, 0.12, 0.18, '#ff4d6d', 0.35, 0.02, 2.9);
+      scene.add(bossShade);
+    }
+
+    function renderMeter({ rain, boss, map, contest }) {
+      const ring = $('ring'), falling = rain.left > 0;
+      ring.hidden = !falling && !rain.target;
+      ring.classList.toggle('turun', falling);
+      ring.style.setProperty('--p', (falling ? rain.left / (settings.rainSeconds || 60) * 100 : Math.min(100, rain.count / rain.target * 100)) + '%');
+      ring.querySelector('span').textContent = falling ? rain.left : theme.rezeki.icon;
+      ring.style.setProperty('--c', theme.rezeki.color);
+      fx.setRain(falling, theme.rezeki.kind);
+      if (map) {
+        const bar = $('map'), ratio = map.target ? Math.min(1, map.count / map.target) : 0;
+        bar.hidden = !map.target;
+        bar.classList.toggle('dekat', ratio >= 0.85);
+        bar.querySelector('i').style.width = ratio * 100 + '%';
+        bar.querySelector('span').textContent = ratio >= 0.85
+          ? `${map.next.icon} HAMPIR PINDAH! ${(map.target - map.count).toLocaleString('id-ID')} like lagi`
+          : `${map.icon} ➜ ${map.next.icon} ${map.next.name}: ${map.count.toLocaleString('id-ID')} / ${map.target.toLocaleString('id-ID')} like`;
+      }
+      const c = $('contest');
+      c.hidden = !contest;
+      if (contest) {
+        const time = `${Math.floor(contest.left / 60)}:${String(contest.left % 60).padStart(2, '0')}`;
+        c.textContent = `⚖️ Ikan terberat ${time} · ` + (contest.leader ? `${contest.leader.name.slice(0, 12)} ${fmtKg(contest.leader.weight)}` : 'ayo mancing!');
+      }
+      const hp = $('boss');
+      hp.hidden = !boss;
+      setBossShade(!!boss);
+      if (!boss) return;
+      hp.querySelector('i').style.width = Math.max(0, 100 - boss.hit / boss.hp * 100) + '%';
+      hp.querySelector('span').textContent = `⚔️ ${boss.name}: tap-tap! ${(boss.hp - boss.hit).toLocaleString('id-ID')} lagi, ${boss.left} detik`;
+    }
+
+    function bossEnd(r) {
+      setBossShade(false);
+      $('boss').hidden = true;
+      renderTop(r.top);
+      scores.clear();
+      for (const p of r.top) scores.set(p.id, { name: p.name, points: p.points, fish: p.fish });
+      if (!r.won) { banner('💨 Ikan bos lepas!', `${r.name} kabur. Lain kali tap lebih kencang!`); sound('junk'); return; }
+      banner(`🎉 ${r.name} tertangkap!`, r.count ? `${r.count} pemancing dapat +${r.points} poin & ${r.casts} lemparan · 👑 ${r.best} +${r.points + r.bonus}` : 'Ikut mancing dulu supaya dapat poinnya!', 6000);
+      sound('catch', 6);
+      confetti(90);
+      const fish = buildCatch(r.fish); // ikan raksasa meloncat melintasi kolam
+      fish.scale.setScalar(4);
+      scene.add(fish);
+      flying.push({ fish, from: new THREE.Vector3(-CANAL_X, 0, 3), to: new THREE.Vector3(CANAL_X, 3, -1), t: 0, shown: true, entry: null });
+      splash(new THREE.Vector3(-CANAL_X, 0, 3), 40, 6);
+    }
+
     // ---------- Server ----------
     function loadSnapshot(snap) {
       settings = snap.settings;
+      if (snap.biome) setBiome(snap.biome);
       applyVolumes();
+      applyLayout();
       while (leavers.length) removeLeaver(0);
       pondSlots = makeSlots(settings.pondSize);
       for (const id of [...anglers.keys()]) removeAngler(id);
@@ -1248,11 +1557,11 @@
       applyCamera(snap.camera, true);
       renderQueue();
       renderHow();
-      renderPending(snap.pending);
       renderTop(snap.top);
       scores.clear();
       for (const p of snap.top) scores.set(p.id, { name: p.name, points: p.points, fish: p.fish });
       if (snap.catches) renderCatalog(snap.catches);
+      if (snap.meter) renderMeter(snap.meter);
       $('log').replaceChildren();
       snap.log.slice(-3).forEach(e => addLog({ ...e, pond: players.get(e.playerId)?.pond ?? 0 }));
     }
@@ -1274,7 +1583,7 @@
       const a = anglers.get(p.id);
       if (!a) return;
       if (queued) { // berjalan dari barisan
-        a.walk = makeWalk([start, entrance(), ...deckPath(Math.PI / 2, pondSlots[a.slot].angle)]);
+        a.walk = makeWalk([start, new THREE.Vector3(0, 0, LANE_Z), ...aisle(pondSlots[a.slot])]);
         a.g.position.copy(start);
       } else {      // pendatang baru jatuh dari atas, ditandai panah sebentar
         a.drop = performance.now();
@@ -1307,7 +1616,7 @@
       showPosition(p);
     });
     socket.on('fish:leave', (p) => { walkOut(p.id, p); players.delete(p.id); fillPond(); });
-    socket.on('fish:settings', (next) => { settings = next; applyVolumes(); renderHow(); renderNext(); });
+    socket.on('fish:settings', (next) => { settings = next; applyVolumes(); applyLayout(); renderHow(); renderNext(); });
     socket.on('fish:update', (p) => { players.set(p.id, p); updateTag(p.id); });
     socket.on('fish:cast', (p) => {
       players.set(p.id, p);
@@ -1362,10 +1671,18 @@
       fish.scale.setScalar(0.8 + entry.fish.size * 0.35 + rank(entry.fish) * 0.13);
       scene.add(fish);
       flying.push({ fish, from: hookedAt, to: a.g.position.clone().setY(3.3), t: 0, entry, special });
-      if (special && !focus && (!queueShown || rank(entry.fish) >= 5)) focus = { point: a.g.position.clone().lerp(a.target, 0.3).setY(1.2), until: performance.now() + 1900 };
+      if (!focus && rank(entry.fish) >= 5) focus = { point: a.g.position.clone().lerp(a.target, 0.3).setY(1.2), until: performance.now() + 1900 };
     });
-    socket.on('fish:pending', renderPending);
     socket.on('fish:board', showBoard);
+    socket.on('fish:meter', renderMeter);
+    socket.on('fish:rain', (r) => { banner(`${theme.rezeki.icon} ${theme.rezeki.name.toUpperCase()}!`, r.by ? `Dari gift ${r.by.slice(0, 18)}, makasih! 🎁` : 'Target like tercapai: ikan langka lebih sering!'); sound('upgrade'); });
+    socket.on('fish:boss', (b) => { if (showing) sizeCard('mini'); banner(`⚔️ IKAN BOS: ${b.name}!`, b.by ? `Dipanggil ${b.by.slice(0, 18)} 🎁 Tap-tap layar, tarik bareng!` : 'Semua tap-tap layar, tarik bareng-bareng!'); sound('board'); });
+    socket.on('fish:bonus', addBonus);
+    socket.on('fish:map', travel);
+    socket.on('fish:contest', (c) => { banner('⚖️ LOMBA IKAN TERBERAT!', `${Math.round(c.seconds / 60)} menit · juara 1 +${c.prizes[0]} poin`, 5000); sound('board'); });
+    socket.on('fish:contest_end', contestEnd);
+    socket.on('fish:sultan', showSultans);
+    socket.on('fish:boss_end', bossEnd);
     socket.on('fish:reset', loadSnapshot);
 
     // ---------- Animasi (dibatasi 30 fps agar ringan di OBS) ----------
@@ -1377,17 +1694,21 @@
       last = now;
       const t = now / 1000;
 
-      water.position.y = Math.sin(t * 1.4) * 0.015;
+      if (bossShade) { // meronta di jalur air kiri
+        bossShade.position.set(-CANAL_X + Math.sin(t * 5) * 0.25, 0.06, Math.sin(t * 0.7) * (CANAL_Z - 4));
+        bossShade.rotation.y = (Math.cos(t * 0.7) > 0 ? 0 : Math.PI) + Math.sin(t * 6) * 0.08;
+      }
+      for (const water of waters) water.position.y = Math.sin(t * 1.4) * 0.015;
       for (const s of shadows) {
         const a = t * s.speed + s.phase;
-        s.m.position.set(Math.cos(a) * POND_X * s.r, 0.03, Math.sin(a) * POND_Z * s.r);
-        s.m.rotation.y = Math.atan2(-Math.cos(a) * POND_Z * Math.sign(s.speed), -Math.sin(a) * POND_X * Math.sign(s.speed));
+        s.m.position.set(s.x + Math.sin(a * 5) * 0.6, 0.03, Math.sin(a) * (CANAL_Z - 0.8));
+        s.m.rotation.y = Math.cos(a) > 0 ? -Math.PI / 2 : Math.PI / 2;
       }
 
       // Kamera mendekat ke pemancing yang mendapat ikan langka, lalu kembali
       if (focus && now > focus.until) focus = null;
       lookGoal.copy(focus ? focus.point : lookBase);
-      camGoal.copy(camBase).sub(lookBase).multiplyScalar(focus ? 0.55 : 1).add(lookGoal);
+      camGoal.copy(camBase).sub(lookBase).multiplyScalar(focus ? 0.8 : 1).add(lookGoal);
       const ease = 1 - Math.exp(-dt * 5);
       camera.position.lerp(camGoal, ease);
       lookNow.lerp(lookGoal, ease);
@@ -1396,7 +1717,7 @@
 
       for (const a of anglers.values()) {
         const grow = Math.min(1, (now - a.joined) / 450);
-        a.g.scale.setScalar(grow * 1.12);
+        a.g.scale.setScalar(grow * 1.05);
         a.g.position.y = Math.abs(Math.sin(t * 2 + a.phase)) * 0.04;
         a.g.rotation.x = 0;
         if (a.walk) {
@@ -1408,7 +1729,7 @@
           if (arrived) {
             a.walk = null;
             a.arm.rotation.x = 0;
-            a.g.rotation.y = Math.atan2(-a.g.position.x, -a.g.position.z);
+            a.g.rotation.y = facing(pondSlots[a.slot]);
           }
           const [wx, wy] = toScreen(tipWorld.copy(a.g.position).setY(2.75));
           a.tag.style.left = wx + 'px';
@@ -1417,7 +1738,7 @@
         }
         if (a.drop) {
           const k = Math.min(1, (now - a.drop) / DROP_MS);
-          a.g.scale.setScalar(1.12);
+          a.g.scale.setScalar(1.05);
           a.g.position.y = DROP_HEIGHT * (1 - k * k); // makin dekat tanah makin cepat
           a.legs[0].rotation.x = -0.5;
           a.legs[1].rotation.x = 0.5;
@@ -1434,7 +1755,7 @@
           continue;
         }
         const bounce = a.landed ? (now - a.landed) / 250 : 9; // gepeng sebentar saat mendarat
-        if (bounce < 1) a.g.scale.set(1.12 * (1 + 0.25 * Math.sin(bounce * Math.PI)), 1.12 * (1 - 0.3 * Math.sin(bounce * Math.PI)), 1.12);
+        if (bounce < 1) a.g.scale.set(1.05 * (1 + 0.25 * Math.sin(bounce * Math.PI)), 1.05 * (1 - 0.3 * Math.sin(bounce * Math.PI)), 1.05);
         walkPose(a, t, 0);
         // Lompat kegirangan setelah ikan terangkat
         const joy = a.happy ? (now - a.happy) / 1000 : 9;
@@ -1477,7 +1798,7 @@
           }
           if (a.hooked) {
             a.hooked.g.position.set(a.bobber.position.x, 0.06, a.bobber.position.z);
-            a.hooked.g.rotation.y = Math.atan2(a.g.position.z, -a.g.position.x) + Math.PI + Math.sin(t * 11) * 0.5;
+            a.hooked.g.rotation.y = (pondSlots[a.slot]?.face > 0 ? 0 : Math.PI) + Math.sin(t * 11) * 0.5;
             a.hooked.tail.rotation.y = Math.sin(t * 24) * 0.8;
           }
           const pos = a.line.geometry.attributes.position;
@@ -1491,7 +1812,7 @@
         }
         const [x, y] = toScreen(tipWorld.copy(a.g.position).setY(2.75));
         a.tag.style.left = x + 'px';
-        a.tag.style.top = y + 'px';
+        a.tag.style.top = y - (a.lift || 0) + 'px';
         if (a.bang) {
           const [bx, by] = toScreen(tipWorld.copy(a.g.position).setY(3.9));
           a.bang.style.left = bx + 'px';
@@ -1523,7 +1844,8 @@
         if (f.fish.userData.tail) f.fish.userData.tail.rotation.y = Math.sin(t * 16) * 0.4;
         if (k >= 1 && !f.shown) {
           f.shown = true;
-          if (!f.special || !queueShow(f.entry)) floatText(f.to.clone().setY(4.5), `${f.entry.fish.name} ${fmtKg(f.entry.fish.weight)}`, f.entry.fish.rarityColor);
+          const worth = rank(f.entry.fish) >= 2 && $('tags').querySelectorAll('.float').length < 3;
+          if ((!f.special || !queueShow(f.entry)) && worth) floatText(f.to.clone().setY(4.5), `${f.entry.fish.name} ${fmtKg(f.entry.fish.weight)}`, f.entry.fish.rarityColor);
         }
         if (f.t > 2.8) { scene.remove(f.fish); flying.splice(i, 1); }
       }

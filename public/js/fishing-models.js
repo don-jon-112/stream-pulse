@@ -422,6 +422,187 @@ const BUILDERS = {
   }
 };
 
+/* ---------- Ikan tambahan untuk map lain ---------- */
+// Ikan sederhana dari warna dan proporsi; ciri khasnya ditambahkan lewat `extra`
+function simple(g, { len = 1.5, h = 0.6, w = 0.32, top, side, belly, fin, tailType = 'fork', shape, stripes, spots, spiky }, extra) {
+  const p = body(g, { len, h, w, top, side, belly, ...(shape ? { shape } : {}) });
+  if (stripes) for (const i of [2, 4, 6]) mark(g, p[i], 0.02, 0.08, p[i].h * 0.7, stripes);
+  if (spots) for (const [i, v] of [[1, .2], [2, -.1], [3, .12], [4, -.2], [5, .1], [6, -.05]]) mark(g, p[i], v, 0.08, 0.08, spots);
+  tail(g, -len / 2, h * 0.9, fin, tailType);
+  fins(g, p, fin, { dorsal: [2, 5], height: h * 0.28, spiky });
+  eyes(g, p[1].x + 0.04, h * 0.1, p[1].w / 2, 0.14);
+  mouth(g, p);
+  extra?.(p);
+}
+
+// Ubah warna model yang sudah ada menjadi variannya
+function recolor(g, colors) {
+  g.traverse(m => {
+    if (!m.isMesh) return;
+    const next = colors['#' + m.material.color.getHexString()];
+    if (next) m.material = mat(next, m.material.emissiveIntensity);
+  });
+}
+
+Object.assign(BUILDERS, {
+  belut(g) {
+    for (let i = 0; i < 16; i++) {
+      const x = 0.8 - i * 0.11, z = Math.sin(i * 0.6) * 0.2, r = 0.24 - i * 0.008;
+      box(g, 0.13, r, r, '#57534e', x, Math.sin(i * 0.45) * 0.12, z);
+      box(g, 0.12, r * 0.4, r * 1.02, '#d6d3a0', x, Math.sin(i * 0.45) * 0.12 - r * 0.32, z);
+    }
+    box(g, 0.24, 0.27, 0.27, '#57534e', 0.92, 0, 0);
+    eyes(g, 0.94, 0.06, 0.14, 0.1);
+  },
+  lelejumbo(g) {
+    BUILDERS.lele(g);
+    recolor(g, { '#4c4f66': '#1f2937', '#71748c': '#374151', '#5b5e75': '#2b3444', '#3a3c50': '#111827', '#ede9e3': '#d6c7a1' });
+    g.scale.set(1, 1.18, 1.22);
+    for (const [x, v] of [[0.1, 0.34], [-0.25, 0.3], [-0.5, 0.24]]) box(g, 0.16, 0.07, 0.2, '#fbbf24', x, v, 0, 0.35);
+  },
+  koi(g) {
+    simple(g, { len: 1.55, h: 0.74, w: 0.38, top: '#f8fafc', side: '#f8fafc', belly: '#fef3c7', fin: '#fb923c', tailType: 'flowy' }, p => {
+      for (const [i, v, sx, color] of [[0, .28, .2, '#ea580c'], [2, .2, .3, '#ea580c'], [3, -.05, .22, '#111827'], [5, .15, .28, '#ea580c'], [6, -.1, .16, '#111827']]) mark(g, p[i], v, sx, p[i].h * 0.36, color);
+      whiskers(g, p[0].x + 0.08, -0.12, 0.12, 0.24, '#c2410c', 1);
+    });
+  },
+  sapusapu(g) {
+    simple(g, { len: 1.6, h: 0.46, w: 0.48, top: '#3f3a2b', side: '#57503a', belly: '#a8a07a', fin: '#2f2b1f', spots: '#d6c98a', shape: [0.9, 1, 0.92, 0.76, 0.6, 0.46, 0.34, 0.24] }, p => {
+      box(g, 0.4, 0.36, 0.06, '#2f2b1f', p[2].x, p[2].h / 2 + 0.18, 0);
+      box(g, 0.14, 0.06, p[0].w * 0.6, '#d6a5a5', p[0].x + 0.08, -0.2, 0);
+    });
+  },
+  ban(g) {
+    const n = 16;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      const part = box(g, 0.34, 0.34, 0.38, i % 2 ? '#1f2937' : '#111827', Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0);
+      part.rotation.z = a;
+      box(g, 0.1, 0.1, 0.42, '#94a3b8', Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0).rotation.z = a;
+    }
+    g.rotation.x = -0.35;
+  },
+  wader(g) { simple(g, { len: 1.5, h: 0.36, w: 0.2, top: '#84cc16', side: '#ecfccb', belly: '#ffffff', fin: '#facc15' }, p => p.slice(1, 7).forEach(s => mark(g, s, 0, s.step, 0.05, '#166534'))); },
+  betok(g) { simple(g, { len: 1.35, h: 0.68, w: 0.34, top: '#365314', side: '#65a30d', belly: '#d9f99d', fin: '#4d7c0f', tailType: 'round', spiky: true, stripes: '#1a2e05' }); },
+  baung(g) {
+    simple(g, { len: 1.7, h: 0.56, w: 0.4, top: '#713f12', side: '#a16207', belly: '#fde68a', fin: '#854d0e' }, p => {
+      whiskers(g, p[0].x + 0.1, -0.06, 0.2, 0.62, '#fde68a', 3);
+      box(g, 0.34, 0.14, 0.06, '#854d0e', p[5].x, p[5].h / 2 + 0.08, 0);
+    });
+  },
+  piranha(g) {
+    simple(g, { len: 1.3, h: 0.95, w: 0.34, top: '#475569', side: '#94a3b8', belly: '#dc2626', fin: '#334155', shape: [0.62, 0.9, 1, 1, 0.82, 0.6, 0.4, 0.26], spots: '#e2e8f0' }, p => {
+      box(g, 0.3, 0.14, p[0].w * 0.9, '#b91c1c', p[0].x + 0.02, -0.26, 0);
+      both(s => { for (let i = 0; i < 4; i++) box(g, 0.05, 0.11, 0.03, '#ffffff', p[0].x + 0.14 - i * 0.08, -0.14, s * (p[0].w * 0.45 + 0.02)); });
+    });
+  },
+  belida(g) {
+    simple(g, { len: 1.95, h: 0.62, w: 0.18, top: '#475569', side: '#e2e8f0', belly: '#f8fafc', fin: '#64748b', tailType: 'round', shape: [0.4, 0.82, 1, 0.92, 0.76, 0.58, 0.42, 0.26] }, p => {
+      for (let i = 3; i <= 7; i++) { box(g, p[i].step, 0.16, 0.04, '#94a3b8', p[i].x, -p[i].h / 2 - 0.08, 0); mark(g, p[i], -0.18, 0.07, 0.07, '#1e293b'); }
+    });
+  },
+  parisungai(g) {
+    BUILDERS.pari(g);
+    recolor(g, { '#2b4a78': '#854d0e', '#5d86bd': '#ca8a04', '#f1f5f9': '#fde68a', '#e2e8f0': '#fde68a' });
+  },
+  buaya(g) {
+    for (let i = 0; i < 9; i++) {
+      const x = 0.35 - i * 0.14, h = 0.34 - Math.abs(i - 3) * 0.028;
+      box(g, 0.15, h, 0.46 - Math.max(0, i - 4) * 0.07, '#e2e8f0', x, 0, 0);
+      box(g, 0.08, 0.09, 0.1, '#94a3b8', x, h / 2 + 0.04, 0);
+    }
+    box(g, 0.34, 0.3, 0.42, '#f1f5f9', 0.56, 0.02, 0);
+    box(g, 0.55, 0.11, 0.3, '#f1f5f9', 0.98, 0.02, 0);
+    box(g, 0.55, 0.09, 0.27, '#cbd5e1', 0.96, -0.13, 0);
+    both(s => {
+      for (let i = 0; i < 5; i++) box(g, 0.045, 0.07, 0.03, '#ffffff', 0.76 + i * 0.1, -0.055, s * 0.14);
+      box(g, 0.13, 0.13, 0.11, '#e2e8f0', 0.6, 0.2, s * 0.15);
+      box(g, 0.08, 0.08, 0.05, '#dc2626', 0.63, 0.22, s * 0.21, 0.7);
+      for (const x of [0.25, -0.45]) box(g, 0.14, 0.26, 0.13, '#cbd5e1', x, -0.24, s * 0.28);
+    });
+    const t = new THREE.Group();
+    t.position.x = -0.85;
+    for (let i = 0; i < 4; i++) box(t, 0.2, 0.2 - i * 0.035, 0.14 - i * 0.025, '#e2e8f0', -0.08 - i * 0.18, 0, 0);
+    g.add(t);
+    g.userData.tail = t;
+  },
+  botol(g) {
+    const c = (r, h, color, x) => { const m = new THREE.Mesh(cylinder, mat(color)); m.scale.set(r, h, r); m.rotation.z = Math.PI / 2; m.position.x = x; g.add(m); };
+    c(0.56, 1, '#7dd3fc', -0.1); c(0.58, 0.4, '#2563eb', -0.15); c(0.4, 0.2, '#7dd3fc', 0.48); c(0.22, 0.2, '#bae6fd', 0.66); c(0.28, 0.12, '#dc2626', 0.8);
+    g.rotation.z = -0.3;
+  },
+  baronang(g) { simple(g, { len: 1.35, h: 0.82, w: 0.24, top: '#ca8a04', side: '#facc15', belly: '#fef9c3', fin: '#eab308', spots: '#1e3a8a', spiky: true }, p => mark(g, p[1], 0.05, 0.09, p[1].h * 0.7, '#1e3a8a')); },
+  cumi(g) {
+    for (let i = 0; i < 6; i++) box(g, 0.19, 0.22 + i * 0.07, 0.22 + i * 0.07, i % 2 ? '#fb7185' : '#f43f5e', 0.85 - i * 0.18, 0, 0);
+    both(s => box(g, 0.3, 0.05, 0.34, '#fda4af', 0.66, 0, s * 0.27));
+    box(g, 0.3, 0.46, 0.46, '#fb7185', -0.3, 0, 0);
+    eyes(g, -0.3, 0.06, 0.24, 0.2);
+    const t = new THREE.Group();
+    t.position.x = -0.45;
+    for (const [y, z] of [[0.18, 0.14], [0.18, -0.14], [-0.02, 0.2], [-0.02, -0.2], [-0.18, 0.1], [-0.18, -0.1]]) {
+      for (let i = 0; i < 4; i++) box(t, 0.17, 0.07, 0.07, i % 2 ? '#fda4af' : '#fb7185', -0.08 - i * 0.16, y * (1 + i * 0.22), z * (1 + i * 0.18) + Math.sin(i * 2 + y * 20) * 0.04);
+    }
+    g.add(t);
+    g.userData.tail = t;
+  },
+  esbatu(g) {
+    box(g, 1, 0.8, 0.8, '#bae6fd', 0, 0, 0, 0.3);
+    box(g, 0.5, 0.45, 0.45, '#e0f2fe', 0.5, 0.35, 0.25, 0.35);
+    box(g, 0.4, 0.4, 0.4, '#7dd3fc', -0.55, -0.25, 0.3, 0.3);
+    box(g, 0.3, 0.3, 0.3, '#ffffff', -0.3, 0.5, -0.2, 0.4);
+    g.rotation.set(0.3, 0.5, 0.15);
+  },
+  smelt(g) { simple(g, { len: 1.7, h: 0.3, w: 0.18, top: '#7dd3fc', side: '#e0f2fe', belly: '#ffffff', fin: '#bae6fd' }, p => p.slice(1, 7).forEach(s => mark(g, s, 0.02, s.step, 0.04, '#c084fc', 0, 0.4))); },
+  trout(g) { simple(g, { len: 1.6, h: 0.6, w: 0.34, top: '#57534e', side: '#d6d3d1', belly: '#fafaf9', fin: '#a8a29e', spots: '#292524' }, p => p.slice(1, 7).forEach(s => mark(g, s, -0.02, s.step, 0.08, '#f472b6'))); },
+  herring(g) { simple(g, { len: 1.6, h: 0.46, w: 0.24, top: '#1e3a8a', side: '#cbd5e1', belly: '#f8fafc', fin: '#475569' }); },
+  salmon(g) {
+    simple(g, { len: 1.75, h: 0.66, w: 0.36, top: '#9f1239', side: '#fb7185', belly: '#fecdd3', fin: '#be123c', spots: '#4c0519' }, p => {
+      const jaw = box(g, 0.24, 0.09, p[0].w * 0.7, '#9f1239', p[0].x + 0.18, -0.12, 0);
+      jaw.rotation.z = 0.35;
+    });
+  },
+  kod(g) {
+    simple(g, { len: 1.7, h: 0.66, w: 0.42, top: '#78716c', side: '#a8a29e', belly: '#f5f5f4', fin: '#57534e', tailType: 'round', spots: '#57534e', shape: [0.8, 1, 0.98, 0.9, 0.74, 0.56, 0.4, 0.26] },
+      p => box(g, 0.05, 0.2, 0.05, '#f5f5f4', p[0].x + 0.06, -0.34, 0));
+  },
+  kepiting(g) {
+    box(g, 0.9, 0.34, 0.8, '#dc2626', 0, 0, 0);
+    box(g, 0.66, 0.16, 0.6, '#ef4444', 0, 0.24, 0);
+    box(g, 0.7, 0.14, 0.62, '#fed7aa', 0, -0.2, 0);
+    both(s => {
+      box(g, 0.07, 0.2, 0.07, '#dc2626', 0.45, 0.24, s * 0.16);
+      box(g, 0.12, 0.12, 0.12, '#111827', 0.45, 0.38, s * 0.16);
+      for (let i = 0; i < 3; i++) {
+        const x = 0.1 - i * 0.3;
+        box(g, 0.11, 0.1, 0.34, '#dc2626', x, 0, s * 0.56);
+        box(g, 0.09, 0.3, 0.09, '#f97316', x, -0.17, s * 0.74);
+      }
+      box(g, 0.34, 0.12, 0.14, '#dc2626', 0.5, 0, s * 0.5);
+      box(g, 0.34, 0.26, 0.26, '#ef4444', 0.78, 0.04, s * 0.55);
+      box(g, 0.24, 0.09, 0.1, '#f97316', 1.02, 0.14, s * 0.62);
+      box(g, 0.24, 0.09, 0.1, '#f97316', 1.02, -0.07, s * 0.47);
+    });
+    g.rotation.set(0.55, -1.0, 0); // tampak dari depan-atas supaya capitnya kelihatan
+  },
+  char(g) { simple(g, { len: 1.6, h: 0.64, w: 0.34, top: '#134e4a', side: '#0f766e', belly: '#f97316', fin: '#ea580c', spots: '#fde68a' }); },
+  sturgeon(g) {
+    simple(g, { len: 2.1, h: 0.46, w: 0.36, top: '#334155', side: '#64748b', belly: '#e2e8f0', fin: '#475569', shape: [0.44, 0.7, 0.92, 1, 0.94, 0.78, 0.56, 0.34] }, p => {
+      box(g, 0.34, 0.09, 0.12, '#475569', p[0].x + 0.26, -0.03, 0);
+      for (let i = 1; i <= 6; i++) box(g, 0.11, 0.1, 0.09, '#cbd5e1', p[i].x, p[i].h / 2 + 0.03, 0);
+      whiskers(g, p[0].x + 0.2, -0.1, 0.07, 0.24, '#cbd5e1', 2);
+    });
+  },
+  narwhal(g) {
+    BUILDERS.paus(g);
+    recolor(g, { '#075985': '#475569', '#38bdf8': '#94a3b8', '#f0f9ff': '#f8fafc', '#0284c7': '#64748b', '#7dd3fc': '#cbd5e1', '#bae6fd': '#94a3b8', '#e0f2fe': '#cbd5e1', '#f9a8d4': '#cbd5e1' });
+    for (let i = 0; i < 7; i++) box(g, 0.17, 0.1 - i * 0.008, 0.1 - i * 0.008, i % 2 ? '#fef3c7' : '#fde68a', 1.05 + i * 0.16, -0.02 + i * 0.012, 0, 0.25);
+  },
+  nagaes(g) {
+    BUILDERS.naga(g);
+    recolor(g, { '#fbbf24': '#7dd3fc', '#f59e0b': '#38bdf8', '#d97706': '#0284c7', '#dc2626': '#1d4ed8', '#ef4444': '#3b82f6', '#b45309': '#075985', '#fef3c7': '#f0f9ff', '#fef9c3': '#ffffff' });
+  }
+});
+
 /** Buat model satu tangkapan, sudah dipusatkan dan diseragamkan ukurannya. */
 export function buildCatch(id) {
   const model = new THREE.Group();

@@ -91,36 +91,50 @@ export function createAudio({ context } = {}) {
   }
 
   // ---------- Efek suara ----------
+  // Tiap efek punya jalur volume sendiri; `out` menunjuk jalur efek yang sedang dibunyikan
+  const channels = {};
+  let out = sfxBus;
   const chime = (at, notes, gap, peak = 0.2, type = 'sine') => notes.forEach((n, i) => {
-    tone(sfxBus, at + i * gap, freq(n), { type, peak, decay: 0.35 });
-    tone(sfxBus, at + i * gap, freq(n + 12), { peak: peak * 0.3, decay: 0.2 });
+    tone(out, at + i * gap, freq(n), { type, peak, decay: 0.35 });
+    tone(out, at + i * gap, freq(n + 12), { peak: peak * 0.3, decay: 0.2 });
   });
   const SOUNDS = {
-    cast: (at) => hiss(sfxBus, at, { from: 500, to: 3200, q: 2, peak: 0.12, attack: 0.08, decay: 0.16 }),
-    plop: (at) => { tone(sfxBus, at, 620, { peak: 0.16, decay: 0.11, to: 190 }); hiss(sfxBus, at, { from: 1800, q: 1.5, peak: 0.07, decay: 0.1 }); },
-    splash: (at) => hiss(sfxBus, at, { type: 'lowpass', from: 4200, to: 500, peak: 0.28, decay: 0.45 }),
+    cast: (at) => hiss(out, at, { from: 500, to: 3200, q: 2, peak: 0.12, attack: 0.08, decay: 0.16 }),
+    plop: (at) => { tone(out, at, 620, { peak: 0.16, decay: 0.11, to: 190 }); hiss(out, at, { from: 1800, q: 1.5, peak: 0.07, decay: 0.1 }); },
+    splash: (at) => hiss(out, at, { type: 'lowpass', from: 4200, to: 500, peak: 0.28, decay: 0.45 }),
     bite: (at) => chime(at, [88, 93], 0.09, 0.14, 'square'),
     catch: (at, rank = 1) => {
       SOUNDS.splash(at);
       chime(at + 0.05, [72, 76, 79, 84, 88, 91, 96].slice(0, 2 + Math.min(5, rank)), 0.075, 0.2);
-      if (rank >= 3) for (let i = 0; i < 14; i++) tone(sfxBus, at + 0.3 + i * 0.055, freq(96 + [0, 4, 7, 12][i % 4]), { peak: 0.05, decay: 0.18 });
-      if (rank >= 5) for (const [i, n] of [60, 64, 67, 72, 72, 76].entries()) tone(sfxBus, at + 0.6 + i * 0.16, freq(n), { type: 'sawtooth', peak: 0.1, decay: i === 5 ? 0.9 : 0.2 });
+      if (rank >= 3) for (let i = 0; i < 14; i++) tone(out, at + 0.3 + i * 0.055, freq(96 + [0, 4, 7, 12][i % 4]), { peak: 0.05, decay: 0.18 });
+      if (rank >= 5) for (const [i, n] of [60, 64, 67, 72, 72, 76].entries()) tone(out, at + 0.6 + i * 0.16, freq(n), { type: 'sawtooth', peak: 0.1, decay: i === 5 ? 0.9 : 0.2 });
     },
-    junk: (at) => { tone(sfxBus, at, 330, { type: 'triangle', peak: 0.2, decay: 0.22, to: 220 }); tone(sfxBus, at + 0.24, 247, { type: 'triangle', peak: 0.2, decay: 0.45, to: 123 }); },
-    join: (at) => { tone(sfxBus, at, 300, { peak: 0.18, decay: 0.18, to: 900 }); chime(at + 0.12, [79, 86], 0.08, 0.13); },
+    junk: (at) => { tone(out, at, 330, { type: 'triangle', peak: 0.2, decay: 0.22, to: 220 }); tone(out, at + 0.24, 247, { type: 'triangle', peak: 0.2, decay: 0.45, to: 123 }); },
+    join: (at) => { tone(out, at, 300, { peak: 0.18, decay: 0.18, to: 900 }); chime(at + 0.12, [79, 86], 0.08, 0.13); },
     bye: (at) => chime(at, [84, 79, 76, 72], 0.11, 0.15),
     upgrade: (at) => chime(at, [67, 72, 76, 79, 84, 88], 0.07, 0.18, 'triangle'),
     board: (at) => chime(at, [72, 72, 79, 76, 84], 0.14, 0.18, 'triangle')
   };
+  function channel(name) {
+    if (!channels[name]) {
+      channels[name] = ctx.createGain();
+      channels[name].connect(sfxBus);
+    }
+    return channels[name];
+  }
   const lastPlayed = {};
   function play(name, arg, at = ctx.currentTime) {
     if (!SOUNDS[name] || at - (lastPlayed[name] ?? -9) < (MIN_GAP[name] || 0)) return;
     lastPlayed[name] = at;
+    out = channel(name);
     SOUNDS[name](at + 0.01, arg);
   }
 
-  /** Volume 0–100. */
-  function setVolumes(music, sfx) {
+  /** Volume 0–100. `each` berisi volume tiap efek: { sfxCast, sfxPlop, ... }. */
+  function setVolumes(music, sfx, each = {}) {
+    for (const name of Object.keys(SOUNDS)) {
+      channel(name).gain.value = (each['sfx' + name[0].toUpperCase() + name.slice(1)] ?? 100) / 100;
+    }
     const levels = [[musicBus, (music / 100) * 1.3], [sfxBus, (sfx / 100) * 1.6]];
     for (const [bus, level] of levels) {
       if (context) bus.gain.value = level; // perekaman: langsung penuh dari awal
