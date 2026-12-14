@@ -6,10 +6,14 @@
   <title>Game Memancing - StreamPulse</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #7ec8f2; font-family: 'Fredoka', 'Segoe UI', sans-serif; }
+    /* Layar selalu 9:16 (pas 1080×1920); sisa jendela di kiri-kanan atau atas-bawah dibiarkan kosong.
+       transform membuat body jadi acuan untuk elemen position: fixed di dalamnya */
+    html { height: 100%; overflow: hidden; background: #0b1622; }
+    html.obs { background: transparent; }
+    body { margin: 0; position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); transform: translate(-50%, -50%); overflow: hidden; background: #7ec8f2; font-family: 'Fredoka', 'Segoe UI', sans-serif; }
     canvas { display: block; }
     /* Semua ukuran UI mengikuti lebar layar agar sama di 1080×1920 maupun preview kecil */
-    #ui { position: fixed; inset: 0; pointer-events: none; font-size: min(2.7vw, 1.55vh); color: #fff; }
+    #ui { position: fixed; inset: 0; pointer-events: none; font-size: calc(var(--w) * 0.027); color: #fff; }
     .panel { background: rgba(10, 34, 58, 0.78); border: 0.12em solid rgba(255, 255, 255, 0.35); border-radius: 0.9em; }
     #head { position: absolute; top: 0.6em; left: 0.8em; right: 0.8em; padding: 0.3em 0.6em; text-align: center; }
     #title { font-size: 1.3em; font-weight: 700; color: #ffe27a; line-height: 1.2; }
@@ -63,7 +67,7 @@
     #show { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
     #show.on { display: flex; }
     #show.big { background: rgba(4, 14, 30, 0.55); }
-    #rays { position: absolute; left: 50%; top: 50%; width: 190vmax; height: 190vmax; margin: -95vmax; border-radius: 50%; opacity: 0.55;
+    #rays { position: absolute; left: 50%; top: 50%; width: calc(var(--h) * 1.9); height: calc(var(--h) * 1.9); margin: calc(var(--h) * -0.95); border-radius: 50%; opacity: 0.55;
       background: repeating-conic-gradient(var(--c) 0 7deg, transparent 7deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 0, transparent 46%); mask: radial-gradient(closest-side, #000 0, transparent 46%); animation: putar 14s linear infinite; }
     #card { position: relative; width: 88%; padding: 0.6em 0 0.9em; border-color: var(--c); border-width: 0.22em; box-shadow: 0 0 2.4em var(--c); animation: pop 0.5s cubic-bezier(.2,1.7,.4,1); }
     #card .r { font-size: 1.9em; font-weight: 700; letter-spacing: 0.1em; color: var(--c); }
@@ -73,8 +77,8 @@
     #card .p { font-size: 1.15em; opacity: 0.9; }
     @keyframes pop { from { transform: scale(0.3); opacity: 0; } }
     @keyframes putar { to { transform: rotate(360deg); } }
-    .confetti { position: absolute; top: -3vh; width: 0.55em; height: 0.9em; animation: jatuh linear forwards; }
-    @keyframes jatuh { to { transform: translateY(108vh) rotate(720deg); } }
+    .confetti { position: absolute; top: calc(var(--h) * -0.03); width: 0.55em; height: 0.9em; animation: jatuh linear forwards; }
+    @keyframes jatuh { to { transform: translateY(calc(var(--h) * 1.08)) rotate(720deg); } }
     .bang { position: absolute; transform: translate(-50%, -100%); font-size: 2em; font-weight: 700; color: #fff; background: #ef4444; border: 0.1em solid #fff; border-radius: 50%; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; animation: kedip 0.28s infinite alternate; }
     @keyframes kedip { to { transform: translate(-50%, -115%) scale(1.18); } }
     .tagname { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; text-shadow: 0 0.08em 0.25em #000, 0 0 0.2em #000; line-height: 1.15; font-size: 0.82em; }
@@ -121,6 +125,8 @@
     const key = new URLSearchParams(location.search).get('key') || '';
 
     // ---------- Dunia ----------
+    const screenSize = { w: 0, h: 0 }; // ukuran layar 9:16 di dalam jendela
+    if (window.obsstudio) document.documentElement.classList.add('obs');
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     document.body.prepend(renderer.domElement);
@@ -154,7 +160,7 @@
     queueFrame.push(...shopFrame(SHOP_Z_QUEUE));
     // Kolam dipaskan di ruang kosong antara panel atas dan log, apa pun rasio layarnya
     function fit() {
-      const w = innerWidth, h = innerHeight;
+      const { w, h } = screenSize;
       const em = parseFloat(getComputedStyle($('ui')).fontSize) || 16;
       const top = $('head').offsetTop + $('head').offsetHeight + em * 0.3;
       const bottom = h - em * 10.6; // tempat deretan ikan dan 3 baris log
@@ -178,9 +184,16 @@
       camera.position.copy(keep);
       camera.setViewOffset(w, h, center.x - w / 2, center.y - (top + bottom) / 2, w, h);
     }
+    function measure() {
+      screenSize.w = Math.min(innerWidth, innerHeight * 9 / 16);
+      screenSize.h = screenSize.w * 16 / 9;
+      document.documentElement.style.setProperty('--w', screenSize.w + 'px');
+      document.documentElement.style.setProperty('--h', screenSize.h + 'px');
+    }
     function resize() {
-      renderer.setSize(innerWidth, innerHeight);
-      camera.aspect = innerWidth / innerHeight;
+      measure();
+      renderer.setSize(screenSize.w, screenSize.h);
+      camera.aspect = screenSize.w / screenSize.h;
       fit();
       camera.position.copy(camBase);
       camera.lookAt(lookBase);
@@ -297,7 +310,13 @@
       const skin = pick(SKIN), shirt = pick(SHIRT), pants = pick(PANTS), hair = pick(HAIR);
       const hat = pick(['none', 'cap', 'straw', 'beanie', 'none', 'long', 'spiky']);
       const g = new THREE.Group();
-      for (const s of [-1, 1]) box(g, 0.3, 0.65, 0.34, pants, s * 0.19, 0.33, 0);
+      const legs = [-1, 1].map(s => { // berputar dari pinggul
+        const leg = new THREE.Group();
+        leg.position.set(s * 0.19, 0.66, 0);
+        box(leg, 0.3, 0.65, 0.34, pants, 0, -0.33, 0);
+        g.add(leg);
+        return leg;
+      });
       box(g, 0.78, 0.75, 0.42, shirt, 0, 1.03, 0);
       const head = box(g, 0.66, 0.62, 0.62, skin, 0, 1.73, 0);
       for (const s of [-1, 1]) box(head, 0.12, 0.14, 0.02, '#1f2937', s * 0.2, 0.06, 0.51);
@@ -308,7 +327,10 @@
       else if (hat === 'long') { box(g, 0.72, 0.18, 0.68, hair, 0, 2.1, 0); box(g, 0.72, 0.8, 0.16, hair, 0, 1.7, -0.34); }
       else if (hat === 'spiky') { for (const x of [-0.22, 0, 0.22]) box(g, 0.16, 0.34, 0.6, hair, x, 2.16, 0); }
       else box(g, 0.72, 0.18, 0.68, hair, 0, 2.08, 0);
-      box(g, 0.22, 0.66, 0.24, shirt, -0.52, 1.05, 0);
+      const armL = new THREE.Group(); // lengan kiri, berputar dari bahu
+      armL.position.set(-0.52, 1.33, 0);
+      box(armL, 0.22, 0.66, 0.24, shirt, 0, -0.28, 0);
+      g.add(armL);
       // Lengan kanan + joran berputar dari bahu
       const arm = new THREE.Group();
       arm.position.set(0.52, 1.32, 0);
@@ -321,8 +343,44 @@
       arm.add(tip);
       g.add(arm);
       setRod(rod, tip, tier);
-      return { g, arm, tip, rod };
+      return { g, arm, tip, rod, legs, armL };
     }
+
+    // Langkah kaki dan ayunan tangan; amount 0 = berdiri diam
+    function walkPose(c, t, amount) {
+      const swing = Math.sin(t * 11) * 0.75 * amount;
+      c.legs[0].rotation.x = swing;
+      c.legs[1].rotation.x = -swing;
+      c.armL.rotation.x = -swing * 0.8;
+    }
+
+    // ---------- Berjalan di tepi kolam ----------
+    const WALK_SPEED = 6.5;
+    const DROP_HEIGHT = 8, DROP_MS = 700;
+    const seatPoint = (a) => new THREE.Vector3(Math.cos(a) * (POND_X + 1.3), 0, Math.sin(a) * (POND_Z + 1.3));
+    const entrance = () => seatPoint(Math.PI / 2); // pintu kolam di sisi bawah
+    // Lewat dermaga (tidak memotong air), memilih arah yang lebih dekat
+    function deckPath(from, to) {
+      const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+      const steps = Math.max(1, Math.ceil(Math.abs(turn) / 0.15));
+      return Array.from({ length: steps + 1 }, (_, i) => seatPoint(from + turn * i / steps));
+    }
+    function makeWalk(points) {
+      const lengths = points.slice(1).map((p, i) => p.distanceTo(points[i]));
+      const total = lengths.reduce((sum, len) => sum + len, 0);
+      return { points, lengths, total, done: 0, speed: Math.max(WALK_SPEED, total / 3) };
+    }
+    // Majukan satu frame; mengembalikan true kalau sudah sampai
+    function stepWalk(g, walk, dt) {
+      walk.done += walk.speed * dt;
+      let d = Math.min(walk.done, walk.total), i = 0;
+      while (i < walk.lengths.length - 1 && d > walk.lengths[i]) d -= walk.lengths[i++];
+      const from = walk.points[i], to = walk.points[i + 1];
+      g.position.lerpVectors(from, to, walk.lengths[i] ? Math.min(1, d / walk.lengths[i]) : 1);
+      g.rotation.set(0, Math.atan2(to.x - from.x, to.z - from.z), 0);
+      return walk.done >= walk.total;
+    }
+    const leavers = []; // yang sedang berjalan keluar kolam
 
     // ---------- Deretan toko (hiasan) ----------
     function signBoard(text, background) {
@@ -447,6 +505,24 @@
       updateTag(p.id);
     }
 
+    function dropHooked(a) {
+      if (a.hooked) scene.remove(a.hooked.g);
+      a.hooked = null;
+    }
+    // Keluar kolam: berjalan ke pintu dulu, baru menghilang
+    function walkOut(id) {
+      const a = anglers.get(id);
+      if (!a) return;
+      const angle = pondSlots[a.slot]?.angle ?? Math.PI / 2;
+      const path = [...deckPath(angle, Math.PI / 2), new THREE.Vector3(0, 0, POND_Z + 3.4)];
+      const g = a.g;
+      removeAngler(id);
+      a.arm.rotation.x = -1.2;
+      a.g.rotation.x = 0;
+      scene.add(g);
+      leavers.push({ c: a, walk: makeWalk(path) });
+    }
+
     function removeAngler(id) {
       const a = anglers.get(id);
       if (!a) return;
@@ -456,6 +532,7 @@
       a.tag.remove();
       a.bang?.remove();
       if (a.arrow) scene.remove(a.arrow);
+      dropHooked(a);
       anglers.delete(id);
     }
 
@@ -471,7 +548,7 @@
     // ---------- Pindah kolam dan sorotan ----------
     function applyHighlight() {
       for (const [id, a] of anglers) {
-        const on = highlight.has(id);
+        const on = highlight.has(id) || a.newUntil > performance.now();
         a.tag.classList.toggle('me', on);
         if (on && !a.arrow) {
           a.arrow = new THREE.Group();
@@ -637,7 +714,9 @@
     function animateQueue(t, dt) {
       const now = performance.now();
       for (const q of queuers.values()) {
-        q.s += (q.target - q.s) * Math.min(1, dt * 3);
+        // Kecepatan jalan tetap, dipercepat kalau tempat tujuannya masih jauh
+        const gap = q.target - q.s;
+        q.s += Math.sign(gap) * Math.min(Math.abs(gap), Math.max(3.5, Math.abs(gap) * 1.4) * dt);
         const moving = Math.abs(q.target - q.s) > 0.15, cutting = now < q.cutUntil;
         const at = laneAt(q.s), back = laneAt(q.s + 0.4), front = laneAt(q.s - 0.4);
         // Keluar jalur ke sisi luar saat menyalip
@@ -645,6 +724,7 @@
         const ox = Math.abs(at.x) >= LANE_X - 0.01 ? Math.sign(at.x) * out : 0, oz = ox ? 0 : Math.sign(at.z) * out;
         q.g.position.set(at.x + ox, Math.abs(Math.sin(t * (moving || cutting ? 12 : 2) + q.phase)) * (cutting ? 0.9 : moving ? 0.3 : 0.05), at.z + oz - 0.3);
         q.g.rotation.y = Math.atan2(front.x - back.x, front.z - back.z); // menghadap orang di depannya
+        walkPose(q, t, moving ? 1 : 0);
         const [x, y] = toScreen(tipWorld.set(q.g.position.x, 2.4, q.g.position.z));
         q.tag.style.left = x + 'px';
         q.tag.style.top = y + 'px';
@@ -779,8 +859,8 @@
       fillPond();
       // Satu orang saja: dekati. Beberapa orang: tetap lebar supaya semua terlihat
       const only = shot.ids.length === 1 && anglers.get(shot.ids[0]);
-      // Saat ada antrean, pendatang baru cukup diberi panah: mendekat akan memotong barisan
-      if (only && !(queueShown && shot.type === 'join')) focus = { point: only.g.position.clone().multiplyScalar(0.72).setY(1.2), until: performance.now() + Math.max(1500, shot.seconds * 1000 - 800) };
+      // Pendatang baru cukup diberi panah: kamera tidak mendekat agar layar tidak berubah-ubah
+      if (only && shot.type !== 'join') focus = { point: only.g.position.clone().multiplyScalar(0.72).setY(1.2), until: performance.now() + Math.max(1500, shot.seconds * 1000 - 800) };
       else if (shot.type !== 'tour') focus = null;
       renderNext(shot.next || []);
     }
@@ -794,12 +874,6 @@
     welcomeLight.position.set(3, 4, 5);
     welcomeScene.add(welcomeLight);
     const welcomeCam = new THREE.PerspectiveCamera(30, 7 / 2, 0.1, 100);
-
-    function queueWelcome(p) {
-      welcomeQueue.push(p);
-      if (welcomeQueue.length > 30) welcomeQueue.shift();
-      if (!welcome && !welcomeTimer) welcomeTimer = setTimeout(showWelcome, 600); // kumpulkan yang join berbarengan
-    }
 
     function queueUpgrade(p) {
       welcomeQueue.unshift({ ...p, upgrade: true });
@@ -875,7 +949,7 @@
     const projected = new THREE.Vector3();
     function toScreen(vec) {
       projected.copy(vec).project(camera);
-      return [(projected.x + 1) / 2 * innerWidth, (1 - projected.y) / 2 * innerHeight];
+      return [(projected.x + 1) / 2 * screenSize.w, (1 - projected.y) / 2 * screenSize.h];
     }
     function floatText(vec, text, color) {
       const el = document.createElement('div');
@@ -1101,8 +1175,23 @@
     });
     socket.on('fish:join', (p) => {
       players.set(p.id, p);
+      // Yang antre berjalan dari tempatnya lewat palang END; pendatang baru jatuh dari atas
+      const queued = queuers.get(p.id);
+      const start = queued?.g.position.clone().setY(0);
+      if (queued) removeQueuer(p.id);
       fillPond();
-      queueWelcome(p);
+      const a = anglers.get(p.id);
+      if (!a) return;
+      if (queued) { // berjalan dari barisan
+        a.walk = makeWalk([start, entrance(), ...deckPath(Math.PI / 2, pondSlots[a.slot].angle)]);
+        a.g.position.copy(start);
+      } else {      // pendatang baru jatuh dari atas, ditandai panah sebentar
+        a.drop = performance.now();
+        a.newUntil = a.drop + 3500;
+        a.g.position.y = DROP_HEIGHT;
+        applyHighlight();
+        setTimeout(applyHighlight, 3600);
+      }
     });
     socket.on('fish:upgrade', (p) => {
       players.set(p.id, p);
@@ -1123,7 +1212,7 @@
       if (q) q.cutUntil = performance.now() + 2000;
       showPosition(p);
     });
-    socket.on('fish:leave', ({ id }) => { players.delete(id); removeAngler(id); fillPond(); });
+    socket.on('fish:leave', ({ id }) => { players.delete(id); walkOut(id); fillPond(); });
     socket.on('fish:update', (p) => { players.set(p.id, p); updateTag(p.id); });
     socket.on('fish:cast', (p) => {
       players.set(p.id, p);
@@ -1137,6 +1226,15 @@
       if (!a) return;
       a.cast = 1;
       a.bite = performance.now();
+      dropHooked(a);
+      const fishG = new THREE.Group(); // bayangan ikan yang meronta di bawah pelampung
+      box(fishG, 0.95, 0.12, 0.36, '#0f3d5c', 0, 0, 0);
+      const tail = new THREE.Group();
+      tail.position.x = -0.5;
+      box(tail, 0.36, 0.1, 0.5, '#0f3d5c', -0.16, 0, 0);
+      fishG.add(tail);
+      scene.add(fishG);
+      a.hooked = { g: fishG, tail };
       a.bang?.remove();
       a.bang = Object.assign(document.createElement('div'), { className: 'bang', textContent: '!' });
       $('tags').append(a.bang);
@@ -1155,12 +1253,14 @@
       a.cast = 0;
       a.bite = 0;
       a.bang?.remove();
+      const hookedAt = a.bobber.position.clone();
+      dropHooked(a);
       a.happy = performance.now();
       splash(a.target, special ? 34 : 18, special ? 5 : 3.6);
       const fish = buildCatch(entry.fish.id);
       fish.scale.setScalar(0.8 + entry.fish.size * 0.35 + rank(entry.fish) * 0.13);
       scene.add(fish);
-      flying.push({ fish, from: a.target.clone(), to: a.g.position.clone().setY(3.3), t: 0, entry, special });
+      flying.push({ fish, from: hookedAt, to: a.g.position.clone().setY(3.3), t: 0, entry, special });
       if (special && !focus && (!queueShown || rank(entry.fish) >= 5)) focus = { point: a.g.position.clone().lerp(a.target, 0.3).setY(1.2), until: performance.now() + 1900 };
     });
     socket.on('fish:pending', renderPending);
@@ -1198,15 +1298,56 @@
         a.g.scale.setScalar(grow * 1.12);
         a.g.position.y = Math.abs(Math.sin(t * 2 + a.phase)) * 0.04;
         a.g.rotation.x = 0;
+        if (a.walk) {
+          const arrived = stepWalk(a.g, a.walk, dt);
+          a.g.position.y += Math.abs(Math.sin(t * 11)) * 0.09;
+          walkPose(a, t, arrived ? 0 : 1);
+          a.arm.rotation.x = -1.2; // joran dipanggul tegak selama berjalan
+          a.bobber.visible = a.line.visible = false;
+          if (arrived) {
+            a.walk = null;
+            a.arm.rotation.x = 0;
+            a.g.rotation.y = Math.atan2(-a.g.position.x, -a.g.position.z);
+          }
+          const [wx, wy] = toScreen(tipWorld.copy(a.g.position).setY(2.75));
+          a.tag.style.left = wx + 'px';
+          a.tag.style.top = wy + 'px';
+          continue;
+        }
+        if (a.drop) {
+          const k = Math.min(1, (now - a.drop) / DROP_MS);
+          a.g.scale.setScalar(1.12);
+          a.g.position.y = DROP_HEIGHT * (1 - k * k); // makin dekat tanah makin cepat
+          a.legs[0].rotation.x = -0.5;
+          a.legs[1].rotation.x = 0.5;
+          a.bobber.visible = a.line.visible = false;
+          if (k >= 1) {
+            a.drop = 0;
+            a.landed = now;
+            splash(a.g.position, 16, 3.2);
+          }
+          if (a.arrow) a.arrow.position.copy(a.g.position).setY(a.g.position.y + 3.9);
+          const [dx, dy] = toScreen(tipWorld.copy(a.g.position).setY(a.g.position.y + 2.75));
+          a.tag.style.left = dx + 'px';
+          a.tag.style.top = dy + 'px';
+          continue;
+        }
+        const bounce = a.landed ? (now - a.landed) / 250 : 9; // gepeng sebentar saat mendarat
+        if (bounce < 1) a.g.scale.set(1.12 * (1 + 0.25 * Math.sin(bounce * Math.PI)), 1.12 * (1 - 0.3 * Math.sin(bounce * Math.PI)), 1.12);
+        walkPose(a, t, 0);
         // Lompat kegirangan setelah ikan terangkat
         const joy = a.happy ? (now - a.happy) / 1000 : 9;
         if (joy < 1.4) a.g.position.y += Math.abs(Math.sin(joy * Math.PI * 2.2)) * 0.7 * (1 - joy / 1.4);
         if (a.bite) {
-          // Menarik joran: badan condong ke belakang dan lengan bergetar
-          const pull = Math.min(1, (now - a.bite) / 700);
-          a.arm.rotation.x = -0.75 * pull + Math.sin(t * 34) * 0.07;
-          a.g.rotation.x = -0.22 * pull;
-          if (Math.random() < 0.18) splash(a.target, 3, 1.8);
+          // Menarik ikan: joran dipompa, badan condong, kaki kuda-kuda, tangan kiri memutar gulungan
+          const pull = Math.min(1, (now - a.bite) / 400);
+          const heave = Math.abs(Math.sin(t * 5));
+          a.arm.rotation.x = pull * (-0.35 - 0.8 * heave) + Math.sin(t * 34) * 0.05;
+          a.g.rotation.x = -pull * (0.08 + 0.24 * heave);
+          a.legs[0].rotation.x = -0.45 * pull;
+          a.legs[1].rotation.x = 0.35 * pull;
+          a.armL.rotation.x = pull * (-1.3 + Math.sin(t * 18) * 0.45);
+          if (Math.random() < 0.3) splash(a.bobber.position, 3, 2);
         } else if (a.cast > 0) {
           a.cast = Math.min(1, a.cast + dt * 1.6);
           a.arm.rotation.x = a.cast < 0.4 ? -1.4 * (a.cast / 0.4) : -1.4 * Math.max(0, 1 - (a.cast - 0.4) / 0.25);
@@ -1219,7 +1360,19 @@
           const k = Math.min(1, (a.cast - 0.45) / 0.55);
           a.bobber.position.lerpVectors(tipWorld, a.target, k);
           a.bobber.position.y += Math.sin(k * Math.PI) * 2 + (k >= 1 ? Math.sin(t * 4 + a.phase) * 0.07 : 0);
-          if (a.bite) a.bobber.position.y = -0.08 + Math.sin(t * 28) * 0.13;
+          if (a.bite) {
+            // Pelampung terseret mendekat sambil meronta ke kiri-kanan
+            const near = Math.min(1, (now - a.bite) / 2300) * 0.6;
+            a.bobber.position.lerp(tipWorld.clone().set(a.g.position.x, 0, a.g.position.z), near);
+            a.bobber.position.x += Math.sin(t * 9 + a.phase) * 0.35;
+            a.bobber.position.z += Math.cos(t * 7 + a.phase) * 0.35;
+            a.bobber.position.y = -0.08 + Math.sin(t * 28) * 0.13;
+          }
+          if (a.hooked) {
+            a.hooked.g.position.set(a.bobber.position.x, 0.06, a.bobber.position.z);
+            a.hooked.g.rotation.y = Math.atan2(a.g.position.z, -a.g.position.x) + Math.PI + Math.sin(t * 11) * 0.5;
+            a.hooked.tail.rotation.y = Math.sin(t * 24) * 0.8;
+          }
           const pos = a.line.geometry.attributes.position;
           pos.setXYZ(0, tipWorld.x, tipWorld.y, tipWorld.z);
           pos.setXYZ(1, a.bobber.position.x, a.bobber.position.y, a.bobber.position.z);
@@ -1237,6 +1390,14 @@
           a.bang.style.left = bx + 'px';
           a.bang.style.top = by + 'px';
         }
+      }
+
+      for (let i = leavers.length - 1; i >= 0; i--) {
+        const { c, walk } = leavers[i];
+        const gone = stepWalk(c.g, walk, dt);
+        c.g.position.y += Math.abs(Math.sin(t * 11)) * 0.09;
+        walkPose(c, t, 1);
+        if (gone) { scene.remove(c.g); leavers.splice(i, 1); }
       }
 
       animateQueue(t, dt);
