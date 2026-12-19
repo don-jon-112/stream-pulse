@@ -123,7 +123,8 @@
           </div>
         </a>
 
-        <a href="/subtitle" class="drawer-nav-item">
+        <!-- Hanya muncul setelah login terverifikasi (lihat syncUserProfile) -->
+        <a href="/subtitle" class="drawer-nav-item" id="drawerSubtitleItem" style="display:none">
           <div class="drawer-icon-wrap" style="color:#f59e0b; background:rgba(245,158,11,0.14);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -152,18 +153,6 @@
           <div class="drawer-nav-text">
             <span class="drawer-nav-label">Widget TikTok LIVE Hub</span>
             <span class="drawer-nav-desc">Top Gifter, Top Like, Jar, Waterfall & Alert</span>
-          </div>
-        </a>
-      </div>
-
-      <!-- Menu game: hanya muncul untuk akun pemilik game (lihat lib/fishingGame.js) -->
-      <div class="drawer-section" id="drawerGameSection" style="display:none">
-        <div class="drawer-section-title">TIKTOK INTEGRATED GAME</div>
-        <a href="/fishing" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:#0ea5e9; background:rgba(14,165,233,0.12);">🎣</div>
-          <div class="drawer-nav-text">
-            <span class="drawer-nav-label">Game Memancing</span>
-            <span class="drawer-nav-desc">Penonton TikTok ikut mancing lewat like</span>
           </div>
         </a>
       </div>
@@ -527,12 +516,10 @@
     }
   }
 
-  async function showGameMenu(userToken) {
-    try {
-      const res = await fetch('/api/fishing/access', { headers: { 'x-user-token': userToken } });
-      const section = document.getElementById('drawerGameSection');
-      if (section && res.ok) section.style.display = (await res.json()).allowed ? '' : 'none';
-    } catch (_) {}
+  // Menu yang khusus akun login: tersembunyi untuk tamu dan token yang sudah tidak berlaku
+  function setMemberMenu(visible) {
+    const item = document.getElementById('drawerSubtitleItem');
+    if (item) item.style.display = visible ? '' : 'none';
   }
 
   // Synchronize User profile from localStorage or API
@@ -563,7 +550,7 @@
           });
           if (res.ok) {
             const u = await res.json();
-            showGameMenu(userToken);
+            setMemberMenu(true);
             if (drawerUserHero) drawerUserHero.href = '/studio';
             if (drawerUserName) drawerUserName.textContent = u.username || 'Streamer Terdaftar';
             if (drawerLogoutLabel && u.username) {
@@ -588,6 +575,7 @@
       }
 
       // Guest / unauthenticated fallback
+      setMemberMenu(false);
       if (drawerLogoutLabel) {
         drawerLogoutLabel.textContent = 'Keluar Akun (Logout)';
       }
