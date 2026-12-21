@@ -13,9 +13,8 @@ npm-debug.log*
 Thumbs.db
 .DS_Store
 
-# Android Gradle build artifacts
-android/.gradle/
-android/app/build/
+# Sisa hasil build Android lama
+android/
 # Environment variables and secrets
 .env
 .env.local

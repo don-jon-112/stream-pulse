@@ -1,8 +1,0 @@
-{
-  "appId": "com.streampulse.app",
-  "appName": "StreamPulse MultiChat",
-  "webDir": "public",
-  "server": {
-    "cleartext": true
-  }
-}
