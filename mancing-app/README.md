@@ -26,3 +26,7 @@ Dengan angka otomatis, target like (join, lemparan, hujan, bos, pindah map) dihi
 ## Follow, share, dan gift
 
 Follow (sekali per orang) dan share (tiap 10 menit) memberi lemparan gratis; yang belum ikut langsung bergabung. Diamond tiap orang ditabung: 100 memicu hujan rezeki, 500 memanggil ikan bos. Semua angkanya bisa diubah di aturan main (0 = mati).
+
+## Kalau like tidak masuk
+
+Di bawah status sambungan ada hitungan data yang diterima dari TikTok. Riwayatnya dicatat di `sambungan.log` pada folder data.

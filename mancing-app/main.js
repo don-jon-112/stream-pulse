@@ -46,10 +46,12 @@ function openGame(url) {
     gameWindow.focus();
     return;
   }
-  // Setinggi mungkin di layar ini, supaya hasil tangkapan setajam mungkin
-  const height = Math.min(screen.getPrimaryDisplay().workAreaSize.height - 40, 1920);
+  // Selalu 1080x1920 piksel asli (sama dengan layar siaran) supaya tidak buram saat diperbesar.
+  // Di monitor mendatar bagian bawahnya menjorok ke luar layar, tetapi tetap ikut tertangkap.
+  const scale = screen.getPrimaryDisplay().scaleFactor;
+  const width = Math.round(1080 / scale), height = Math.round(1920 / scale);
   gameWindow = new BrowserWindow({
-    width: Math.round(height * 9 / 16),
+    width,
     height,
     useContentSize: true,
     minimizable: false,            // jendela yang di-minimize tidak bisa ditangkap
@@ -60,6 +62,8 @@ function openGame(url) {
     autoHideMenuBar: true,
     webPreferences: { ...webPreferences, backgroundThrottling: false }
   });
+  gameWindow.setContentSize(width, height); // Windows memotong tinggi saat jendela dibuat; diatur ulang sesudahnya
+  gameWindow.setPosition(Math.max(0, Math.round((screen.getPrimaryDisplay().workAreaSize.width - width) / 2)), 0); // bilah judul tetap terjangkau
   gameWindow.setAspectRatio(9 / 16);
   // Judul tetap, supaya OBS selalu menemukan jendela yang sama
   gameWindow.on('page-title-updated', (event) => event.preventDefault());
@@ -108,6 +112,9 @@ async function restore() {
   setTimeout(() => app.quit(), 500);
   return 'Membuka ulang aplikasi...';
 }
+
+// Tanpa ini, jendela game yang tertutup jendela lain berhenti digambar dan tangkapannya jadi putih
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();

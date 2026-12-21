@@ -84,5 +84,5 @@ export async function startServer({ dataDir, port, onBackup, onRestore }) {
     server.once('error', reject);
     server.listen(port, '127.0.0.1', resolve);
   });
-  return { token, warning, url: `http://localhost:${port}` };
+  return { token, warning, url: `http://127.0.0.1:${port}` }; // TikTok LIVE Studio menolak "localhost" di kolom Link
 }

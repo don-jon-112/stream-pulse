@@ -12,6 +12,7 @@ const FILES = [
   'lib/fishingGame.js',
   'lib/fishingData.js',
   'lib/fishingCamera.js',
+  'lib/botNames.js',
   'lib/streamManager.js',
   'lib/tiktokConfig.js',
   'lib/emoteManager.js',
@@ -19,6 +20,9 @@ const FILES = [
   'public/js/fishing-models.js',
   'public/js/fishing-fx.js',
   'public/js/fishing-audio.js',
+  'public/js/fishing-players.js',
+  'public/models',
+  'public/audio/sapa',
   'public/vendor/three'
 ];
 

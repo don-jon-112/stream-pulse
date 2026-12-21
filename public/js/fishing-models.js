@@ -3,6 +3,32 @@
 import * as THREE from '/vendor/three/three.module.js';
 
 const unit = new THREE.BoxGeometry(1, 1, 1);
+// Balok bersudut bulat: bentuk semua ikan dan benda buatan kode jadi gemuk dan imut.
+// Geometrinya berukuran 1 x 1 x 1 (dipakai dengan mesh.scale seperti balok biasa), lengkung sudutnya
+// dihitung dari ukuran asli supaya tidak gepeng setelah diskalakan.
+const rounded = new Map();
+export function roundBox(sx, sy, sz, f = 0.42, max = Infinity) {
+  const size = [sx, sy, sz].map(v => Math.max(0.02, Math.round(Math.abs(v) * 50) / 50));
+  const key = size.join() + ',' + f + ',' + max;
+  if (!rounded.has(key)) {
+    const radius = Math.min(Math.min(...size) * f, max), core = size.map(v => v / 2 - radius);
+    const geo = new THREE.BoxGeometry(1, 1, 1, 5, 5, 5);
+    const pos = geo.attributes.position, nor = geo.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      // baris titik dirapatkan ke tepi, lalu yang di luar inti ditarik ke lengkungan
+      const grid = [pos.getX(i), pos.getY(i), pos.getZ(i)].map((u, k) =>
+        [-size[k] / 2, -core[k] - radius * 0.7, -core[k], core[k], core[k] + radius * 0.7, size[k] / 2][Math.round((u + 0.5) * 5)]);
+      const inner = grid.map((v, k) => THREE.MathUtils.clamp(v, -core[k], core[k]));
+      const d = grid.map((v, k) => v - inner[k]), len = Math.hypot(...d) || 1;
+      const n = d.map(v => v / len);
+      const m = n.map((v, k) => v * size[k]), ml = Math.hypot(...m) || 1;
+      pos.setXYZ(i, ...inner.map((v, k) => (v + n[k] * radius) / size[k]));
+      nor.setXYZ(i, ...m.map(v => v / ml));
+    }
+    rounded.set(key, geo);
+  }
+  return rounded.get(key);
+}
 const cylinder = new THREE.CylinderGeometry(0.5, 0.5, 1, 20);
 const materials = new Map();
 function mat(color, glow = 0) {
@@ -11,8 +37,17 @@ function mat(color, glow = 0) {
   return materials.get(id);
 }
 function box(parent, sx, sy, sz, color, x = 0, y = 0, z = 0, glow = 0) {
-  const m = new THREE.Mesh(unit, mat(color, glow));
+  const thin = Math.min(sx, sy, sz) < 0.045; // tempelan tipis (bercak, mata) tidak perlu dibulatkan
+  const m = new THREE.Mesh(thin ? unit : roundBox(sx, sy, sz), mat(color, glow));
   m.scale.set(sx, sy, sz);
+  m.position.set(x, y, z);
+  parent.add(m);
+  return m;
+}
+const sphere = new THREE.SphereGeometry(1, 14, 10);
+function ball(parent, rx, ry, rz, color, x, y, z, glow = 0) {
+  const m = new THREE.Mesh(sphere, mat(color, glow));
+  m.scale.set(rx, ry, rz);
   m.position.set(x, y, z);
   parent.add(m);
   return m;
@@ -20,42 +55,146 @@ function box(parent, sx, sy, sz, color, x = 0, y = 0, z = 0, glow = 0) {
 const both = (fn) => { fn(1); fn(-1); };
 
 function eyes(g, x, y, z, size = 0.14) {
+  const r = size * 0.66; // mata besar berkilau
   both(s => {
-    box(g, size, size, 0.04, '#ffffff', x, y, s * z);
-    box(g, size * 0.55, size * 0.55, 0.05, '#0b1020', x + size * 0.15, y, s * (z + 0.012));
+    ball(g, r, r, r * 0.3, '#ffffff', x, y, s * (z - r * 0.12));
+    ball(g, r * 0.68, r * 0.72, r * 0.18, '#0b1020', x + r * 0.16, y, s * (z + r * 0.11));
+    ball(g, r * 0.22, r * 0.22, r * 0.09, '#ffffff', x + r * 0.34, y + r * 0.3, s * (z + r * 0.26), 0.6);
   });
 }
 
+// Bentuk pipih bertepi lembut (ekor dan sirip) dari deretan titik [x, y]
+const shapes = new Map();
+function plate(parent, points, color, thick = 0.055, round = false) {
+  const key = points.flat().map(v => v.toFixed(2)).join() + thick + round;
+  if (!shapes.has(key)) {
+    const shape = new THREE.Shape();
+    shape.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) {
+      if (round && i + 1 < points.length) { shape.quadraticCurveTo(...points[i], (points[i][0] + points[i + 1][0]) / 2, (points[i][1] + points[i + 1][1]) / 2); }
+      else shape.lineTo(...points[i]);
+    }
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 2, curveSegments: 8 });
+    geo.translate(0, 0, -thick / 2);
+    shapes.set(key, geo);
+  }
+  const m = new THREE.Mesh(shapes.get(key), mat(color));
+  parent.add(m);
+  return m;
+}
+
 // Ekor dibuat sebagai grup tersendiri agar bisa dikibaskan
+const TAILS = {
+  fork: [[0.04, 0.17], [-0.5, 0.6], [-0.34, 0], [-0.5, -0.6], [0.04, -0.17]],
+  round: [[0.04, 0.17], [-0.3, 0.5], [-0.62, 0.34], [-0.62, -0.34], [-0.3, -0.5], [0.04, -0.17]],
+  crescent: [[0.04, 0.14], [-0.3, 0.5], [-0.56, 0.95], [-0.3, 0], [-0.56, -0.95], [-0.3, -0.5], [0.04, -0.14]],
+  flowy: [[0.04, 0.17], [-0.34, 0.62], [-0.72, 0.6], [-0.42, 0.14], [-0.58, 0], [-0.42, -0.14], [-0.72, -0.6], [-0.34, -0.62], [0.04, -0.17]]
+};
 function tail(g, x, h, color, type = 'fork') {
   const t = new THREE.Group();
   t.position.x = x;
-  box(t, 0.2, h * 0.36, 0.09, color, -0.08, 0, 0);
-  if (type === 'round') {
-    box(t, 0.22, h * 0.85, 0.07, color, -0.27, 0, 0);
-    box(t, 0.12, h * 0.55, 0.07, color, -0.43, 0, 0);
-  } else if (type === 'crescent') {
-    both(s => { box(t, 0.18, h * 0.42, 0.08, color, -0.22, s * h * 0.34, 0); box(t, 0.14, h * 0.34, 0.07, color, -0.36, s * h * 0.62, 0); box(t, 0.1, h * 0.2, 0.06, color, -0.46, s * h * 0.84, 0); });
-  } else if (type === 'flowy') {
-    both(s => { box(t, 0.26, h * 0.42, 0.06, color, -0.28, s * h * 0.26, 0); box(t, 0.26, h * 0.3, 0.05, color, -0.5, s * h * 0.45, 0); });
-    box(t, 0.2, h * 0.3, 0.05, color, -0.28, 0, 0);
-  } else {
-    both(s => { box(t, 0.2, h * 0.34, 0.07, color, -0.24, s * h * 0.26, 0); box(t, 0.18, h * 0.24, 0.06, color, -0.4, s * h * 0.47, 0); });
-  }
+  plate(t, (TAILS[type] || TAILS.fork).map(([px, py]) => [px, py * h]), color, 0.055, type === 'round' || type === 'flowy');
   g.add(t);
   g.userData.tail = t;
 }
 
-// Badan bersegmen dari kepala (+X) ke ekor, tiga lapis warna: punggung, sisi, perut
+// Badan mulus dari kepala (+X) ke ekor. Tetap dipotong per ruas dan per lapis warna (punggung, sisi, perut)
+// supaya bercak, sirip, dan pewarnaan ulang ikan Secret bekerja seperti sebelumnya.
+const slices = new Map();
 function body(g, { len, h, w, top, side, belly, shape = [0.55, 0.82, 0.98, 1, 0.9, 0.72, 0.5, 0.32] }) {
   const n = shape.length, step = len / n;
+  const knots = [shape[0] * 0.8, ...shape, shape[n - 1] * 0.75]; // ujung depan, tiap tengah ruas, ujung belakang
+  const at = [0, ...shape.map((k, i) => (i + 0.5) * step), len];
+  const size = (d) => { // tinggi relatif pada jarak d dari moncong, dilengkungkan mulus (Catmull-Rom)
+    let i = 0;
+    while (i < at.length - 2 && d > at[i + 1]) i++;
+    const u = THREE.MathUtils.clamp((d - at[i]) / (at[i + 1] - at[i]), 0, 1);
+    const [a, b, c, e] = [knots[Math.max(0, i - 1)], knots[i], knots[i + 1], knots[Math.min(knots.length - 1, i + 2)]];
+    return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - e) * u * u + (3 * b - a - 3 * c + e) * u ** 3);
+  };
+  const power = 2 / 2.7, soft = (v) => Math.sign(v) * Math.abs(v) ** power;
+  const point = (d, t, shrink = 1) => {
+    const k = size(d);
+    return new THREE.Vector3(len / 2 - d, soft(Math.sin(t)) * h * k / 2 * shrink, soft(Math.cos(t)) * w * (0.45 + k * 0.55) / 2 * shrink);
+  };
+  const edge = Math.asin((1 / 3) ** 1.35); // batas warna di sepertiga tinggi
+  const bands = [[top, [[edge, Math.PI - edge]]], [side, [[-edge, edge], [Math.PI - edge, Math.PI + edge]]], [belly, [[Math.PI + edge, Math.PI * 2 - edge]]]];
+  // Moncong berbentuk kubah di depan ruas pertama
+  const nose = h * knots[0] * 0.24;
+  const snout = (d, t) => {
+    const ring = point(0, t), c = Math.sqrt(Math.max(0, 1 - (-d / nose) ** 2));
+    return new THREE.Vector3(len / 2 - d, ring.y * c, ring.z * c);
+  };
   const parts = shape.map((k, i) => {
-    const x = len / 2 - step * (i + 0.5), sh = h * k, sw = w * (0.45 + k * 0.55);
-    box(g, step * 1.02, sh * 0.34, sw * 0.9, top, x, sh * 0.33, 0);
-    box(g, step * 1.02, sh * 0.34, sw, side, x, 0, 0);
-    box(g, step * 1.02, sh * 0.34, sw * 0.88, belly, x, -sh * 0.33, 0);
-    return { x, h: sh, w: sw, step };
+    const x = len / 2 - step * (i + 0.5);
+    bands.forEach(([color, arcs], band) => {
+      const key = [len, h, w, i, band, ...shape].join();
+      if (!slices.has(key)) {
+        const pos = [], nor = [], index = [];
+        const push = (p, m) => { pos.push(p.x - x, p.y, p.z); nor.push(m.x, m.y, m.z); return pos.length / 3 - 1; };
+        for (const [from, to] of arcs) {
+          const cols = Math.max(3, Math.ceil((to - from) / 0.25)), grid = [];
+          for (let r = 0; r <= 4; r++) {
+            const d = step * (i + r / 4);
+            grid.push(Array.from({ length: cols + 1 }, (_, c) => {
+              const t = from + (to - from) * c / cols;
+              const around = point(d, t + 0.01).sub(point(d, t - 0.01));
+              const along = point(Math.min(len, d + 0.01), t).sub(point(Math.max(0, d - 0.01), t));
+              const m = new THREE.Vector3().crossVectors(along, around).normalize();
+              const out = point(d, t);
+              if (m.y * out.y + m.z * out.z < 0) m.negate();
+              return push(out, m);
+            }));
+          }
+          for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) index.push(grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r][c], grid[r + 1][c + 1], grid[r + 1][c]);
+          // tutup membulat di moncong dan pangkal ekor
+          for (const [end, dir] of [[0, 1], [len, -1]]) {
+            if (end === 0 ? i !== 0 : i !== n - 1) continue;
+            if (dir > 0) {
+              const dome = [];
+              for (let a = 0; a <= 5; a++) {
+                const d = -nose * Math.sin(a / 5 * Math.PI / 2);
+                dome.push(Array.from({ length: cols + 1 }, (_, c) => {
+                  // normalnya meneruskan normal badan di sambungan, lalu berbelok halus ke depan
+                  const t = from + (to - from) * c / cols, out = snout(d, t), v = grid[0][c] * 3, turn = a / 5 * Math.PI / 2;
+                  const m = new THREE.Vector3(Math.sin(turn) + nor[v] * Math.cos(turn), nor[v + 1] * Math.cos(turn), nor[v + 2] * Math.cos(turn));
+                  return push(out, m.normalize());
+                }));
+              }
+              for (let a = 0; a < 5; a++) for (let c = 0; c < cols; c++) index.push(dome[a][c], dome[a + 1][c + 1], dome[a][c + 1], dome[a][c], dome[a + 1][c], dome[a + 1][c + 1]);
+              continue;
+            }
+            const center = push(new THREE.Vector3(len / 2 - end + dir * 0.02, 0, 0), new THREE.Vector3(dir, 0, 0));
+            const rim = Array.from({ length: cols + 1 }, (_, c) => push(point(end, from + (to - from) * c / cols), new THREE.Vector3(dir * 0.8, Math.sin(from + (to - from) * c / cols) * 0.6, Math.cos(from + (to - from) * c / cols) * 0.6).normalize()));
+            for (let c = 0; c < cols; c++) index.push(...(dir > 0 ? [center, rim[c + 1], rim[c]] : [center, rim[c], rim[c + 1]]));
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+        geo.setIndex(index);
+        slices.set(key, geo);
+      }
+      const m = new THREE.Mesh(slices.get(key), mat(color));
+      m.material.side = THREE.DoubleSide;
+      m.position.x = x;
+      g.add(m);
+    });
+    return { x, h: h * k, w: w * (0.45 + k * 0.55), step };
   });
+  // Titik di permukaan kepala untuk tinggi y: jarak d dari moncong (negatif = di kubah), v = -1..1 kiri ke kanan
+  parts.surface = (d, y, side) => {
+    const H = h * size(Math.max(0, d)) / 2, W = w * (0.45 + size(Math.max(0, d)) * 0.55) / 2;
+    const c = d < 0 ? Math.sqrt(Math.max(0, 1 - (d / nose) ** 2)) : 1;
+    const sy = Math.min(0.92, Math.abs(y) / (H * c || 1e-6));
+    return new THREE.Vector3(len / 2 - d, y, side * W * c * (1 - sy ** 2.7) ** (1 / 2.7));
+  };
+  parts.front = (y, u) => { // bagian depan kubah: u = -1..1
+    const H = h * knots[0] / 2, W = w * (0.45 + knots[0] * 0.55) / 2;
+    const sy = Math.min(0.92, Math.abs(y) / H), z = u * W * (1 - sy ** 2.7) ** (1 / 2.7);
+    const q = Math.min(1, (sy ** 2.7 + Math.abs(z / W) ** 2.7) ** (1 / 2.7));
+    return new THREE.Vector3(len / 2 + nose * Math.sqrt(1 - q * q), y, z);
+  };
   return parts;
 }
 
@@ -65,13 +204,25 @@ function mark(g, part, v, sx, sy, color, dx = 0, glow = 0) {
 }
 
 function fins(g, parts, color, { dorsal = [2, 5], height = 0.22, spiky = false, anal = true, pectoral = true } = {}) {
+  // Sirip punggung utuh, tiap ruas satu lembar (supaya gradasi warna ikan Secret tetap jalan)
+  const count = dorsal[1] - dorsal[0] + 1;
+  const tall = (u) => height * (0.45 + 0.75 * Math.sin(Math.PI * (0.12 + 0.76 * u)));
   for (let i = dorsal[0]; i <= dorsal[1]; i++) {
-    const p = parts[i], k = spiky && i % 2 ? 0.55 : 1;
-    box(g, p.step * (spiky ? 0.6 : 1.02), height * k, 0.06, color, p.x, p.h / 2 + height * k / 2, 0);
+    const p = parts[i], n = i - dorsal[0];
+    const front = (parts[Math.max(0, i - 1)].h + p.h) / 4, back = (parts[Math.min(parts.length - 1, i + 1)].h + p.h) / 4;
+    const half = p.step / 2;
+    const ridge = spiky ? [[0.1, front + tall(n / count) * 0.35], [-0.35, p.h / 2 + tall((n + 0.5) / count) * 1.25]] : [[0, p.h / 2 + tall((n + 0.5) / count)]];
+    const points = [[half, front - 0.04], [half, front + tall(n / count)], ...ridge.map(([u, y]) => [u * p.step, y]), [-half, back + tall((n + 1) / count)], [-half, back - 0.04]];
+    if (spiky) points[1] = [half, front + tall(n / count) * 0.35], points[points.length - 2] = [-half, back + tall((n + 1) / count) * 0.35];
+    const m = plate(g, points, color, 0.04);
+    m.position.x = p.x;
   }
-  if (anal) for (const i of [parts.length - 3, parts.length - 2]) box(g, parts[i].step, 0.14, 0.05, color, parts[i].x, -parts[i].h / 2 - 0.06, 0);
+  if (anal) {
+    const a = parts[parts.length - 3], b = parts[parts.length - 2];
+    plate(g, [[a.x + a.step / 2, -a.h / 2 + 0.04], [a.x - a.step * 0.2, -a.h / 2 - 0.16], [b.x - b.step / 2, -b.h / 2 - 0.1], [b.x - b.step / 2, -b.h / 2 + 0.04]], color, 0.035);
+  }
   if (pectoral) both(s => {
-    const f = box(g, 0.28, 0.14, 0.05, color, parts[2].x - 0.05, -parts[2].h * 0.16, s * (parts[2].w / 2 + 0.07));
+    const f = ball(g, 0.19, 0.09, 0.03, color, parts[2].x - 0.08, -parts[2].h * 0.17, s * (parts[2].w / 2 + 0.05));
     f.rotation.y = s * 0.5;
     f.rotation.z = -0.35;
   });
@@ -87,7 +238,41 @@ function whiskers(g, x, y, z, length, color, pairs = 2) {
   });
 }
 
-const mouth = (g, parts, color = '#3b1414', y = -0.1) => box(g, 0.05, 0.05, parts[0].w * 0.8, color, parts[0].x + parts[0].step / 2, parts[0].h * y, 0);
+const tubes = new Map();
+function curve(g, points, radius, color) {
+  const key = points.flatMap(p => p.toArray()).map(v => v.toFixed(3)).join() + radius;
+  if (!tubes.has(key)) tubes.set(key, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 40, radius, 8));
+  g.add(new THREE.Mesh(tubes.get(key), mat(color)));
+  for (const end of [points[0], points.at(-1)]) ball(g, radius, radius, radius, color, end.x, end.y, end.z); // ujung membulat
+}
+// Titik-titik garis mulut: dari sudut bibir kiri, melewati depan moncong, ke sudut kanan (sedikit tersenyum)
+function smile(parts, y, long, lift = 0.05) {
+  const h = parts[0].h, back = parts[0].step * long;
+  const sideways = (side) => [1, 2 / 3, 1 / 3].map(k => parts.surface(back * k, h * (y + lift * (0.5 + k)), side));
+  const front = Array.from({ length: 9 }, (_, i) => parts.front(h * (y + lift * 0.5 * (i / 4 - 1) ** 2), i / 4 - 1));
+  return [...sideways(-1), ...front, ...sideways(1).reverse()];
+}
+function mouth(g, parts, color = '#3b1414', y = -0.14, { r = 0.017, long = 0.45 } = {}) {
+  if (!parts.mouthDone) curve(g, smile(parts, y, long), r, color);
+}
+const lips = (g, parts, color, y, r = 0.034) => curve(g, smile(parts, y, 0.2), r, color);
+// Mulut bergigi: garis gelap tebal dengan deretan gigi runcing menempel di atasnya
+const fang = new THREE.ConeGeometry(0.5, 1, 6);
+function teeth(g, parts, y, color = '#7f1d1d') {
+  const points = smile(parts, y, 0.9, 0.04);
+  curve(g, points, 0.04, color);
+  const line = new THREE.CatmullRomCurve3(points);
+  for (let i = 1; i < 12; i++) {
+    const p = line.getPoint(i / 12), out = new THREE.Vector3(1, 0, p.z * 3).normalize().multiplyScalar(0.03);
+    const tooth = new THREE.Mesh(fang, mat('#ffffff'));
+    tooth.scale.set(0.05, 0.085, 0.05);
+    tooth.position.copy(p).add(out);
+    tooth.position.y += i % 2 ? 0.012 : -0.012;
+    if (i % 2) tooth.rotation.z = Math.PI;
+    g.add(tooth);
+  }
+  parts.mouthDone = true;
+}
 
 /* ---------- Setiap tangkapan ---------- */
 const BUILDERS = {
@@ -169,12 +354,16 @@ const BUILDERS = {
   },
   lele(g) {
     const p = body(g, { len: 1.6, h: 0.6, w: 0.56, top: '#4c4f66', side: '#71748c', belly: '#ede9e3', shape: [0.72, 0.96, 1, 0.9, 0.78, 0.64, 0.5, 0.4] });
-    box(g, 0.28, 0.26, 0.76, '#5b5e75', p[0].x + 0.05, 0.02, 0);
+    ball(g, 0.27, 0.17, 0.39, '#5b5e75', p[0].x + 0.05, 0.01, 0);
     tail(g, -0.8, 0.56, '#3a3c50', 'round');
     fins(g, p, '#3a3c50', { dorsal: [3, 7], height: 0.16 });
-    eyes(g, p[0].x + 0.06, 0.17, 0.385, 0.13);
-    mouth(g, p, '#1c1917', -0.14);
-    box(g, 0.05, 0.06, 0.6, '#f9a8a8', p[0].x + 0.2, -0.08, 0);
+    eyes(g, p[0].x + 0.08, 0.11, 0.3, 0.13);
+    const lip = (y, radius, color) => curve(g, Array.from({ length: 13 }, (_, i) => {
+      const a = (i / 6 - 1) * 1.25, c = Math.sqrt(1 - ((y - 0.01) / 0.17) ** 2);
+      return new THREE.Vector3(p[0].x + 0.05 + 0.27 * c * Math.cos(a), y + 0.03 * (i / 6 - 1) ** 2, 0.39 * c * Math.sin(a));
+    }), radius, color);
+    lip(-0.05, 0.03, '#f9a8a8');
+    lip(-0.085, 0.015, '#1c1917');
     whiskers(g, p[0].x + 0.12, -0.02, 0.37, 0.66, '#e7e5e4', 3);
   },
   sepat(g) {
@@ -197,7 +386,8 @@ const BUILDERS = {
   gurame(g) {
     const p = body(g, { len: 1.45, h: 1.02, w: 0.3, top: '#92400e', side: '#d97706', belly: '#fcd34d', shape: [0.62, 0.86, 1, 1, 0.9, 0.74, 0.52, 0.32] });
     box(g, 0.3, 0.2, 0.26, '#92400e', p[1].x + 0.04, p[1].h / 2, 0);
-    box(g, 0.14, 0.14, 0.3, '#f9a8d4', p[0].x + 0.12, -0.13, 0);
+    mouth(g, p, '#5b1a0a', -0.14);
+    lips(g, p, '#f9a8d4', -0.21);
     for (const i of [2, 3, 4, 5]) for (const v of [-0.14, 0.14]) mark(g, p[i], v + (i % 2) * 0.06, 0.09, 0.09, '#b45309');
     tail(g, -0.72, 0.66, '#b45309', 'round');
     fins(g, p, '#92400e', { dorsal: [3, 6], height: 0.18 });
@@ -241,23 +431,22 @@ const BUILDERS = {
     tail(g, -0.82, 0.62, '#6b7f28', 'round');
     fins(g, p, '#6b7f28', { dorsal: [2, 7], height: 0.19 });
     eyes(g, p[0].x + 0.02, 0.12, p[0].w / 2 + 0.01, 0.15);
-    box(g, 0.4, 0.035, p[0].w + 0.03, '#2a1c0c', p[0].x + 0.01, -0.09, 0);
-    box(g, 0.14, 0.11, p[0].w * 0.86, '#f3edb8', p[0].x + 0.14, -0.16, 0);
+    mouth(g, p, '#2a1c0c', -0.14, { r: 0.02, long: 1.5 });
   },
   kakap(g) {
     const p = body(g, { len: 1.6, h: 0.82, w: 0.38, top: '#991b1b', side: '#ef4444', belly: '#fecaca', shape: [0.5, 0.82, 1, 1, 0.86, 0.68, 0.46, 0.3] });
-    box(g, 0.18, 0.12, 0.26, '#fca5a5', p[0].x + 0.1, -0.14, 0);
+    lips(g, p, '#fca5a5', -0.24);
     for (let i = 2; i <= 5; i++) mark(g, p[i], 0.12 - (i % 2) * 0.12, 0.08, 0.06, '#f87171');
     tail(g, -0.8, 0.66, '#b91c1c', 'round');
     fins(g, p, '#dc2626', { dorsal: [1, 5], height: 0.26, spiky: true });
     eyes(g, p[1].x + 0.06, 0.12, p[1].w / 2, 0.19);
-    mouth(g, p, '#450a0a', -0.05);
+    mouth(g, p, '#450a0a', -0.15);
   },
   kerapu(g) {
     const p = body(g, { len: 1.6, h: 0.82, w: 0.46, top: '#5b3410', side: '#a16207', belly: '#d6b26e', shape: [0.7, 0.9, 1, 0.98, 0.86, 0.68, 0.5, 0.34] });
     [[1, .2], [2, -.1], [2, .25], [3, .05], [3, -.26], [4, .22], [4, -.12], [5, .04], [6, -.1]].forEach(([i, v], n) => mark(g, p[i], v, 0.09, 0.09, n % 2 ? '#fde9b0' : '#3f2206'));
-    box(g, 0.2, 0.12, p[0].w * 0.9, '#7c4a0e', p[0].x + 0.1, -0.2, 0);
-    box(g, 0.12, 0.05, p[0].w * 0.82, '#3b1414', p[0].x + 0.12, -0.12, 0);
+    mouth(g, p, '#3b1414', -0.15, { r: 0.026, long: 0.8 });
+    lips(g, p, '#7c4a0e', -0.25, 0.042);
     tail(g, -0.8, 0.64, '#713f12', 'round');
     fins(g, p, '#713f12', { dorsal: [1, 5], height: 0.2, spiky: true });
     eyes(g, p[1].x + 0.04, 0.18, p[1].w / 2, 0.14);
@@ -272,7 +461,9 @@ const BUILDERS = {
     tail(g, -0.64, 0.5, '#ca8a04', 'round');
     fins(g, p, '#eab308', { dorsal: [4, 4], height: 0.14, anal: false });
     eyes(g, p[1].x + 0.04, 0.2, p[1].w / 2, 0.26);
-    box(g, 0.14, 0.18, 0.24, '#f97316', p[0].x + 0.13, -0.08, 0);
+    const tip = p.front(-0.08, 0);
+    ball(g, 0.08, 0.1, 0.13, '#f97316', tip.x, tip.y, 0);
+    ball(g, 0.04, 0.03, 0.08, '#7c2d12', tip.x + 0.065, tip.y, 0);
   },
   tuna(g) {
     const p = body(g, { len: 1.85, h: 0.76, w: 0.5, top: '#172554', side: '#3b6fd4', belly: '#dbe4ee', shape: [0.45, 0.78, 0.98, 1, 0.86, 0.62, 0.36, 0.18] });
@@ -333,9 +524,9 @@ const BUILDERS = {
     fins(g, p, '#be123c', { dorsal: [5, 7], height: 0.2, anal: false, pectoral: false });
     for (let i = 4; i <= 7; i++) box(g, p[i].step, 0.22, 0.05, '#be123c', p[i].x, -p[i].h / 2 - 0.1, 0);
     both(side => { const f = box(g, 0.46, 0.08, 0.05, '#fcd34d', p[2].x - 0.14, -0.3, side * (p[2].w / 2 + 0.06)); f.rotation.z = 0.5; });
-    const jaw = box(g, 0.28, 0.11, 0.22, '#fb7185', p[0].x + 0.12, 0.02, 0);
-    jaw.rotation.z = 0.55;
-    whiskers(g, p[0].x + 0.22, 0.22, 0.06, 0.28, '#fde68a', 1);
+    mouth(g, p, '#4c0519', 0.02, { r: 0.02, long: 1.2 });
+    lips(g, p, '#fb7185', -0.08);
+    whiskers(g, p[0].x + 0.12, 0.22, 0.06, 0.28, '#fde68a', 1);
     eyes(g, p[0].x - 0.01, 0.1, p[0].w / 2 + 0.01, 0.18);
   },
   marlin(g) {
@@ -356,14 +547,13 @@ const BUILDERS = {
     both(s => { const f = box(g, 0.34, 0.09, 0.42, '#64748b', p[2].x - 0.1, -0.25, s * 0.38); f.rotation.x = s * 0.5; f.rotation.y = s * 0.3; });
     for (let i = 0; i < 3; i++) mark(g, p[2], -0.02, 0.03, 0.22, '#334155', 0.06 - i * 0.08);
     tail(g, -1, 0.9, '#475569', 'crescent');
-    box(g, 0.34, 0.11, p[0].w * 0.9, '#7f1d1d', p[0].x - 0.02, -0.19, 0);
-    for (let i = 0; i < 4; i++) both(s => { box(g, 0.045, 0.075, 0.03, '#ffffff', p[0].x + 0.11 - i * 0.08, -0.16, s * (p[0].w * 0.45 + 0.012)); });
+    teeth(g, p, -0.26);
     eyes(g, p[0].x - 0.02, 0.06, p[0].w / 2 + 0.01, 0.11);
   },
   arapaima(g) {
     const p = body(g, { len: 2.2, h: 0.62, w: 0.44, top: '#14321f', side: '#3f6b4a', belly: '#b7c4a2', shape: [0.55, 0.76, 0.92, 1, 1, 0.94, 0.8, 0.56] });
     for (let i = 3; i <= 7; i++) for (const v of [-0.18, 0.12]) mark(g, p[i], v + (i % 2) * 0.07, 0.17, 0.13, i < 5 ? '#b45309' : '#dc2626', 0, 0.2);
-    box(g, 0.2, 0.1, p[0].w * 0.9, '#2f4f38', p[0].x + 0.12, -0.08, 0);
+    mouth(g, p, '#0b1a10', -0.12, { r: 0.018, long: 1 });
     tail(g, -1.1, 0.54, '#dc2626', 'round');
     fins(g, p, '#991b1b', { dorsal: [5, 7], height: 0.16 });
     eyes(g, p[0].x + 0.02, 0.08, p[0].w / 2 + 0.01, 0.1);
@@ -415,8 +605,8 @@ const BUILDERS = {
     g.userData.tail = t;
     both(s => { const f = box(g, 0.34, 0.09, 0.3, '#0284c7', p[2].x, -0.26, s * 0.52); f.rotation.x = s * 0.55; });
     eyes(g, p[1].x + 0.04, -0.02, p[1].w / 2, 0.13);
-    box(g, 0.05, 0.04, p[0].w * 0.82, '#075985', p[0].x + p[0].step / 2, -0.14, 0);
-    both(s => { box(g, 0.34, 0.035, 0.03, '#075985', p[0].x - 0.05, -0.16, s * (p[0].w / 2 + 0.012)); box(g, 0.15, 0.08, 0.025, '#f9a8d4', p[1].x - 0.1, -0.12, s * (p[1].w / 2 + 0.014)); });
+    mouth(g, p, '#075985', -0.17, { r: 0.022, long: 1.3 });
+    both(s => { box(g, 0.15, 0.08, 0.025, '#f9a8d4', p[1].x - 0.1, -0.12, s * (p[1].w / 2 + 0.014)); });
     box(g, 0.09, 0.3, 0.09, '#bae6fd', p[2].x, 0.64, 0, 0.5);
     both(s => { box(g, 0.2, 0.09, 0.09, '#e0f2fe', p[2].x + s * 0.13, 0.82, 0, 0.5); box(g, 0.09, 0.11, 0.09, '#e0f2fe', p[2].x + s * 0.27, 0.72, 0, 0.5); });
   }
@@ -431,11 +621,24 @@ function simple(g, { len = 1.5, h = 0.6, w = 0.32, top, side, belly, fin, tailTy
   tail(g, -len / 2, h * 0.9, fin, tailType);
   fins(g, p, fin, { dorsal: [2, 5], height: h * 0.28, spiky });
   eyes(g, p[1].x + 0.04, h * 0.1, p[1].w / 2, 0.14);
-  mouth(g, p);
   extra?.(p);
+  mouth(g, p);
 }
 
 // Ubah warna model yang sudah ada menjadi variannya
+// Ubah warna semua balok lewat fungsi HSL: dipakai ikan Secret yang diturunkan dari ikan biasa
+function tint(g, fn) {
+  g.updateMatrixWorld(true);
+  const c = new THREE.Color(), hsl = {}, p = new THREE.Vector3();
+  g.traverse(m => {
+    if (!m.isMesh) return;
+    const glow = m.material.emissiveIntensity;
+    c.copy(m.material.color).getHSL(hsl);
+    m.getWorldPosition(p);
+    const next = fn(hsl, p);
+    if (next) m.material = mat('#' + new THREE.Color().setHSL(next.h, next.s, next.l).getHexString(), next.glow ?? glow);
+  });
+}
 function recolor(g, colors) {
   g.traverse(m => {
     if (!m.isMesh) return;
@@ -469,7 +672,7 @@ Object.assign(BUILDERS, {
   sapusapu(g) {
     simple(g, { len: 1.6, h: 0.46, w: 0.48, top: '#3f3a2b', side: '#57503a', belly: '#a8a07a', fin: '#2f2b1f', spots: '#d6c98a', shape: [0.9, 1, 0.92, 0.76, 0.6, 0.46, 0.34, 0.24] }, p => {
       box(g, 0.4, 0.36, 0.06, '#2f2b1f', p[2].x, p[2].h / 2 + 0.18, 0);
-      box(g, 0.14, 0.06, p[0].w * 0.6, '#d6a5a5', p[0].x + 0.08, -0.2, 0);
+      lips(g, p, '#d6a5a5', -0.3, 0.045);
     });
   },
   ban(g) {
@@ -492,8 +695,7 @@ Object.assign(BUILDERS, {
   },
   piranha(g) {
     simple(g, { len: 1.3, h: 0.95, w: 0.34, top: '#475569', side: '#94a3b8', belly: '#dc2626', fin: '#334155', shape: [0.62, 0.9, 1, 1, 0.82, 0.6, 0.4, 0.26], spots: '#e2e8f0' }, p => {
-      box(g, 0.3, 0.14, p[0].w * 0.9, '#b91c1c', p[0].x + 0.02, -0.26, 0);
-      both(s => { for (let i = 0; i < 4; i++) box(g, 0.05, 0.11, 0.03, '#ffffff', p[0].x + 0.14 - i * 0.08, -0.14, s * (p[0].w * 0.45 + 0.02)); });
+      teeth(g, p, -0.22);
     });
   },
   belida(g) {
@@ -557,8 +759,7 @@ Object.assign(BUILDERS, {
   herring(g) { simple(g, { len: 1.6, h: 0.46, w: 0.24, top: '#1e3a8a', side: '#cbd5e1', belly: '#f8fafc', fin: '#475569' }); },
   salmon(g) {
     simple(g, { len: 1.75, h: 0.66, w: 0.36, top: '#9f1239', side: '#fb7185', belly: '#fecdd3', fin: '#be123c', spots: '#4c0519' }, p => {
-      const jaw = box(g, 0.24, 0.09, p[0].w * 0.7, '#9f1239', p[0].x + 0.18, -0.12, 0);
-      jaw.rotation.z = 0.35;
+      lips(g, p, '#9f1239', -0.24);
     });
   },
   kod(g) {
@@ -597,10 +798,98 @@ Object.assign(BUILDERS, {
     recolor(g, { '#075985': '#475569', '#38bdf8': '#94a3b8', '#f0f9ff': '#f8fafc', '#0284c7': '#64748b', '#7dd3fc': '#cbd5e1', '#bae6fd': '#94a3b8', '#e0f2fe': '#cbd5e1', '#f9a8d4': '#cbd5e1' });
     for (let i = 0; i < 7; i++) box(g, 0.17, 0.1 - i * 0.008, 0.1 - i * 0.008, i % 2 ? '#fef3c7' : '#fde68a', 1.05 + i * 0.16, -0.02 + i * 0.012, 0, 0.25);
   },
+  // Ikan Secret: tiap map punya tiga. Bentuk diturunkan dari ikan biasa, warna dan hiasannya khusus
+  koiapi(g) {
+    BUILDERS.koi(g);
+    tint(g, (c) => (c.s < 0.15 ? { h: 0.02, s: 0.9, l: c.l * 0.62, glow: 0.35 } : { h: 0.07, s: 1, l: 0.5, glow: 0.5 }));
+    for (let i = 0; i < 6; i++) box(g, 0.12, 0.3 - i * 0.03, 0.1, i % 2 ? '#fde047' : '#fb923c', -0.6 + i * 0.22, 0.52 + (i % 2) * 0.08, 0, 0.9);
+  },
+  lelekristal(g) {
+    BUILDERS.lele(g);
+    tint(g, (c) => ({ h: 0.52, s: 0.75, l: Math.min(0.85, c.l * 0.7 + 0.3), glow: 0.35 }));
+    for (let i = 0; i < 5; i++) box(g, 0.1, 0.28, 0.1, i % 2 ? '#a5f3fc' : '#e0f2fe', -0.5 + i * 0.26, 0.4, (i % 2 ? 1 : -1) * 0.12, 0.8).rotation.z = 0.3;
+  },
+  arapaimaemas(g) {
+    BUILDERS.arapaima(g);
+    tint(g, (c) => (c.l > 0.92 || c.l < 0.04 ? null : { h: 0.12, s: 0.95, l: Math.min(0.68, c.l * 0.7 + 0.3), glow: 0.4 }));
+    for (let i = 0; i < 6; i++) box(g, 0.07, 0.07, 0.07, '#ffffff', -0.8 + i * 0.3, 0.5 + (i % 2) * 0.1, (i % 2 ? 1 : -1) * 0.12, 1);
+  },
+  piranhaneon(g) {
+    BUILDERS.piranha(g);
+    tint(g, (c) => (c.l < 0.12 || c.l > 0.92 ? null : { h: 0.38 + c.h * 0.2, s: 1, l: 0.55, glow: 0.55 }));
+  },
+  hiuhantu(g) {
+    BUILDERS.hiu(g);
+    tint(g, (c) => ({ h: 0.5, s: 0.2, l: Math.min(0.95, c.l * 0.5 + 0.45), glow: 0.6 }));
+    for (let i = 0; i < 5; i++) box(g, 0.08, 0.08, 0.08, '#a7f3d0', -0.7 + i * 0.35, -0.5 - (i % 2) * 0.12, (i % 2 ? 1 : -1) * 0.12, 1);
+  },
+  marlinpelangi(g) {
+    BUILDERS.marlin(g);
+    tint(g, (c, p) => (c.l < 0.12 || c.l > 0.92 ? null : { h: (p.x * 0.35 + 0.5) % 1, s: 0.85, l: 0.58, glow: 0.35 }));
+  },
+  sturgeonkristal(g) {
+    BUILDERS.sturgeon(g);
+    tint(g, (c) => ({ h: 0.54, s: 0.6, l: Math.min(0.92, c.l * 0.6 + 0.38), glow: 0.45 }));
+    for (let i = 0; i < 5; i++) box(g, 0.1, 0.3, 0.1, '#ffffff', -0.55 + i * 0.28, 0.4, (i % 2 ? 1 : -1) * 0.12, 0.9).rotation.z = 0.35;
+  },
+  kodaurora(g) {
+    BUILDERS.kod(g);
+    tint(g, (c, p) => (c.l < 0.12 || c.l > 0.92 ? null : { h: 0.33 + (p.x * 0.25 + 0.25) % 0.45, s: 0.8, l: 0.58, glow: 0.5 }));
+  },
   nagaes(g) {
     BUILDERS.naga(g);
     recolor(g, { '#fbbf24': '#7dd3fc', '#f59e0b': '#38bdf8', '#d97706': '#0284c7', '#dc2626': '#1d4ed8', '#ef4444': '#3b82f6', '#b45309': '#075985', '#fef3c7': '#f0f9ff', '#fef9c3': '#ffffff' });
+  },
+  // Ikan Mitos: tiap map punya satu, bentuknya diturunkan dari ikan biasa tapi berwarna dan berhias khusus
+  koiemas(g) {
+    BUILDERS.koi(g);
+    recolor(g, { '#f8fafc': '#fcd34d', '#fef3c7': '#fde68a', '#fb923c': '#f59e0b', '#ea580c': '#b45309', '#111827': '#fff7d6' });
+    for (const z of [-0.14, 0, 0.14]) box(g, 0.1, 0.2 - Math.abs(z) * 0.6, 0.09, '#fde047', 0.5, 0.45, z, 0.6); // mahkota emas
+  },
+  arwanaemas(g) {
+    BUILDERS.arwana(g);
+    recolor(g, { '#9f1239': '#b45309', '#e11d48': '#fbbf24', '#fb7185': '#fde68a', '#be123c': '#d97706', '#fcd34d': '#ffffff', '#fde68a': '#fff7d6' });
+    for (let i = 0; i < 5; i++) box(g, 0.07, 0.07, 0.07, '#ffffff', -0.5 + i * 0.28, 0.5 + (i % 2) * 0.1, (i % 2 ? 1 : -1) * 0.1, 0.9); // kilau
+  },
+  cumiraja(g) {
+    BUILDERS.cumi(g);
+    recolor(g, { '#fb7185': '#7c3aed', '#f43f5e': '#5b21b6', '#fda4af': '#c4b5fd' });
+    g.scale.setScalar(1.15);
+    for (let i = 0; i < 6; i++) box(g, 0.07, 0.07, 0.07, '#67e8f9', 0.7 - i * 0.17, 0.26 + (i % 3) * 0.05, (i % 2 ? 1 : -1) * 0.2, 1); // bintik bercahaya
+  },
+  narwhalputih(g) {
+    BUILDERS.narwhal(g);
+    recolor(g, { '#475569': '#e2e8f0', '#94a3b8': '#f8fafc', '#64748b': '#cbd5e1', '#cbd5e1': '#ffffff', '#fde68a': '#f9a8d4', '#fef3c7': '#fce7f3' });
+    for (let i = 0; i < 5; i++) box(g, 0.07, 0.07, 0.07, '#7dd3fc', 0.2 + i * 0.22, 0.5 + (i % 2) * 0.08, (i % 2 ? 1 : -1) * 0.18, 1); // kristal es
   }
+});
+
+// Ikan Divine: ikan yang sudah ada dibuat putih mutiara dan emas, lalu diberi lingkaran cahaya dan sayap
+const halo = new THREE.TorusGeometry(1, 0.11, 10, 32);
+function divine(g, base) {
+  BUILDERS[base](g);
+  tint(g, ({ h, s, l }) => (l < 0.02 || l > 0.985 ? null : l > 0.5 ? { h: 0.12, s: 0.9, l: 0.9, glow: 0.18 } : { h: 0.11, s: 0.95, l: 0.55, glow: 0.3 }));
+  g.updateMatrixWorld(true);
+  const box3 = new THREE.Box3().setFromObject(g), size = box3.getSize(new THREE.Vector3());
+  const x = box3.min.x + size.x * 0.68, top = box3.max.y;
+  const ring = new THREE.Mesh(halo, mat('#ffe066', 0.9));
+  ring.scale.setScalar(size.y * 0.3);
+  ring.rotation.x = Math.PI / 2 - 0.35;
+  ring.position.set(x, top + size.y * 0.16, 0);
+  g.add(ring);
+  const w = size.x * 0.3;
+  both(s => {
+    const wing = plate(g, [[0, 0], [-w * 0.25, w * 0.95], [-w * 1.05, w * 1.15], [-w * 0.72, w * 0.8], [-w * 1.1, w * 0.62], [-w * 0.68, w * 0.45], [-w * 0.95, w * 0.2], [-w * 0.45, -w * 0.05]], '#ffffff', 0.04);
+    wing.material = mat('#fffdf2', 0.35);
+    wing.position.set(box3.min.x + size.x * 0.62, box3.min.y + size.y * 0.55, s * size.z * 0.32);
+    wing.rotation.x = s * 0.55;
+  });
+}
+Object.assign(BUILDERS, {
+  koidewata: (g) => divine(g, 'koi'),
+  arwanakayangan: (g) => divine(g, 'arwana'),
+  pausdewata: (g) => divine(g, 'paus'),
+  narwhaldewata: (g) => divine(g, 'narwhal')
 });
 
 /** Buat model satu tangkapan, sudah dipusatkan dan diseragamkan ukurannya. */
