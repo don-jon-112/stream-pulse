@@ -33,7 +33,16 @@
 
   let globalEmotes = {};
   let currentFilter = 'all';
-  let isUserScrolledUp = false;
+  // Tampilan chat: 'gabung' (satu daftar) atau 'pisah' (per platform, disusun 'baris' atau 'kolom')
+  const STORAGE_KEY_LAYOUT = 'streampulse_dock_layout';
+  const LANES = { twitch: 'Twitch', youtube: 'YouTube', tiktok: 'TikTok' };
+  let layout = { view: 'gabung', dir: 'baris' };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_LAYOUT)) || {};
+    if (saved.view === 'pisah') layout.view = 'pisah';
+    if (saved.dir === 'kolom') layout.dir = 'kolom';
+  } catch (e) {}
+  let itemSeq = 0;
   let socket = null;
   let isTwitchAuthenticated = false;
 
@@ -244,16 +253,49 @@
   let storedHistoryCache = null;
   let saveHistoryDebounceTimer = null;
 
-  function pruneChatContainer() {
-    if (!chatContainer) return;
-    while (chatContainer.children.length > MAX_DOCK_CHAT_ITEMS) {
-      const first = chatContainer.firstElementChild;
-      if (first) {
-        first.remove();
-      } else {
-        break;
-      }
+  function pruneList(list) {
+    while (list.children.length > MAX_DOCK_CHAT_ITEMS) {
+      list.firstElementChild.remove();
     }
+  }
+
+  // ==========================================
+  // SUSUNAN DAFTAR CHAT (GABUNG / PISAH PER PLATFORM)
+  // ==========================================
+  const allItems = () => [...chatContainer.querySelectorAll('.dock-chat-item, .dock-event-item')];
+
+  // Elemen yang menggulung: tiap lajur dalam mode pisah, seluruh kontainer dalam mode gabung
+  const scrollers = () => layout.view === 'pisah' ? [...chatContainer.querySelectorAll('.dock-lane-list')] : [chatContainer];
+
+  function laneList(platform) {
+    let lane = chatContainer.querySelector(`.dock-lane[data-lane="${CSS.escape(platform)}"]`);
+    if (!lane) {
+      lane = document.createElement('section');
+      lane.className = 'dock-lane';
+      lane.dataset.lane = platform;
+      lane.innerHTML = '<div class="dock-lane-header"></div><div class="dock-lane-list"></div>';
+      lane.firstChild.textContent = LANES[platform] || 'Lainnya';
+      chatContainer.appendChild(lane);
+    }
+    return lane.lastChild;
+  }
+
+  function insertItem(item) {
+    const list = layout.view === 'pisah' ? laneList(item.dataset.platform) : chatContainer;
+    list.appendChild(item);
+    pruneList(list);
+  }
+
+  // Menyusun ulang tampilan tanpa kehilangan pesan (dipakai saat ganti mode dan saat dikosongkan)
+  function renderLayout(items = allItems()) {
+    items.sort((x, y) => x.dataset.seq - y.dataset.seq);
+    chatContainer.innerHTML = '';
+    chatContainer.classList.toggle('split', layout.view === 'pisah');
+    chatContainer.classList.toggle('split-kolom', layout.view === 'pisah' && layout.dir === 'kolom');
+    if (layout.view === 'pisah') Object.keys(LANES).forEach(laneList);
+    else if (!items.length && emptyState) chatContainer.appendChild(emptyState);
+    items.forEach(insertItem);
+    scrollToBottom();
   }
 
   function getStoredHistory() {
@@ -513,10 +555,7 @@
       if (prevSig !== newSig && prevSig !== '::') {
         console.log(`[Dock] Saluran berubah (${prevSig} -> ${newSig}), membersihkan riwayat chat lama.`);
         clearHistoryStorage();
-        if (chatContainer) {
-          chatContainer.innerHTML = '';
-          if (emptyState) chatContainer.appendChild(emptyState);
-        }
+        if (chatContainer) renderLayout([]);
       }
       localStorage.setItem(STORAGE_KEY_HISTORY_SIG, newSig);
 
@@ -559,10 +598,7 @@
       if (savedSig && savedSig !== newSig && newSig !== '::') {
         console.log(`[Dock] Saluran berbeda dari riwayat (${savedSig} vs ${newSig}), membersihkan riwayat lama.`);
         clearHistoryStorage();
-        if (chatContainer) {
-          chatContainer.innerHTML = '';
-          if (emptyState) chatContainer.appendChild(emptyState);
-        }
+        if (chatContainer) renderLayout([]);
       }
       localStorage.setItem(STORAGE_KEY_HISTORY_SIG, newSig);
       updateChannelUI();
@@ -896,6 +932,7 @@
     const item = document.createElement('div');
     item.className = 'dock-chat-item';
     item.dataset.type = 'chat';
+    item.dataset.seq = ++itemSeq;
     item.dataset.platform = chat.platform || 'general';
 
     const author = chat.author || {};
@@ -946,8 +983,7 @@
       item.style.display = 'none';
     }
 
-    chatContainer.appendChild(item);
-    pruneChatContainer();
+    insertItem(item);
 
     if (shouldScroll) {
       handleAutoScroll();
@@ -963,6 +999,7 @@
     const item = document.createElement('div');
     item.className = `dock-event-item ${evt.eventType || ''}`;
     item.dataset.type = 'event';
+    item.dataset.seq = ++itemSeq;
     item.dataset.platform = evt.platform || 'general';
 
     const platformBadgeHtml = `<span class="platform-badge ${evt.platform}">${evt.platform}</span>`;
@@ -985,8 +1022,7 @@
       item.style.display = 'none';
     }
 
-    chatContainer.appendChild(item);
-    pruneChatContainer();
+    insertItem(item);
 
     if (shouldScroll) {
       handleAutoScroll();
@@ -996,25 +1032,26 @@
   // ==========================================
   // SMART AUTO SCROLL
   // ==========================================
-  function handleAutoScroll() {
-    if (!chatContainer) return;
-    if (isUserScrolledUp) {
-      if (scrollBottomBtn) scrollBottomBtn.style.display = 'inline-flex';
-      return;
-    }
-    chatContainer.scrollTop = chatContainer.scrollHeight;
+  function updateScrollButton() {
+    if (scrollBottomBtn) scrollBottomBtn.style.display = scrollers().some(el => el._scrolledUp) ? 'inline-flex' : 'none';
   }
 
-  chatContainer.addEventListener('scroll', () => {
-    const distanceFromBottom = chatContainer.scrollHeight - chatContainer.scrollTop - chatContainer.clientHeight;
-    if (distanceFromBottom > 70) {
-      isUserScrolledUp = true;
-      if (scrollBottomBtn) scrollBottomBtn.style.display = 'inline-flex';
-    } else {
-      isUserScrolledUp = false;
-      if (scrollBottomBtn) scrollBottomBtn.style.display = 'none';
-    }
-  });
+  function handleAutoScroll() {
+    scrollers().forEach(el => { if (!el._scrolledUp) el.scrollTop = el.scrollHeight; });
+    updateScrollButton();
+  }
+
+  function scrollToBottom() {
+    scrollers().forEach(el => { el._scrolledUp = false; });
+    handleAutoScroll();
+  }
+
+  // Event scroll tidak menggelembung, jadi ditangkap di fase capture untuk kontainer maupun lajur
+  chatContainer.addEventListener('scroll', (e) => {
+    const el = e.target;
+    el._scrolledUp = el.scrollHeight - el.scrollTop - el.clientHeight > 70;
+    updateScrollButton();
+  }, true);
 
   // Delegated pin button handler to prevent memory leaks from individual closures
   chatContainer.addEventListener('click', (e) => {
@@ -1028,11 +1065,7 @@
   });
 
   if (scrollBottomBtn) {
-    scrollBottomBtn.addEventListener('click', () => {
-      isUserScrolledUp = false;
-      chatContainer.scrollTop = chatContainer.scrollHeight;
-      scrollBottomBtn.style.display = 'none';
-    });
+    scrollBottomBtn.addEventListener('click', scrollToBottom);
   }
 
   // ==========================================
@@ -1061,13 +1094,38 @@
   });
 
   // ==========================================
+  // MODE TAMPILAN: GABUNG / PISAH, BARIS / KOLOM
+  // ==========================================
+  const viewChips = document.querySelectorAll('.view-chip');
+
+  function syncViewChips() {
+    viewChips.forEach(chip => {
+      const active = layout[chip.dataset.key] === chip.dataset.value;
+      chip.classList.toggle('active', active);
+      chip.setAttribute('aria-pressed', active);
+      if (chip.dataset.key === 'dir') chip.parentElement.hidden = layout.view !== 'pisah';
+    });
+  }
+
+  viewChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      layout[chip.dataset.key] = chip.dataset.value;
+      localStorage.setItem(STORAGE_KEY_LAYOUT, JSON.stringify(layout));
+      syncViewChips();
+      renderLayout();
+    });
+  });
+
+  syncViewChips();
+  renderLayout();
+
+  // ==========================================
   // CLEAR CHAT
   // ==========================================
   if (btnClearChat) {
     btnClearChat.addEventListener('click', () => {
       if (confirm('Bersihkan semua riwayat chat dari tampilan dock dan local storage?')) {
-        chatContainer.innerHTML = '';
-        chatContainer.appendChild(emptyState);
+        renderLayout([]);
         clearHistoryStorage();
         showFeedback('Riwayat chat telah dibersihkan', 'info');
       }
@@ -1279,9 +1337,7 @@
         changedPlatforms.forEach(p => {
           chatContainer.querySelectorAll(`[data-platform="${p}"]`).forEach(el => el.remove());
         });
-        if (!chatContainer.querySelector('.dock-chat-item') && emptyState && !chatContainer.contains(emptyState)) {
-          chatContainer.appendChild(emptyState);
-        }
+        if (!allItems().length) renderLayout([]);
       }
       const kept = getStoredHistory().filter(it => !changedPlatforms.includes(it && it.platform));
       storedHistoryCache = kept;

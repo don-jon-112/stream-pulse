@@ -13,5 +13,7 @@ window.SUBTITLE_THEMES = {
   retro:    { name: 'Retro 8-bit', color: '#4ade80', accent: '#facc15', align: 'left',   lines: 2, bg: 85,  uppercase: true,  font: 'Press+Start+2P' },
   sakura:   { name: 'Sakura',      color: '#9d174d', accent: '#fbcfe8', align: 'center', lines: 2, bg: 92,  uppercase: false, font: 'M+PLUS+Rounded+1c:wght@800' },
   terminal: { name: 'Terminal',    color: '#4ade80', accent: '#02160c', align: 'left',   lines: 2, bg: 85,  uppercase: false, font: 'VT323' },
-  glitch:   { name: 'Glitch',      color: '#ffffff', accent: '#ff2bd6', align: 'center', lines: 2, bg: 0,   uppercase: true,  font: 'Rubik:wght@900' }
+  glitch:   { name: 'Glitch',      color: '#ffffff', accent: '#ff2bd6', align: 'center', lines: 2, bg: 0,   uppercase: true,  font: 'Rubik:wght@900' },
+  guntingan: { name: 'Guntingan',  color: '#111111', accent: '#e11d48', align: 'center', lines: 2, bg: 0,   uppercase: false, font: 'Abril+Fatface&family=Anton&family=Permanent+Marker' },
+  gelombang: { name: 'Gelombang',  color: '#ffffff', accent: '#22d3ee', align: 'center', lines: 2, bg: 80,  uppercase: false, font: 'Sora:wght@800' }
 };

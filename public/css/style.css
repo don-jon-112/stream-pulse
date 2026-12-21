@@ -372,7 +372,7 @@ body.dark-mode .brand-badge.badge-studio {
 }
 
 .wakelock-pill:hover {
-  background: #ffffff;
+  background: var(--bg-card-hover);
   border-color: var(--hairline-strong);
 }
 

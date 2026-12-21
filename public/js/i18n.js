@@ -9,6 +9,17 @@
   'use strict';
 
   const DICT = {
+    "Geser teks (turun ↔ naik)": "Nudge text (down ↔ up)",
+    "Gabung": "Combined",
+    "Pisah": "Split",
+    "☰ Baris": "☰ Rows",
+    "||| Kolom": "||| Columns",
+    "Semua platform dalam satu daftar": "All platforms in one list",
+    "Chat dipisah per platform": "Chat split by platform",
+    "Tiga lajur disusun atas ke bawah": "Three lanes stacked top to bottom",
+    "Tiga lajur disusun menyamping": "Three lanes side by side",
+    "Mode tampilan chat": "Chat view mode",
+    "Susunan lajur": "Lane arrangement",
     "Tanpa terjemahan": "No translation",
     "Terjemah ke English": "Translate to English",
     "Terjemah ke Indonesia": "Translate to Indonesian",
