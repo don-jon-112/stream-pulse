@@ -1,0 +1,362 @@
+[
+ {
+  "id": "k01",
+  "base": "Jahe Polos",
+  "rarity": "common",
+  "color": "jahe",
+  "c1": "#e8913c",
+  "c2": "#f6c27a",
+  "pattern": "plain"
+ },
+ {
+  "id": "k02",
+  "base": "Jahe Belang",
+  "rarity": "common",
+  "color": "jahe",
+  "c1": "#e8913c",
+  "c2": "#f6c27a",
+  "pattern": "belang"
+ },
+ {
+  "id": "k03",
+  "base": "Jahe Tuxedo",
+  "rarity": "common",
+  "color": "jahe",
+  "c1": "#e8913c",
+  "c2": "#f6c27a",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k04",
+  "base": "Jahe Calico",
+  "rarity": "common",
+  "color": "jahe",
+  "c1": "#e8913c",
+  "c2": "#f6c27a",
+  "pattern": "calico"
+ },
+ {
+  "id": "k05",
+  "base": "Abu Polos",
+  "rarity": "common",
+  "color": "abu",
+  "c1": "#8e93a3",
+  "c2": "#c5c9d6",
+  "pattern": "plain"
+ },
+ {
+  "id": "k06",
+  "base": "Abu Belang",
+  "rarity": "common",
+  "color": "abu",
+  "c1": "#8e93a3",
+  "c2": "#c5c9d6",
+  "pattern": "belang"
+ },
+ {
+  "id": "k07",
+  "base": "Abu Tuxedo",
+  "rarity": "common",
+  "color": "abu",
+  "c1": "#8e93a3",
+  "c2": "#c5c9d6",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k08",
+  "base": "Abu Calico",
+  "rarity": "common",
+  "color": "abu",
+  "c1": "#8e93a3",
+  "c2": "#c5c9d6",
+  "pattern": "calico"
+ },
+ {
+  "id": "k09",
+  "base": "Hitam Polos",
+  "rarity": "common",
+  "color": "hitam",
+  "c1": "#2b2a36",
+  "c2": "#55536a",
+  "pattern": "plain"
+ },
+ {
+  "id": "k10",
+  "base": "Hitam Belang",
+  "rarity": "common",
+  "color": "hitam",
+  "c1": "#2b2a36",
+  "c2": "#55536a",
+  "pattern": "belang"
+ },
+ {
+  "id": "k11",
+  "base": "Hitam Tuxedo",
+  "rarity": "common",
+  "color": "hitam",
+  "c1": "#2b2a36",
+  "c2": "#55536a",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k12",
+  "base": "Hitam Calico",
+  "rarity": "common",
+  "color": "hitam",
+  "c1": "#2b2a36",
+  "c2": "#55536a",
+  "pattern": "calico"
+ },
+ {
+  "id": "k13",
+  "base": "Putih Polos",
+  "rarity": "common",
+  "color": "putih",
+  "c1": "#f4f1ea",
+  "c2": "#d8d2c4",
+  "pattern": "plain"
+ },
+ {
+  "id": "k14",
+  "base": "Putih Belang",
+  "rarity": "common",
+  "color": "putih",
+  "c1": "#f4f1ea",
+  "c2": "#d8d2c4",
+  "pattern": "belang"
+ },
+ {
+  "id": "k15",
+  "base": "Putih Tuxedo",
+  "rarity": "common",
+  "color": "putih",
+  "c1": "#f4f1ea",
+  "c2": "#d8d2c4",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k16",
+  "base": "Putih Calico",
+  "rarity": "common",
+  "color": "putih",
+  "c1": "#f4f1ea",
+  "c2": "#d8d2c4",
+  "pattern": "calico"
+ },
+ {
+  "id": "k17",
+  "base": "Krem Polos",
+  "rarity": "common",
+  "color": "krem",
+  "c1": "#e9cf9f",
+  "c2": "#c99a5b",
+  "pattern": "plain"
+ },
+ {
+  "id": "k18",
+  "base": "Krem Belang",
+  "rarity": "common",
+  "color": "krem",
+  "c1": "#e9cf9f",
+  "c2": "#c99a5b",
+  "pattern": "belang"
+ },
+ {
+  "id": "k19",
+  "base": "Krem Tuxedo",
+  "rarity": "common",
+  "color": "krem",
+  "c1": "#e9cf9f",
+  "c2": "#c99a5b",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k20",
+  "base": "Krem Calico",
+  "rarity": "common",
+  "color": "krem",
+  "c1": "#e9cf9f",
+  "c2": "#c99a5b",
+  "pattern": "calico"
+ },
+ {
+  "id": "k21",
+  "base": "Coklat Siam",
+  "rarity": "rare",
+  "color": "coklat",
+  "c1": "#7a5232",
+  "c2": "#b88555",
+  "pattern": "siam"
+ },
+ {
+  "id": "k22",
+  "base": "Biru Polos",
+  "rarity": "rare",
+  "color": "biru",
+  "c1": "#7d8fa8",
+  "c2": "#b9c6d9",
+  "pattern": "plain"
+ },
+ {
+  "id": "k23",
+  "base": "Perak Belang",
+  "rarity": "rare",
+  "color": "perak",
+  "c1": "#c7ccd6",
+  "c2": "#8892a5",
+  "pattern": "belang"
+ },
+ {
+  "id": "k24",
+  "base": "Merah Belang",
+  "rarity": "rare",
+  "color": "merah",
+  "c1": "#c8562a",
+  "c2": "#f0a070",
+  "pattern": "belang"
+ },
+ {
+  "id": "k25",
+  "base": "Krem Siam",
+  "rarity": "rare",
+  "color": "krem",
+  "c1": "#e9cf9f",
+  "c2": "#c99a5b",
+  "pattern": "siam"
+ },
+ {
+  "id": "k26",
+  "base": "Abu Siam",
+  "rarity": "rare",
+  "color": "abu",
+  "c1": "#8e93a3",
+  "c2": "#c5c9d6",
+  "pattern": "siam"
+ },
+ {
+  "id": "k27",
+  "base": "Putih Calico",
+  "rarity": "rare",
+  "color": "putih",
+  "c1": "#f4f1ea",
+  "c2": "#d8d2c4",
+  "pattern": "calico"
+ },
+ {
+  "id": "k28",
+  "base": "Hitam Calico",
+  "rarity": "rare",
+  "color": "hitam",
+  "c1": "#2b2a36",
+  "c2": "#55536a",
+  "pattern": "calico"
+ },
+ {
+  "id": "k29",
+  "base": "Biru Tuxedo",
+  "rarity": "rare",
+  "color": "biru",
+  "c1": "#7d8fa8",
+  "c2": "#b9c6d9",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k30",
+  "base": "Merah Tuxedo",
+  "rarity": "rare",
+  "color": "merah",
+  "c1": "#c8562a",
+  "c2": "#f0a070",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k31",
+  "base": "Coklat Belang",
+  "rarity": "rare",
+  "color": "coklat",
+  "c1": "#7a5232",
+  "c2": "#b88555",
+  "pattern": "belang"
+ },
+ {
+  "id": "k32",
+  "base": "Perak Tuxedo",
+  "rarity": "rare",
+  "color": "perak",
+  "c1": "#c7ccd6",
+  "c2": "#8892a5",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k33",
+  "base": "Salju Kristal",
+  "rarity": "epic",
+  "color": "salju",
+  "c1": "#eef6ff",
+  "c2": "#b6d4ee",
+  "pattern": "siam"
+ },
+ {
+  "id": "k34",
+  "base": "Emas Harimau",
+  "rarity": "epic",
+  "color": "emas",
+  "c1": "#f2c14e",
+  "c2": "#fff0b0",
+  "pattern": "belang"
+ },
+ {
+  "id": "k35",
+  "base": "Ungu Ratu",
+  "rarity": "epic",
+  "color": "ungu",
+  "c1": "#9a6fd1",
+  "c2": "#d6bcf5",
+  "pattern": "plain"
+ },
+ {
+  "id": "k36",
+  "base": "Mint Pelangi",
+  "rarity": "epic",
+  "color": "mint",
+  "c1": "#79d6b5",
+  "c2": "#d2f5e8",
+  "pattern": "calico"
+ },
+ {
+  "id": "k37",
+  "base": "Malam Bangsawan",
+  "rarity": "epic",
+  "color": "malam",
+  "c1": "#1c1b3a",
+  "c2": "#5b57a8",
+  "pattern": "tuxedo"
+ },
+ {
+  "id": "k38",
+  "base": "Api Siam",
+  "rarity": "epic",
+  "color": "merah",
+  "c1": "#c8562a",
+  "c2": "#f0a070",
+  "pattern": "siam"
+ },
+ {
+  "id": "k39",
+  "base": "Raja Emas",
+  "rarity": "legendary",
+  "color": "emas",
+  "c1": "#f2c14e",
+  "c2": "#fff0b0",
+  "pattern": "plain"
+ },
+ {
+  "id": "k40",
+  "base": "Dewa Malam",
+  "rarity": "legendary",
+  "color": "malam",
+  "c1": "#1c1b3a",
+  "c2": "#5b57a8",
+  "pattern": "siam"
+ }
+]

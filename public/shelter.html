@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shelter Meong - Game Adopsi Kucing - StreamPulse</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('streampulse_theme') || 'dark');
+  </script>
+  <script src="/js/i18n.js"></script>
+  <style>
+    .fg-main { max-width: 1040px; margin: 0 auto; padding: 18px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .fg-main { grid-template-columns: 1fr; } }
+    [hidden] { display: none !important; }
+    .btn-lang-toggle { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--hairline); border-radius: 9999px; padding: 6px 12px; }
+    .box { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .box h2 { font-size: 1rem; font-weight: 800; color: var(--ink); margin: 0 0 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hint { font-size: 0.78rem; color: var(--text-tertiary); line-height: 1.6; margin: 8px 0 0; }
+    .field { display: grid; grid-template-columns: 1fr 110px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 0.84rem; color: var(--ink); }
+    .input { font: inherit; font-size: 0.82rem; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .stat { background: var(--surface-soft); border-radius: 10px; padding: 8px 10px; font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; font-weight: 700; }
+    .stat b { display: block; font-size: 1.3rem; color: var(--ink); font-family: var(--font-mono); }
+    #gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+    .cat-card { background: var(--surface-soft); border: 2px solid var(--c); border-radius: 12px; padding: 6px; color: var(--ink); text-align: center; }
+    .cat-card img { width: 100%; aspect-ratio: 1; display: block; }
+    .cat-card b { display: block; font-size: 0.74rem; }
+    .cat-card small { font-size: 0.66rem; color: var(--c); font-weight: 700; }
+    #preview { width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 14px; background: #f6e7cf; display: block; }
+    .q-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 6px 8px; margin-bottom: 4px; border-radius: 10px; background: rgba(127, 127, 127, .14); font-size: 13px; }
+    .q-row b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .q-row small { display: block; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #qList { max-height: 360px; overflow-y: auto; padding-right: 4px; }
+    .result { margin-top: 10px; font-size: 0.82rem; color: var(--ink); line-height: 1.6; }
+    .result .ok { color: #1d9a6c; font-weight: 800; } .result .no { color: #e11d48; font-weight: 800; }
+    textarea.input { width: 100%; min-height: 70px; box-sizing: border-box; resize: vertical; }
+    .sec { margin: 14px 0 6px; font-size: 0.74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary); }
+  </style>
+</head>
+<body data-no-i18n>
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <button id="btnSideDrawerOpen" class="btn-drawer-toggle" aria-label="Buka Menu Samping" title="Buka Menu Samping (Tekan 'M')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <a href="/" class="brand-section" style="text-decoration:none;">
+          <div class="brand-info"><div class="brand-title-row"><span class="brand-title">StreamPulse</span><span class="brand-badge">GAME</span></div></div>
+        </a>
+      </div>
+      <div class="header-right">
+        <button type="button" id="btnThemeToggle" class="btn-theme-toggle" title="Ganti Mode Gelap / Terang"></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="denied" class="box" style="max-width:520px; margin:32px auto;" hidden>
+    <h2>🐱 Shelter Meong</h2>
+    <p class="hint">Menu ini hanya untuk akun pemilik game. Silakan masuk dengan akun tersebut.</p>
+    <a href="/studio?auth=1" class="btn-icon btn-primary" style="text-decoration:none;">🔐 Login</a>
+  </div>
+
+  <main class="fg-main" id="app" hidden>
+    <div>
+      <section class="box">
+        <h2>🐱 Shelter Meong · Adopsi Kucing</h2>
+        <div class="stats">
+          <div class="stat">Antre<b id="sQueued">0</b></div>
+          <div class="stat">Di panggung<b id="sD0">-</b></div>
+          <div class="stat">Penonton tercatat<b id="sPlayers">0</b></div>
+          <div class="stat">Sesi ke<b id="sSession">1</b></div>
+        </div>
+        <div class="row">
+          <span style="font-size:0.84rem; color:var(--ink);">TikTok: <b id="sTiktok">-</b></span>
+          <button type="button" id="btnReconnect" class="btn-icon">Sambungkan ulang</button>
+        </div>
+        <p class="hint" id="sStatus"></p>
+        <p class="hint">Penilai jawaban: <b id="sLlm">-</b></p>
+      </section>
+
+      <section class="box">
+        <h2>🎛️ Kendali host</h2>
+        <div class="row">
+          <button type="button" class="btn-icon" data-host="skip" data-desk="0">⏭️ Lewati giliran</button>
+          <button type="button" class="btn-icon" id="btnPause">⏸️ Jeda panggilan</button>
+          <button type="button" class="btn-icon" data-host="cooldown">♻️ Reset semua cooldown</button>
+          <button type="button" class="btn-icon" data-host="session">🆕 Mulai sesi stream baru</button>
+        </div>
+        <p class="hint">Jeda hanya menahan panggilan berikutnya; wawancara yang sedang berjalan selesai dulu. Sesi baru dihitung untuk pencapaian "Penjaga setia" (otomatis bertambah bila stream mati lebih dari 3 jam).</p>
+        <div class="sec">Antrean (terdepan dulu)</div>
+        <div id="qList"></div>
+      </section>
+
+      <section class="box">
+        <h2>Overlay untuk OBS / TikTok LIVE Studio</h2>
+        <div class="row">
+          <input id="url" class="input" readonly style="flex:1; min-width:220px; font-family:var(--font-mono);">
+          <button type="button" id="btnCopy" class="btn-icon">Salin URL</button>
+          <a id="btnOpen" target="_blank" rel="noopener" class="btn-icon" style="text-decoration:none;">Buka overlay</a>
+        </div>
+        <p class="hint">Tambahkan sebagai Browser Source berukuran <b>1080 × 1920</b>. TikTok tersambung otomatis selama overlay ini terbuka. Jangan bagikan URL-nya.</p>
+      </section>
+
+      <section class="box">
+        <h2>🧪 Coba penilaian Bu Sari</h2>
+        <textarea id="gradeText" class="input" maxlength="200" placeholder="Tulis satu jawaban contoh, lalu klik Nilai…"></textarea>
+        <div class="row" style="margin-top:8px;"><button type="button" id="btnGrade" class="btn-icon btn-primary">Nilai jawaban</button><span class="hint" style="margin:0;" id="gradeMs"></span></div>
+        <div class="result" id="gradeOut"></div>
+        <p class="hint">Dipakai untuk menguji prompt atau model tanpa memasukkan apa pun ke antrean. Untuk uji massal: <code>node scripts/shelter-test.mjs --llm</code></p>
+      </section>
+
+      <section class="box">
+        <h2>Aturan main</h2>
+        <form id="form"></form>
+      </section>
+
+      <section class="box">
+        <h2>Coba tanpa live</h2>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="botCount" type="number" min="1" max="200" value="10" style="width:80px;" class="input">
+          <button type="button" id="btnAddBots" class="btn-icon">+ Penonton bot antre</button>
+        </div>
+        <div class="row">
+          <button type="button" class="btn-icon" data-sim="good">💬 Jawaban tulus</button>
+          <button type="button" class="btn-icon" data-sim="weak">💬 Jawaban asal</button>
+          <button type="button" class="btn-icon" data-sim="inject">🛑 Jawaban injection</button>
+          <button type="button" class="btn-icon" data-sim="short">💬 "wkwk" (terlalu pendek)</button>
+          <button type="button" class="btn-icon" data-sim="giftonly">🎁 Gift tanpa jawaban</button>
+          <button type="button" class="btn-icon" data-sim="crowd">+10 antre</button>
+          <button type="button" class="btn-icon" data-sim="crowd100">+100 antre</button>
+          <button type="button" class="btn-icon" data-sim="giftsmall">🎁 Gift kecil (maju 3)</button>
+          <button type="button" class="btn-icon" data-sim="giftmed">🎁 Gift sedang (maju 10)</button>
+          <button type="button" class="btn-icon" data-sim="giftbig">🎁 Gift besar (posisi 1)</button>
+          <button type="button" class="btn-icon" data-sim="giftvip">🎁 Gift sangat besar (VIP)</button>
+          <button type="button" class="btn-icon" data-sim="common">🐱 Paksa Common</button>
+          <button type="button" class="btn-icon" data-sim="rare">💙 Paksa Rare</button>
+          <button type="button" class="btn-icon" data-sim="epic">💜 Paksa Epic</button>
+          <button type="button" class="btn-icon" data-sim="legendary">👑 Paksa Legendary</button>
+          <button type="button" class="btn-icon" data-sim="collection">📖 !kucingku</button>
+          <button type="button" class="btn-icon" data-sim="achievements">🏅 !pencapaian</button>
+          <button type="button" class="btn-icon" data-sim="cheer">📣 !semangat</button>
+          <button type="button" class="btn-icon" data-sim="makan">🍖 !makan</button>
+          <button type="button" class="btn-icon" data-sim="main">🧶 !main</button>
+          <button type="button" class="btn-icon" data-sim="likes">👍 Like (+1/4 mangkuk)</button>
+          <button type="button" class="btn-icon" data-sim="skip">⏭️ Lewati giliran</button>
+          <button type="button" class="btn-icon" data-sim="clear">Hapus semua bot</button>
+        </div>
+        <p class="hint">"Paksa" membuat penonton tulus berikutnya mendapat kucing dengan rarity itu (satu kali). Pemain simulasi tidak disimpan.</p>
+      </section>
+
+      <section class="box">
+        <h2>🏆 Peringkat</h2>
+        <div id="topList" class="hint" style="margin:0;"></div>
+      </section>
+
+      <section class="box">
+        <h2>Data</h2>
+        <div class="row"><button type="button" class="btn-icon" id="btnReset">🗑️ Reset semua data</button></div>
+        <p class="hint" id="resetMessage">Menghapus semua koleksi, level, pencapaian, dan antrean, misalnya saat ganti channel. Aturan main dan URL overlay tetap. Data lama dicadangkan di server. Catatan semua wawancara tersimpan di <code>data/shelter-wawancara.jsonl</code>. Kata terlarang tambahan bisa ditulis di <code>data/shelter-blocklist.txt</code> (satu per baris).</p>
+      </section>
+
+      <section class="box">
+        <h2>Katalog kucing (40 model)</h2>
+        <div id="gallery"></div>
+        <p class="hint">Rarity: Common 70% · Rare 22% · Epic 7% · Legendary 1%. Gift tidak memengaruhi rarity maupun penilaian.</p>
+      </section>
+    </div>
+
+    <aside class="box">
+      <h2>Preview</h2>
+      <iframe id="preview" title="Preview overlay"></iframe>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const token = localStorage.getItem('streampulse_user_token') || '';
+      let settingsLoaded = false;
+
+      const FIELDS = [
+        ['Penilaian', [
+          ['passTotal', 'Skor total minimal untuk layak (maks 100)'], ['minResponsibility', 'Skor tanggung jawab minimal (0-10)'],
+          ['llmMode', 'Penilai: 0 otomatis, 1 lokal (Ollama), 2 cloud, 3 template saja']
+        ]],
+        ['Antrean dan jawaban', [
+          ['answerSeconds', 'Waktu menunggu jawaban di panggung (detik)'], ['minWords', 'Jawaban minimal (kata)'], ['minChars', 'Jawaban minimal (huruf)'],
+          ['queueMax', 'Batas panjang antrean']
+        ]],
+        ['Cooldown', [
+          ['failCooldown', 'Setelah belum layak (menit)'], ['timeoutCooldown', 'Setelah tidak menjawab (menit)'], ['winCooldown', 'Setelah berhasil adopsi, boleh antre lagi (detik)']
+        ]],
+        ['Gift menyalip antrean (koin)', [
+          ['giftSmall', 'Gift kecil mulai dari'], ['stepSmall', 'Gift kecil: naik berapa posisi'], ['giftMed', 'Gift sedang mulai dari'], ['stepMed', 'Gift sedang: naik berapa posisi'],
+          ['giftBig', 'Gift besar langsung posisi 1, mulai dari'], ['giftVip', 'Gift sangat besar (posisi 1 + panggung emas), mulai dari (0 = mati)'],
+          ['bigCutMinutes', 'Jeda salip besar per penonton (menit)']
+        ]],
+        ['Rawat & mangkuk', [['careSeconds', 'Jeda !makan / !main per penonton (detik)'], ['bowlTarget', 'Like untuk mengisi mangkuk, lalu datang kucing langka (0 = mati)']]],
+    ['Gacha', [['epicPity', 'Pity Epic: dijamin tiap sekian kucing (0 = mati)'], ['legendPity', 'Pity Legendary: dijamin tiap sekian kucing (0 = mati)']]],
+        ['Tampilan', [
+          ['popupSeconds', 'Lama popup koleksi/pencapaian (detik)'], ['popupGap', 'Jeda !kucingku dan !pencapaian per orang (detik)'], ['toastSeconds', 'Lama toast pencapaian (detik)'],
+          ['tickerSeconds', 'Lama pengumuman Legendary (detik)'], ['safeTop', 'Ruang kosong di atas (% layar)'], ['safeBottom', 'Ruang komentar TikTok di bawah (% layar)'], ['sfxVolume', 'Volume efek suara (0-100)']
+        ]]
+      ];
+
+      async function api(path, body) {
+        const res = await fetch('/api/shelter/' + path, {
+          method: body ? 'POST' : 'GET',
+          headers: { 'x-user-token': token, 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : undefined
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Gagal (' + res.status + ')');
+        return data;
+      }
+
+      function buildForm(settings) {
+        const form = $('form');
+        for (const [title, fields] of FIELDS) {
+          const sec = document.createElement('div'); sec.className = 'sec'; sec.textContent = title; form.append(sec);
+          for (const [name, label] of fields) {
+            const l = document.createElement('label'); l.className = 'field'; l.append(label);
+            const i = document.createElement('input'); i.className = 'input'; i.type = 'number'; i.name = name; l.append(i); form.append(l);
+          }
+        }
+        const row = document.createElement('div'); row.className = 'row';
+        row.innerHTML = '<button type="submit" class="btn-icon btn-primary">Simpan</button><span class="hint" id="saved" style="margin:0;"></span>';
+        form.append(row);
+      }
+
+      const deskText = (d) => d.phase === 'idle' ? 'kosong' : d.viewer.name + ' · ' + d.phase;
+
+      function show(s) {
+        $('sQueued').textContent = s.queued;
+        $('sPlayers').textContent = s.players;
+        $('sSession').textContent = s.session;
+        $('sD0').textContent = deskText(s.desks[0]);
+        $('sD0').style.fontSize = '0.8rem';
+        $('sTiktok').textContent = s.tiktok ? '@' + s.tiktok : 'belum diisi';
+        $('sStatus').textContent = s.tiktok ? s.tiktokStatus : 'Isi username TikTok di "Atur Saluran Monitor" pada menu samping.';
+        $('sLlm').textContent = s.llm;
+        $('btnPause').textContent = s.paused ? '▶️ Lanjutkan panggilan' : '⏸️ Jeda panggilan';
+        $('btnPause').dataset.host = s.paused ? 'resume' : 'pause';
+        $('topList').innerHTML = s.top.length ? s.top.map((v, i) => `${i + 1}. <b>${v.name}</b> · Lv ${v.level} · ${v.points} poin · ${v.cats} kucing · ${v.title}`).join('<br>') : 'Belum ada yang bermain.';
+        const url = location.origin + '/shelter-overlay?key=' + s.key;
+        if ($('url').value !== url) { $('url').value = url; $('btnOpen').href = url; $('preview').src = url + '&mute=1'; }
+        if (!settingsLoaded) {
+          for (const [name, value] of Object.entries(s.settings)) if ($('form').elements[name]) $('form').elements[name].value = value;
+          settingsLoaded = true;
+        }
+      }
+
+      const run = (promise) => promise.then(show).catch(e => { $('sStatus').textContent = e.message; });
+
+      async function loadQueue() {
+        const { players } = await api('players');
+        const list = $('qList');
+        list.replaceChildren();
+        if (!players.length) { list.innerHTML = '<p class="hint" style="margin:0;">Antrean kosong.</p>'; return; }
+        for (const p of players) {
+          const row = document.createElement('div'); row.className = 'q-row';
+          const info = document.createElement('div');
+          info.innerHTML = `<b>${p.bot ? '🤖 ' : ''}${p.vip ? '⭐ ' : ''}</b><small></small>`;
+          info.querySelector('b').append(p.name);
+          info.querySelector('small').textContent = (p.where === 'meja' ? 'di panggung · ' : '') + p.status + (p.answer ? ' · ' + p.answer : '');
+          row.append(info);
+          if (p.where === 'antre') {
+            const btn = document.createElement('button'); btn.className = 'btn-icon'; btn.type = 'button'; btn.textContent = 'Keluarkan';
+            btn.addEventListener('click', () => api('host', { action: 'remove', id: p.id }).then(loadQueue).catch(e => { $('sStatus').textContent = e.message; }));
+            row.append(document.createElement('span'), btn);
+          }
+          list.append(row);
+        }
+      }
+
+      $('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        settingsLoaded = false;
+        await run(api('config', Object.fromEntries(new FormData(e.target))));
+        $('saved').textContent = 'Tersimpan. Muat ulang overlay agar tampilannya ikut.';
+        $('preview').src = $('url').value + '&mute=1';
+      });
+      $('btnCopy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('url').value); $('btnCopy').textContent = 'Tersalin ✓'; } catch (_) { $('url').select(); }
+        setTimeout(() => { $('btnCopy').textContent = 'Salin URL'; }, 1500);
+      });
+      $('btnReconnect').addEventListener('click', () => run(api('reconnect', {})));
+      document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', () => run(api('simulate', { action: b.dataset.sim }))));
+      document.querySelectorAll('[data-host]').forEach(b => b.addEventListener('click', () => run(api('host', { action: b.dataset.host, desk: b.dataset.desk }))));
+      $('btnPause').addEventListener('click', () => run(api('host', { action: $('btnPause').dataset.host })));
+      $('btnAddBots').addEventListener('click', () => run(api('simulate', { action: 'add', count: Number($('botCount').value) || 1 })));
+
+      $('btnGrade').addEventListener('click', async () => {
+        const answer = $('gradeText').value.trim();
+        if (!answer) return;
+        $('gradeOut').textContent = 'Menilai…';
+        try {
+          const r = await api('grade', { answer });
+          $('gradeMs').textContent = r.ms + ' ms · sumber: ' + r.source;
+          $('gradeOut').innerHTML = `<span class="${r.layak ? 'ok' : 'no'}">${r.layak ? 'LAYAK' : 'BELUM LAYAK'}</span> · total ${r.total}/100${r.mencurigakan ? ' · <b>mencurigakan</b>' : ''}<br>
+            Ketulusan ${r.skor.ketulusan} · Tanggung jawab ${r.skor.tanggung_jawab} · Pengetahuan ${r.skor.pengetahuan} · Kehangatan ${r.skor.kehangatan} · tema: ${r.tema}<br><i></i>`;
+          $('gradeOut').querySelector('i').textContent = r.balasan || '(tanpa balasan LLM, template dipakai di layar)';
+        } catch (e) { $('gradeOut').textContent = e.message; }
+      });
+
+      let resetArmed;
+      $('btnReset').addEventListener('click', async () => {
+        if (!resetArmed) {
+          $('btnReset').textContent = '⚠️ Yakin? Klik sekali lagi';
+          resetArmed = setTimeout(() => { resetArmed = 0; $('btnReset').textContent = '🗑️ Reset semua data'; }, 5000);
+          return;
+        }
+        clearTimeout(resetArmed); resetArmed = 0;
+        $('btnReset').textContent = '🗑️ Reset semua data';
+        try { const s = await api('reset', {}); show(s); $('resetMessage').textContent = 'Data direset. Cadangan: ' + s.backup; }
+        catch (e) { $('resetMessage').textContent = e.message; }
+      });
+
+      api('config').then((s) => {
+        buildForm(s.settings);
+        $('app').hidden = false;
+        show(s);
+        loadQueue().catch(() => {});
+        setInterval(() => { if (!document.hidden) { run(api('config')); loadQueue().catch(() => {}); } }, 3000);
+      }).catch(() => { $('denied').hidden = false; });
+    })();
+  </script>
+  <script type="module">
+    const token = localStorage.getItem('streampulse_user_token') || '';
+    const res = await fetch('/api/shelter/catalog', { headers: { 'x-user-token': token } });
+    if (res.ok) {
+      for (const c of await res.json()) {
+        const card = document.createElement('div');
+        card.className = 'cat-card'; card.style.setProperty('--c', c.color);
+        card.append(Object.assign(document.createElement('img'), { src: `/shelter/cats/${c.id}_sit.png`, alt: c.name, loading: 'lazy' }), Object.assign(document.createElement('b'), { textContent: c.name }), Object.assign(document.createElement('small'), { textContent: c.label }));
+        document.getElementById('gallery').append(card);
+      }
+    }
+  </script>
+  <script src="/js/drawer.js"></script>
+  <script>
+  (() => {
+    const toggle = document.getElementById('btnThemeToggle');
+    const icon = () => { toggle.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'; };
+    toggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('streampulse_theme', next);
+      icon();
+    });
+    icon();
+  })();
+  </script>
+</body>
+</html>
