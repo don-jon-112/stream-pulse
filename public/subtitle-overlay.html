@@ -117,6 +117,34 @@
       100% { background-size: 0.16em 45%, 0.16em 100%, 0.16em 30%, 0.16em 70%, 0.16em 25%; }
     }
 
+    /* Berantakan: ukuran, huruf, warna, dan kemiringan tiap kata berbeda. Polanya dari urutan kata
+       (siklus 5 dan 7), jadi kata yang sudah muncul tidak berubah-ubah. Ukuran memakai font-size agar tidak bertumpuk. */
+    .theme-berantakan #subtitle { width: 46%; font-weight: 400; font-size: calc(clamp(30px, 3.6vw, 90px) * var(--scale)); line-height: 1.5; }
+    .theme-berantakan .w { display: inline-block; vertical-align: middle; line-height: 1.05; margin: 0 0.06em; -webkit-text-stroke: 0.12em #111; paint-order: stroke fill; color: var(--c); text-shadow: 0.06em 0.08em 0 rgba(0, 0, 0, 0.55); animation: scatter 0.28s cubic-bezier(0.2, 1.5, 0.4, 1); }
+    .theme-berantakan .w:nth-child(5n+1) { font-family: 'Anton', Impact, sans-serif; font-size: 1.75em; }
+    .theme-berantakan .w:nth-child(5n+2) { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.25em; color: #67e8f9; }
+    .theme-berantakan .w:nth-child(5n+3) { font-family: 'Bangers', cursive; font-size: 0.85em; color: #f9a8d4; }
+    .theme-berantakan .w:nth-child(5n+4) { font-family: 'Rubik Mono One', sans-serif; font-size: 0.7em; color: #bef264; }
+    .theme-berantakan .w:nth-child(5n) { font-family: 'Abril Fatface', serif; font-size: 1.4em; color: #fdba74; }
+    .theme-berantakan .w:nth-child(7n+1) { rotate: -7deg; translate: 0 0.1em; }
+    .theme-berantakan .w:nth-child(7n+2) { rotate: 5deg; translate: 0 -0.16em; }
+    .theme-berantakan .w:nth-child(7n+3) { rotate: -2deg; translate: 0 0.2em; }
+    .theme-berantakan .w:nth-child(7n+4) { rotate: 9deg; translate: 0 -0.05em; }
+    .theme-berantakan .w:nth-child(7n+5) { rotate: -10deg; translate: 0 -0.12em; }
+    .theme-berantakan .w:nth-child(7n+6) { rotate: 3deg; translate: 0 0.14em; }
+    .theme-berantakan .w:nth-child(7n) { rotate: -4deg; translate: 0 -0.2em; }
+    .theme-berantakan .w.now { color: var(--a); scale: 1.12; }
+    /* Mode per kata: digeser ke kiri-kanan supaya tumpukannya juga tidak lurus */
+    .theme-berantakan.stack-down .w:nth-child(odd), .theme-berantakan.stack-up .w:nth-child(odd) { margin-right: 1.4em; }
+    .theme-berantakan.stack-down .w:nth-child(even), .theme-berantakan.stack-up .w:nth-child(even) { margin-left: 1.4em; }
+    @keyframes scatter { from { transform: scale(2) rotate(25deg); opacity: 0; } }
+
+    /* Per kata: satu kata per baris; kata baru menyusul ke bawah atau menumpuk ke atas */
+    .stack-down #subtitle #text, .stack-up #subtitle #text { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.08em; vertical-align: top; }
+    .stack-up #subtitle #text { flex-direction: column-reverse; }
+    .align-center.stack-down #subtitle #text, .align-center.stack-up #subtitle #text { align-items: center; }
+    .theme-terminal.stack-down #text::before, .theme-terminal.stack-down #text::after, .theme-terminal.stack-up #text::before, .theme-terminal.stack-up #text::after { content: none; }
+
     /* Baris terjemahan: tampilan sama untuk semua tema supaya tetap terbaca; maksimal dua baris terakhir */
     #subtitle #trans { display: flex; flex-direction: column; justify-content: flex-end; max-height: 2.6em; overflow: hidden; margin-top: 0.35em; font-family: system-ui, sans-serif; font-weight: 800; font-size: calc(clamp(18px, 2.1vw, 52px) * var(--scale)); line-height: 1.3; letter-spacing: normal; text-transform: none; color: #fde68a; text-shadow: 0 0 0.12em #000, 0 0.06em 0.12em #000, 0 0 0.3em #000; }
     #subtitle #trans:empty { display: none; }
@@ -140,7 +168,7 @@
   const demo = params.has('demo');
   const themes = window.SUBTITLE_THEMES;
 
-  let style = { theme: 'cinema', size: 100, color: '#ffffff', accent: '#000000', position: 'bottom', offset: 0, align: 'left', lines: 2, hide: 5, uppercase: false, bg: 60 };
+  let style = { theme: 'cinema', size: 100, color: '#ffffff', accent: '#000000', position: 'bottom', offset: 0, align: 'left', lines: 2, stack: '', hide: 5, uppercase: false, bg: 60 };
   let hideTimer = null;
   let done = [];  // kata final yang belum lewat dari halaman
   let live = [];
@@ -181,12 +209,16 @@
   // Indeks kata pertama yang tidak muat di halaman, atau -1
   function overflowIndex() {
     const spans = text.children;
-    let line = 0, top = -Infinity;
+    // Mode per kata: satu baris = satu kata
+    if (style.stack) return spans.length > style.lines ? style.lines : -1;
+    let line = 0, middle = -Infinity;
     for (let i = 0; i < spans.length; i++) {
       const span = spans[i];
-      if (span.offsetTop > top + span.offsetHeight / 2) {
+      // Dibandingkan titik tengahnya, karena tinggi kata bisa berbeda-beda dalam satu baris
+      const center = span.offsetTop + span.offsetHeight / 2;
+      if (center > middle + span.offsetHeight / 2) {
         line++;
-        top = span.offsetTop;
+        middle = center;
       }
       if (i && (line > style.lines || (theme().words && i >= theme().words))) return i;
     }
@@ -247,7 +279,7 @@
     style = { ...style, ...next };
     if (!themes[style.theme]) style.theme = 'cinema';
     document.body.className = [`theme-${style.theme}`, `pos-${style.position}`, `align-${style.align}`,
-      style.uppercase ? 'upper' : '', demo ? 'demo' : ''].join(' ');
+      style.uppercase ? 'upper' : '', style.stack ? `stack-${style.stack}` : '', demo ? 'demo' : ''].join(' ');
     box.style.setProperty('--c', style.color);
     box.style.setProperty('--a', style.accent);
     box.style.setProperty('--fill', rgba(style.accent, style.bg / 100));

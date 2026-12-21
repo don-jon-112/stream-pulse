@@ -62,7 +62,8 @@
     button.addEventListener('click', () => {
       if (!style) return;
       const { color, accent, align, lines, bg, uppercase } = theme;
-      style = { ...style, theme: key, color, accent, align, lines, bg, uppercase };
+      // Mode per kata: jumlah baris berarti jumlah kata, jadi tidak ikut bawaan tema
+      style = { ...style, theme: key, color, accent, align, lines: style.stack ? style.lines : lines, bg, uppercase };
       sync();
       save();
     });
@@ -73,6 +74,10 @@
     if (!style) return;
     const key = input.dataset.style;
     style[key] = input.type === 'checkbox' ? input.checked : input.type === 'range' || key === 'lines' ? Number(input.value) : input.value;
+    if (key === 'stack') {
+      style.lines = style.stack ? Math.max(style.lines, 4) : Math.min(style.lines, 2);
+      sync();
+    }
     save();
   }));
 

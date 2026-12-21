@@ -9,6 +9,10 @@
   'use strict';
 
   const DICT = {
+    "Susunan kata": "Word layout",
+    "Mendatar (kalimat)": "Horizontal (sentence)",
+    "Per kata, ke bawah": "One word per line, downward",
+    "Per kata, ke atas": "One word per line, upward",
     "Geser teks (turun ↔ naik)": "Nudge text (down ↔ up)",
     "Gabung": "Combined",
     "Pisah": "Split",

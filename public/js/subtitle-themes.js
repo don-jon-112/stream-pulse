@@ -15,5 +15,6 @@ window.SUBTITLE_THEMES = {
   terminal: { name: 'Terminal',    color: '#4ade80', accent: '#02160c', align: 'left',   lines: 2, bg: 85,  uppercase: false, font: 'VT323' },
   glitch:   { name: 'Glitch',      color: '#ffffff', accent: '#ff2bd6', align: 'center', lines: 2, bg: 0,   uppercase: true,  font: 'Rubik:wght@900' },
   guntingan: { name: 'Guntingan',  color: '#111111', accent: '#e11d48', align: 'center', lines: 2, bg: 0,   uppercase: false, font: 'Abril+Fatface&family=Anton&family=Permanent+Marker' },
-  gelombang: { name: 'Gelombang',  color: '#ffffff', accent: '#22d3ee', align: 'center', lines: 2, bg: 80,  uppercase: false, font: 'Sora:wght@800' }
+  gelombang: { name: 'Gelombang',  color: '#ffffff', accent: '#22d3ee', align: 'center', lines: 2, bg: 80,  uppercase: false, font: 'Sora:wght@800' },
+  berantakan: { name: 'Berantakan', color: '#ffffff', accent: '#facc15', align: 'center', lines: 3, bg: 0,   uppercase: false, words: 8, font: 'Anton&family=Bangers&family=Caveat:wght@700&family=Abril+Fatface&family=Rubik+Mono+One' }
 };
