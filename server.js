@@ -136,16 +136,6 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-// Game memancing & Shelter Meong hanya untuk aplikasi mandiri (mancing-app, shelter-app). Berkasnya tetap
-// di public/ karena disalin sync.mjs, jadi diblokir di sini supaya tidak ikut tersaji oleh web.
-const GAME_ONLY_FILES = /^\/(fishing|shelter|models\/|audio\/sapa\/|js\/(fishing|shelter)-)/i;
-app.use((req, res, next) => {
-  let file;
-  try { file = path.posix.normalize(decodeURIComponent(req.path)); } catch { return next(); }
-  if (GAME_ONLY_FILES.test(file)) return res.status(404).end();
-  next();
-});
-
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: 3600000,
   etag: true,
