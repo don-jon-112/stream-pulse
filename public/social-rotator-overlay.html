@@ -572,6 +572,12 @@
       let activeItems = [];
       let isPaused = false;
       let audioCtx = null;
+      let canvasVolume = 1;
+      // Volume diatur dari Canvas (hanya pesan dari halaman induk di origin yang sama)
+      window.addEventListener('message', (e) => {
+        if (e.source !== window.parent || e.origin !== location.origin || e.data?.type !== 'sp-volume') return;
+        canvasVolume = Math.min(1, Math.max(0, Number(e.data.volume) || 0));
+      });
 
       const viewportEl = document.getElementById('viewport');
       const cardEl = document.getElementById('socialCard');
@@ -582,7 +588,7 @@
 
       // Web Audio API Synthesized Clean Chime
       function playRotateSound() {
-        if (!config.sound) return;
+        if (!config.sound || !canvasVolume) return;
         try {
           if (!audioCtx) {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -603,7 +609,10 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
 
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          const master = audioCtx.createGain();
+          master.gain.value = canvasVolume;
+          gain.connect(master);
+          master.connect(audioCtx.destination);
 
           osc.start(now);
           osc.stop(now + 0.26);

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>StreamPulse Canvas</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #stage iframe { position: absolute; border: 0; background: transparent; color-scheme: normal; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="/js/socket.io.min.js"></script>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const key = params.get('id') || '';
+  const preview = params.has('preview'); // pratinjau di editor: overlay sendiri dibisukan
+  const stage = document.getElementById('stage');
+  const frames = new Map();
+  let canvas = null;
+
+  const fit = () => {
+    if (!canvas) return;
+    stage.style.transform = `scale(${Math.min(innerWidth / canvas.width, innerHeight / canvas.height)})`;
+  };
+
+  // Hanya overlay StreamPulse (origin sama) yang bisa menerima perintah volume
+  const sendVolume = (frame, volume) => {
+    // Iframe kosong sudah memicu "load" sebelum URL-nya terpasang
+    if (frame.dataset.url && new URL(frame.dataset.url).origin === location.origin) {
+      frame.contentWindow?.postMessage({ type: 'sp-volume', volume: preview ? 0 : volume / 100 }, location.origin);
+    }
+  };
+
+  function render(next) {
+    canvas = next;
+    stage.style.width = `${canvas.width}px`;
+    stage.style.height = `${canvas.height}px`;
+    fit();
+
+    const wanted = new Set();
+    canvas.items.forEach((item, layer) => {
+      if (!item.visible) return; // disembunyikan = dilepas total agar tidak membebani
+      wanted.add(item.id);
+      let frame = frames.get(item.id);
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.allow = 'autoplay';
+        frame.setAttribute('allowtransparency', 'true');
+        frame.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups';
+        frame.addEventListener('load', () => sendVolume(frame, Number(frame.dataset.volume)));
+        frames.set(item.id, frame);
+        stage.append(frame); // urutan layer pakai z-index: memindahkan iframe akan memuatnya ulang
+      }
+      frame.title = item.name;
+      frame.dataset.volume = item.volume;
+      Object.assign(frame.style, {
+        left: `${item.x}px`, top: `${item.y}px`, width: `${item.w}px`, height: `${item.h}px`, zIndex: layer + 1
+      });
+      if (frame.dataset.url !== item.url) {
+        frame.dataset.url = item.url;
+        frame.src = item.url;
+      } else {
+        sendVolume(frame, item.volume);
+      }
+    });
+
+    for (const [id, frame] of frames) {
+      if (!wanted.has(id)) { frame.remove(); frames.delete(id); }
+    }
+  }
+
+  const load = () => fetch(`/api/canvas/view/${encodeURIComponent(key)}`)
+    .then(res => res.ok ? res.json() : null)
+    .then(data => data && render(data))
+    .catch(() => setTimeout(load, 5000));
+
+  const socket = io({ transports: ['websocket', 'polling'] });
+  socket.on('connect', () => { socket.emit('watch_canvas', key); load(); });
+  socket.on('canvas_update', render);
+  socket.on('canvas_reload', (id) => {
+    const frame = frames.get(id);
+    if (frame) frame.src = frame.dataset.url;
+  });
+  addEventListener('resize', fit);
+  load();
+})();
+</script>
+</body>
+</html>

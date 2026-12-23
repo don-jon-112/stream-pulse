@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Canvas Overlay - StreamPulse</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('streampulse_theme') || 'dark');
+    document.documentElement.setAttribute('data-gate', 'checking');
+  </script>
+  <style>
+    html[data-gate] body { visibility: hidden; }
+    [hidden] { display: none !important; }
+    body { overflow: auto; height: auto; }
+    .cv-main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+    .cv-box { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; }
+    .cv-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .cv-input { font: inherit; font-size: 0.82rem; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+    .cv-num { width: 76px; }
+    .cv-note { font-size: 0.78rem; color: var(--text-tertiary); margin: 8px 0 0; }
+    #stageWrap { display: flex; justify-content: center; }
+    #stage { position: relative; overflow: hidden; border: 1px solid var(--hairline); border-radius: 8px;
+      background: repeating-conic-gradient(#2a2c33 0 25%, #202228 0 50%) 0 0 / 24px 24px; }
+    #preview { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; color-scheme: normal; }
+    .cv-handle { position: absolute; border: 2px solid rgba(99,102,241,0.8); cursor: move; touch-action: none; box-sizing: border-box; }
+    .cv-handle.selected { border-color: #fbbf24; z-index: 100; }
+    .cv-handle.locked { cursor: default; border-style: dashed; }
+    .cv-handle span { position: absolute; left: 0; top: 0; max-width: 100%; overflow: hidden; white-space: nowrap; font-size: 11px; color: #fff; background: rgba(0,0,0,0.7); padding: 1px 5px; }
+    .cv-grip { position: absolute; right: -2px; bottom: -2px; width: 16px; height: 16px; background: #fbbf24; cursor: nwse-resize; }
+    .cv-item { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px; margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary); }
+    .cv-item.selected { border-color: #fbbf24; }
+    .cv-warn { color: #f59e0b; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <button id="btnSideDrawerOpen" class="btn-drawer-toggle" aria-label="Buka Menu Samping">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <a href="/" class="brand-section" style="text-decoration:none;">
+          <div class="brand-info"><div class="brand-title-row"><span class="brand-title">StreamPulse</span><span class="brand-badge">CANVAS</span></div></div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="cv-main">
+    <section class="cv-box">
+      <div class="cv-row">
+        <strong style="color:var(--ink);">URL untuk OBS</strong>
+        <input id="obsUrl" class="cv-input" readonly style="flex:1; min-width:220px; font-family:var(--font-mono);">
+        <button type="button" id="copyUrl" class="btn-icon">Salin</button>
+      </div>
+      <p class="cv-note">Pasang sebagai satu Browser Source dengan ukuran <strong id="sizeHint"></strong>, lalu centang "Control audio via OBS". Jangan bagikan URL ini.</p>
+      <div class="cv-row" style="margin-top:10px; font-size:0.8rem; color:var(--text-secondary);">
+        <label for="preset">Ukuran canvas</label>
+        <select id="preset" class="cv-input">
+          <option value="1920x1080">1920 × 1080 (landscape)</option>
+          <option value="1080x1920">1080 × 1920 (portrait)</option>
+          <option value="1280x720">1280 × 720</option>
+          <option value="custom">Isi sendiri</option>
+        </select>
+        <input id="width" class="cv-input cv-num" type="number" min="100" max="7680" aria-label="Lebar canvas">
+        <span>×</span>
+        <input id="height" class="cv-input cv-num" type="number" min="100" max="7680" aria-label="Tinggi canvas">
+        <span id="status" role="status" style="margin-left:auto; font-weight:700;"></span>
+      </div>
+    </section>
+
+    <section class="cv-box">
+      <form id="addForm" class="cv-row">
+        <input id="addName" class="cv-input" placeholder="Nama (opsional)" maxlength="40">
+        <input id="addUrl" class="cv-input" placeholder="https://... URL browser source" required style="flex:1; min-width:220px;">
+        <button type="submit" id="addButton" class="btn-icon btn-primary">Tambah</button>
+      </form>
+      <p class="cv-note">Geser kotak untuk memindahkan, tarik sudut kuning untuk mengubah ukuran. Pratinjau memuat halaman aslinya, jadi URL luar bisa bersuara di sini.</p>
+      <div id="stageWrap" style="margin-top:10px;">
+        <div id="stage"><iframe id="preview" title="Pratinjau canvas" allow="autoplay"></iframe></div>
+      </div>
+    </section>
+
+    <section class="cv-box">
+      <strong style="color:var(--ink);">Daftar URL</strong>
+      <p class="cv-note">Urutan teratas = layer paling depan.</p>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <script src="/js/socket.io.min.js"></script>
+  <script src="/js/drawer.js?v=fresh_218"></script>
+  <script src="/js/canvas.js"></script>
+</body>
+</html>

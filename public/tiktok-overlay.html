@@ -1084,8 +1084,14 @@
 
       // Audio Synthesizer (Zero-dependency Web Audio SFX)
       let audioCtx = null;
+      let canvasVolume = 1;
+      // Volume diatur dari Canvas (hanya pesan dari halaman induk di origin yang sama)
+      window.addEventListener('message', (e) => {
+        if (e.source !== window.parent || e.origin !== location.origin || e.data?.type !== 'sp-volume') return;
+        canvasVolume = Math.min(1, Math.max(0, Number(e.data.volume) || 0));
+      });
       function playTone(type) {
-        if (!config.sound) return;
+        if (!config.sound || !canvasVolume) return;
         try {
           if (!audioCtx) {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1097,7 +1103,10 @@
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          const master = audioCtx.createGain();
+          master.gain.value = canvasVolume;
+          gain.connect(master);
+          master.connect(audioCtx.destination);
 
           gain.gain.setValueAtTime(config.volume * 0.4, now);
 

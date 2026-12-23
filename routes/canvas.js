@@ -1,0 +1,168 @@
+// Canvas: banyak URL browser source digabung jadi satu overlay OBS.
+// Masih tertutup untuk umum: hanya akun di CANVAS_USERS yang boleh mengatur.
+import express from 'express';
+import crypto from 'crypto';
+import dns from 'dns/promises';
+import net from 'net';
+import { readJsonFile, writeJsonFile, CANVAS_FILE, USERS_FILE } from '../lib/db.js';
+import { getUserFromReq } from '../lib/security.js';
+
+const CANVAS_USERS = ['joo_nathan'];
+const MAX_ITEMS = 20;
+
+const privateNets = new net.BlockList();
+for (const [ip, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16]]) {
+  privateNets.addSubnet(ip, bits);
+}
+privateNets.addAddress('::', 'ipv6');
+privateNets.addAddress('::1', 'ipv6');
+privateNets.addSubnet('fc00::', 7, 'ipv6');
+privateNets.addSubnet('fe80::', 10, 'ipv6');
+
+const isLocalHost = (host) => {
+  const name = host.replace(/^\[|\]$/g, '').toLowerCase();
+  if (name === 'localhost' || name.endsWith('.localhost') || name.endsWith('.local')) return true;
+  const family = net.isIP(name);
+  return family ? privateNets.check(name, family === 6 ? 'ipv6' : 'ipv4') : false;
+};
+
+// Halaman StreamPulse sendiri selalu boleh (termasuk saat dijalankan di PC sendiri)
+function cleanUrl(value, ownHost) {
+  let url;
+  try { url = new URL(String(value || '').trim()); } catch (_) { return { error: 'URL tidak valid' }; }
+  if (url.host === ownHost && /^https?:$/.test(url.protocol)) return { url: url.href };
+  if (url.protocol !== 'https:') return { error: 'Hanya URL https:// yang bisa masuk canvas' };
+  if (isLocalHost(url.hostname)) return { error: 'URL localhost / jaringan lokal tidak didukung' };
+  if (url.href.length > 2000) return { error: 'URL terlalu panjang' };
+  return { url: url.href };
+}
+
+const num = (value, min, max, fallback) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+};
+
+function cleanItem(raw, ownHost) {
+  const { url, error } = cleanUrl(raw?.url, ownHost);
+  if (error) return null;
+  return {
+    id: /^[a-zA-Z0-9_-]{1,32}$/.test(raw.id) ? raw.id : crypto.randomBytes(6).toString('hex'),
+    name: String(raw.name || '').trim().slice(0, 40) || new URL(url).hostname,
+    url,
+    x: num(raw.x, -4000, 8000, 0),
+    y: num(raw.y, -4000, 8000, 0),
+    w: num(raw.w, 20, 8000, 600),
+    h: num(raw.h, 20, 8000, 400),
+    visible: raw.visible !== false,
+    locked: raw.locked === true,
+    volume: num(raw.volume, 0, 100, 100),
+    frame: ['ok', 'blocked', 'unknown'].includes(raw.frame) ? raw.frame : 'unknown'
+  };
+}
+
+// Cek header yang membuat sebuah halaman menolak dimuat di dalam iframe
+async function checkFrame(startUrl, ownOrigin) {
+  let url = new URL(startUrl);
+  if (url.origin === ownOrigin) return 'ok';
+  for (let hop = 0; hop < 5; hop++) {
+    if (url.protocol !== 'https:' || isLocalHost(url.hostname)) return 'unknown';
+    const addresses = await dns.lookup(url.hostname, { all: true });
+    if (addresses.some(a => privateNets.check(a.address, a.family === 6 ? 'ipv6' : 'ipv4'))) return 'unknown';
+    const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(6000) });
+    res.body?.cancel().catch(() => {});
+    const location = res.headers.get('location');
+    if (res.status >= 300 && res.status < 400 && location) {
+      url = new URL(location, url);
+      continue;
+    }
+    const ancestors = (res.headers.get('content-security-policy') || '')
+      .split(/[;,]/).map(d => d.trim().split(/\s+/)).find(d => d[0].toLowerCase() === 'frame-ancestors');
+    // frame-ancestors mengalahkan X-Frame-Options
+    if (ancestors) return ancestors.slice(1).some(s => s === '*' || s === 'https:' || s === ownOrigin) ? 'ok' : 'blocked';
+    if (res.headers.get('x-frame-options')) return 'blocked';
+    return res.ok ? 'ok' : 'unknown';
+  }
+  return 'unknown';
+}
+
+export function createCanvasRouter(io) {
+  const router = express.Router();
+
+  const loadCanvas = (username) => {
+    const all = readJsonFile(CANVAS_FILE, {});
+    if (!all[username]) {
+      all[username] = { key: crypto.randomBytes(16).toString('hex'), width: 1920, height: 1080, items: [] };
+      writeJsonFile(CANVAS_FILE, all);
+    }
+    return all[username];
+  };
+
+  const saveCanvas = (username, canvas) => {
+    const all = readJsonFile(CANVAS_FILE, {});
+    all[username] = canvas;
+    writeJsonFile(CANVAS_FILE, all);
+    io.to(`canvas:${canvas.key}`).emit('canvas_update', canvas);
+  };
+
+  const requireCanvasUser = (req, res, next) => {
+    const user = getUserFromReq(req, readJsonFile(USERS_FILE, {}));
+    if (!user) return res.status(401).json({ error: 'Login diperlukan' });
+    if (!CANVAS_USERS.includes(user.username)) return res.status(403).json({ error: 'Fitur Canvas belum dibuka untuk umum' });
+    req.username = user.username;
+    next();
+  };
+
+  const ownHost = (req) => req.get('host');
+
+  // Publik: dibaca browser source OBS lewat kunci acak
+  router.get('/canvas/view/:key', (req, res) => {
+    const canvas = Object.values(readJsonFile(CANVAS_FILE, {})).find(c => c.key === req.params.key);
+    if (!canvas) return res.status(404).json({ error: 'Canvas tidak ditemukan' });
+    res.json(canvas);
+  });
+
+  router.get('/canvas', requireCanvasUser, (req, res) => res.json(loadCanvas(req.username)));
+
+  router.put('/canvas', requireCanvasUser, (req, res) => {
+    const current = loadCanvas(req.username);
+    const items = Array.isArray(req.body?.items) ? req.body.items : [];
+    if (items.length > MAX_ITEMS) return res.status(400).json({ error: `Maksimal ${MAX_ITEMS} URL` });
+    const cleaned = items.map(item => cleanItem(item, ownHost(req)));
+    if (cleaned.includes(null)) return res.status(400).json({ error: 'Ada URL yang tidak didukung' });
+    const canvas = {
+      key: current.key,
+      width: num(req.body.width, 100, 7680, current.width),
+      height: num(req.body.height, 100, 7680, current.height),
+      items: cleaned
+    };
+    saveCanvas(req.username, canvas);
+    res.json(canvas);
+  });
+
+  // Perubahan kecil dari dock, supaya tidak menimpa susunan yang sedang diedit di web
+  router.post('/canvas/item/:id', requireCanvasUser, (req, res) => {
+    const canvas = loadCanvas(req.username);
+    const item = canvas.items.find(i => i.id === req.params.id);
+    if (!item) return res.status(404).json({ error: 'Item tidak ditemukan' });
+    if (typeof req.body?.visible === 'boolean') item.visible = req.body.visible;
+    if (req.body?.volume !== undefined) item.volume = num(req.body.volume, 0, 100, item.volume);
+    saveCanvas(req.username, canvas);
+    res.json(canvas);
+  });
+
+  router.post('/canvas/reload/:id', requireCanvasUser, (req, res) => {
+    io.to(`canvas:${loadCanvas(req.username).key}`).emit('canvas_reload', req.params.id);
+    res.json({ success: true });
+  });
+
+  router.post('/canvas/check', requireCanvasUser, async (req, res) => {
+    const { url, error } = cleanUrl(req.body?.url, ownHost(req));
+    if (error) return res.status(400).json({ error });
+    const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
+    const ownOrigin = `${secure ? 'https' : 'http'}://${ownHost(req)}`;
+    const frame = await checkFrame(url, ownOrigin).catch(() => 'unknown');
+    res.json({ url, frame });
+  });
+
+  return router;
+}

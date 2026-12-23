@@ -136,6 +136,20 @@
             <span class="drawer-nav-desc">Ucapan Anda jadi subtitle di OBS</span>
           </div>
         </a>
+
+        <!-- Fitur tertutup: hanya muncul untuk akun yang diizinkan (server tetap memeriksa) -->
+        <a href="/canvas" class="drawer-nav-item" id="drawerCanvasItem" style="display:none">
+          <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M7 7h6v5H7zM12 14h5v3h-5z" />
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Canvas Overlay</span>
+            <span class="drawer-nav-desc">Banyak browser source jadi satu URL</span>
+          </div>
+        </a>
       </div>
 
       <!-- Section: Widget TikTok LIVE -->
@@ -517,7 +531,9 @@
   }
 
   // Menu yang khusus akun login: tersembunyi untuk tamu dan token yang sudah tidak berlaku
-  function setMemberMenu(visible) {
+  function setMemberMenu(visible, username) {
+    const canvas = document.getElementById('drawerCanvasItem');
+    if (canvas) canvas.style.display = username === 'joo_nathan' ? '' : 'none';
     const item = document.getElementById('drawerSubtitleItem');
     if (item) item.style.display = visible ? '' : 'none';
   }
@@ -550,7 +566,7 @@
           });
           if (res.ok) {
             const u = await res.json();
-            setMemberMenu(true);
+            setMemberMenu(true, u.username);
             if (drawerUserHero) drawerUserHero.href = '/studio';
             if (drawerUserName) drawerUserName.textContent = u.username || 'Streamer Terdaftar';
             if (drawerLogoutLabel && u.username) {

@@ -171,6 +171,8 @@
       gap: 6px;
     }
 
+    .dock-btn-icon[hidden] { display: none; }
+
     .dock-btn-icon {
       background: #fafafa;
       border: 1px solid var(--border-subtle);
@@ -1181,6 +1183,8 @@
           <span class="dock-wakelock-dot"></span>
         </button>
 
+        <button class="dock-btn-icon" id="btn-dock-canvas" title="Canvas Overlay" hidden>🧩</button>
+
         <!-- Chat Spotlight Settings Modal -->
         <button class="dock-btn-icon" id="btn-dock-spotlight-modal" title="⭐ Pengaturan Chat Spotlight (Pin Komentar ke OBS)">
           ⭐
@@ -1362,6 +1366,20 @@
     </div>
   </div>
 
+  <!-- MODAL: CANVAS OVERLAY -->
+  <div id="dock-canvas-modal" class="dock-modal-backdrop" style="display: none;">
+    <div class="dock-modal-content" style="max-width: 420px;">
+      <div class="dock-modal-header">
+        <div class="dock-modal-title"><span style="font-size: 1.1rem;">🧩</span><span>Canvas Overlay</span></div>
+        <button type="button" class="dock-modal-close" id="btn-close-canvas-modal">&times;</button>
+      </div>
+      <div class="dock-modal-body">
+        <div id="dock-canvas-list"></div>
+        <div id="dock-canvas-note" style="font-size: 0.72rem; color: var(--text-muted);"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: DOCK CHAT SPOTLIGHT / PIN KOMENTAR SETTINGS -->
   <div id="dock-spotlight-modal" class="dock-modal-backdrop" style="display: none;">
     <div class="dock-modal-content" style="max-width: 420px;">
@@ -1459,6 +1477,7 @@
   <script src="/js/wakelock.js?v=fresh_9"></script>
   <script src="/js/socket.io.min.js"></script>
   <script src="/js/dock.js?v=fresh_6"></script>
+  <script src="/js/dock-canvas.js"></script>
   <script src="/js/drawer.js?v=fresh_218"></script>
 </body>
 </html>

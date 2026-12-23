@@ -48,6 +48,7 @@ import { fileURLToPath } from 'url';
 import compression from 'compression';
 
 import { getOwnerChannels } from './lib/overlayChannels.js';
+import { createCanvasRouter } from './routes/canvas.js';
 import { initDefaultDataFiles, readJsonFile, writeJsonFile, USERS_FILE, OVERLAYS_FILE } from './lib/db.js';
 import * as dbModule from './lib/db.js';
 import { checkAdminAuth } from './lib/adminAuth.js';
@@ -223,6 +224,10 @@ io.on('connection', (socket) => {
   // Update setting overlay hanya dikirim ke overlay yang memakai ID itu, bukan ke semua orang
   socket.on('watch_overlay', (id) => {
     if (typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id)) socket.join(`overlay:${id}`);
+  });
+
+  socket.on('watch_canvas', (key) => {
+    if (typeof key === 'string' && /^[a-f0-9]{32}$/.test(key)) socket.join(`canvas:${key}`);
   });
 
   socket.on('get_spotlight', (callback) => {
@@ -499,6 +504,14 @@ app.get(['/admin', '/features-admin', '/admin-features'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
+app.get('/canvas', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'canvas.html'));
+});
+
+app.get('/canvas-overlay', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'canvas-overlay.html'));
+});
+
 app.get('/subtitle', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'subtitle.html'));
 });
@@ -621,6 +634,7 @@ app.use('/api', feedbackRouter);
 app.use('/api', socialRotatorRouter);
 app.use('/api', overlaysRouter);
 app.use('/api', themesRouter);
+app.use('/api', createCanvasRouter(io));
 app.use(createAuthRouter(streamManager));
 
 // Start HTTP Server
