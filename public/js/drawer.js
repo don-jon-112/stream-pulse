@@ -137,6 +137,18 @@
           </div>
         </a>
 
+        <a href="/gabungan" class="drawer-nav-item" id="drawerLayoutItem" style="display:none">
+          <div class="drawer-icon-wrap" style="color:#6366f1; background:rgba(99,102,241,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z" />
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Overlay Gabungan</span>
+            <span class="drawer-nav-desc">Widget StreamPulse dalam satu halaman</span>
+          </div>
+        </a>
+
         <!-- Fitur tertutup: hanya muncul untuk akun yang diizinkan (server tetap memeriksa) -->
         <a href="/canvas" class="drawer-nav-item" id="drawerCanvasItem" style="display:none">
           <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.14);">
@@ -534,6 +546,8 @@
   function setMemberMenu(visible, username) {
     const canvas = document.getElementById('drawerCanvasItem');
     if (canvas) canvas.style.display = username === 'joo_nathan' ? '' : 'none';
+    const layout = document.getElementById('drawerLayoutItem');
+    if (layout) layout.style.display = username === 'joo_nathan' ? '' : 'none';
     const item = document.getElementById('drawerSubtitleItem');
     if (item) item.style.display = visible ? '' : 'none';
   }
