@@ -23,6 +23,7 @@ function clean(input = {}, old = {}) {
     width: int(input.width, 50, 1920, old.width || 800),
     height: int(input.height, 50, 1920, old.height || 300),
     duration: int(input.duration, 1, 120, old.duration || 8),
+    volume: int(input.volume, 0, 100, old.volume ?? 100),
     minValue: int(input.minValue, 0, 1000000000, old.minValue || 0),
     triggers,
     html: text(input.html, old.html || '', MAX_CODE),

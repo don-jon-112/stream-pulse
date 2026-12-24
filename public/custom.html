@@ -71,6 +71,7 @@
           <label>Tinggi <input id="height" class="co-input co-num" type="number" min="50" max="1920"></label>
           <label>Tampil (detik) <input id="duration" class="co-input co-num" type="number" min="1" max="120"></label>
           <label>Minimal nilai <input id="minValue" class="co-input co-num" type="number" min="0"></label>
+          <label>Volume <input id="volume" type="range" min="0" max="100" step="5" oninput="volumeText.textContent = this.value + '%'"> <span id="volumeText">100%</span></label>
         </div>
         <p style="margin:8px 0 0;">"Minimal nilai" berlaku untuk raid (penonton), bits, resub (bulan), gift sub massal, redeem (harga), gift TikTok (diamond), dan like.</p>
       </div>
@@ -113,12 +114,12 @@
     const token = localStorage.getItem('streampulse_user_token') || '';
     const PLATFORM = { twitch: 'Twitch', youtube: 'YouTube', tiktok: 'TikTok' };
     const STARTER = {
-      name: 'Alert baru', width: 800, height: 300, duration: 8, minValue: 0, triggers: ['twitch:raid', 'twitch:cheer'],
+      name: 'Alert baru', width: 800, height: 300, duration: 8, volume: 100, minValue: 0, triggers: ['twitch:raid', 'twitch:cheer'],
       html: '<div class="alert">\n  <img src="{avatar}" alt="">\n  <h1>{name}</h1>\n  <p>{detail}</p>\n</div>',
       css: '.alert { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;\n  color: #fff; font-family: system-ui, sans-serif; text-shadow: 0 2px 8px #000; animation: masuk .4s ease-out; }\n.alert img { width: 96px; height: 96px; border-radius: 50%; }\n.alert h1 { margin: 8px 0 0; font-size: 48px; }\n.alert p { margin: 4px 0; font-size: 26px; }\n@keyframes masuk { from { transform: scale(.6); opacity: 0; } }',
       js: '// Contoh:\n// if (data.bits >= 1000) root.querySelector("h1").style.color = "gold";'
     };
-    const FIELDS = ['name', 'width', 'height', 'duration', 'minValue', 'html', 'css', 'js'];
+    const FIELDS = ['name', 'width', 'height', 'duration', 'volume', 'minValue', 'html', 'css', 'js'];
     let overlays = [];
     let current = null;
     let runtime = null;
@@ -205,7 +206,7 @@
       Object.assign($('previewInner').style, { width: `${width}px`, height: `${height}px`, transform: `scale(${scale})` });
       runtime ||= createRuntime($('previewInner'));
       // Dimuat ulang hanya kalau kodenya berubah, supaya antrean tes tidak hilang
-      const signature = JSON.stringify([data.html, data.css, data.js, data.duration, data.triggers.includes('always')]);
+      const signature = JSON.stringify([data.html, data.css, data.js, data.duration, data.volume, data.triggers.includes('always')]);
       if (signature !== preview.last) runtime.load({ ...data, duration: Number(data.duration) || 8 });
       preview.last = signature;
     }
@@ -213,7 +214,8 @@
     function edit(overlay) {
       current = overlay;
       dirty = false;
-      for (const id of FIELDS) $(id).value = overlay[id];
+      for (const id of FIELDS) $(id).value = overlay[id] ?? 100; // overlay lama belum punya volume
+      $('volumeText').textContent = `${$('volume').value}%`;
       $('always').checked = overlay.triggers.includes('always');
       for (const box of $('triggers').querySelectorAll('input')) box.checked = overlay.triggers.includes(box.value);
       $('listView').hidden = true;

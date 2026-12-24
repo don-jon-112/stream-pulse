@@ -11,7 +11,21 @@ const DOCUMENT = `<!DOCTYPE html><meta charset="UTF-8">
 
   const escape = (value) => String(value).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
   const fill = (template, data) => template.replace(/\\{(\\w+)\\}/g, (all, key) => Object.hasOwn(data, key) ? escape(data[key]) : '');
-  const setVolume = () => root.querySelectorAll('audio,video').forEach((m) => { m.volume = volume; });
+  // Volume akhir = volume yang diminta kode × pengaturan overlay × volume dari Canvas.
+  // Dipasang di prototype supaya suara yang dibuat lewat new Audio() atau cloneNode ikut kena.
+  const media = HTMLMediaElement.prototype;
+  const native = Object.getOwnPropertyDescriptor(media, 'volume');
+  const requested = new WeakMap();
+  const master = () => volume * (config?.volume ?? 100) / 100;
+  const apply = (m) => native.set.call(m, (requested.get(m) ?? 1) * master());
+  Object.defineProperty(media, 'volume', {
+    configurable: true,
+    get() { return requested.get(this) ?? 1; },
+    set(value) { requested.set(this, Math.min(1, Math.max(0, Number(value) || 0))); apply(this); }
+  });
+  const play = media.play;
+  media.play = function () { apply(this); return play.call(this); };
+  const setVolume = () => root.querySelectorAll('audio,video').forEach(apply);
 
   function render(data) {
     root.innerHTML = fill(config.html, data);
@@ -71,7 +85,7 @@ export function createRuntime(container) {
   return {
     load(overlay) {
       config = {
-        html: overlay.html, css: overlay.css, js: overlay.js, duration: overlay.duration,
+        html: overlay.html, css: overlay.css, js: overlay.js, duration: overlay.duration, volume: Number(overlay.volume ?? 100),
         persistent: overlay.triggers.includes('always')
       };
       if (ready) send({ type: 'sp-init', config });
