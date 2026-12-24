@@ -167,7 +167,7 @@
   function itemCard(item, index) {
     const own = new URL(item.url).origin === location.origin;
     const numberField = (label, key) => el('label', {}, `${label} `, el('input', {
-      className: 'cv-input cv-num', type: 'number', value: item[key],
+      className: 'cv-input cv-num', type: 'number', value: item[key], disabled: item.locked,
       onchange: (e) => { item[key] = Math.round(Number(e.target.value) || 0); change(false); }
     }));
     const move = (step) => {
@@ -182,17 +182,21 @@
     front.disabled = index === canvas.items.length - 1;
     back.disabled = index === 0;
 
+    // Terkunci: ukuran, posisi, dan hapus dimatikan supaya tidak berubah tak sengaja
+    const full = button('⛶ Penuh', () => { Object.assign(item, { x: 0, y: 0, w: canvas.width, h: canvas.height }); change(); }, 'Penuhi canvas');
+    const remove = button('🗑 Hapus', () => {
+      if (!confirm(`Hapus "${item.name}" dari canvas?`)) return;
+      canvas.items.splice(index, 1);
+      change();
+    });
+    full.disabled = remove.disabled = item.locked;
+
     const head = el('div', { className: 'cv-row' }, name,
       button(item.visible ? '👁 Tampil' : '🚫 Sembunyi', () => { item.visible = !item.visible; change(); }),
       button(item.locked ? '🔒 Terkunci' : '🔓 Bebas', () => { item.locked = !item.locked; change(); }),
       front, back,
       button('↻ Muat ulang', () => api(`/api/canvas/reload/${item.id}`, 'POST').catch(e => status(e.message))),
-      button('⛶ Penuh', () => { Object.assign(item, { x: 0, y: 0, w: canvas.width, h: canvas.height }); change(); }, 'Penuhi canvas'),
-      button('🗑 Hapus', () => {
-        if (!confirm(`Hapus "${item.name}" dari canvas?`)) return;
-        canvas.items.splice(index, 1);
-        change();
-      }));
+      full, remove);
 
     const url = el('input', {
       className: 'cv-input', value: item.url, ariaLabel: 'URL', style: 'width:100%; margin-top:8px; font-family:var(--font-mono);',
