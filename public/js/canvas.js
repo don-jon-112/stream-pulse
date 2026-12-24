@@ -9,6 +9,8 @@
   let dirty = false;
   let dragging = false;
   let scale = 1;
+  const mode = new URLSearchParams(location.search).get('mode') === 'vertical' ? 'vertical' : 'horizontal';
+  const query = `?mode=${mode}`;
 
   const el = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -33,7 +35,7 @@
     clearTimeout(saveTimer);
     try {
       dirty = false;
-      await api('/api/canvas', 'PUT', canvas);
+      await api(`/api/canvas${query}`, 'PUT', canvas);
       status('Tersimpan');
     } catch (error) {
       dirty = true;
@@ -195,7 +197,7 @@
       button(item.visible ? '👁 Tampil' : '🚫 Sembunyi', () => { item.visible = !item.visible; change(); }),
       button(item.locked ? '🔒 Terkunci' : '🔓 Bebas', () => { item.locked = !item.locked; change(); }),
       front, back,
-      button('↻ Muat ulang', () => api(`/api/canvas/reload/${item.id}`, 'POST').catch(e => status(e.message))),
+      button('↻ Muat ulang', () => api(`/api/canvas/reload/${item.id}${query}`, 'POST').catch(e => status(e.message))),
       full, remove);
 
     const url = el('input', {
@@ -307,10 +309,22 @@
   addEventListener('resize', () => canvas && drawStage());
   addEventListener('beforeunload', (e) => { if (dirty) { save(); e.preventDefault(); } });
 
+  // Pindah canvas: simpan dulu perubahan yang tertunda, baru muat halaman canvas satunya
+  for (const tab of document.querySelectorAll('#tabs a')) {
+    const active = tab.dataset.mode === mode;
+    tab.classList.toggle('btn-primary', active);
+    if (active) tab.setAttribute('aria-current', 'page');
+    tab.onclick = async (event) => {
+      event.preventDefault();
+      if (dirty) await save();
+      if (!dirty) location.href = tab.href;
+    };
+  }
+
   async function start() {
     if (!token) return location.replace('/studio?auth=1');
     try {
-      canvas = await api('/api/canvas');
+      canvas = await api(`/api/canvas${query}`);
     } catch (error) {
       if (error.status === 401) return location.replace('/studio?auth=1');
       if (error.status === 403) return location.replace('/');

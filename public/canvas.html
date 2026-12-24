@@ -34,6 +34,8 @@
     .cv-guide { position: absolute; z-index: 101; background: #22d3ee; pointer-events: none; }
     .cv-guide-x { top: 0; bottom: 0; width: 1px; }
     .cv-guide-y { left: 0; right: 0; height: 1px; }
+    #tabs a { text-decoration: none; }
+    #tabs a[aria-current] { background: #6366f1; border-color: #6366f1; color: #fff; }
     .cv-item :disabled { opacity: 0.4; cursor: not-allowed; }
     .cv-item { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px; margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary); }
     .cv-item.selected { border-color: #fbbf24; }
@@ -55,6 +57,11 @@
   </header>
 
   <main class="cv-main">
+    <nav id="tabs" class="cv-row" aria-label="Pilih canvas">
+      <a class="btn-icon" data-mode="horizontal" href="/canvas">▭ Horizontal</a>
+      <a class="btn-icon" data-mode="vertical" href="/canvas?mode=vertical">▯ Vertikal</a>
+    </nav>
+
     <section class="cv-box">
       <div class="cv-row">
         <strong style="color:var(--ink);">URL untuk OBS</strong>

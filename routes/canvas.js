@@ -118,18 +118,27 @@ function presetsFor(username, spotlight) {
 export function createCanvasRouter(io, spotlight) {
   const router = express.Router();
 
-  const loadCanvas = (username) => {
+  // Dua canvas per akun: horizontal (entri utama) dan vertikal (di dalamnya), masing-masing punya URL sendiri
+  const modeOf = (req) => req.query.mode === 'vertical' ? 'vertical' : 'horizontal';
+  const bare = ({ vertical, ...canvas }) => canvas; // kunci canvas satunya tidak ikut terkirim
+  const blank = (width, height) => ({ key: crypto.randomBytes(16).toString('hex'), width, height, items: [] });
+
+  const loadCanvas = (username, mode) => {
     const all = readJsonFile(CANVAS_FILE, {});
-    if (!all[username]) {
-      all[username] = { key: crypto.randomBytes(16).toString('hex'), width: 1920, height: 1080, items: [] };
+    let entry = all[username];
+    if (!entry?.vertical) {
+      entry = all[username] = { ...(entry || blank(1920, 1080)), vertical: blank(1080, 1920) };
       writeJsonFile(CANVAS_FILE, all);
     }
-    return all[username];
+    return mode === 'vertical' ? entry.vertical : bare(entry);
   };
 
-  const saveCanvas = (username, canvas) => {
+  const saveCanvas = (username, mode, canvas) => {
+    loadCanvas(username, mode);
     const all = readJsonFile(CANVAS_FILE, {});
-    all[username] = canvas;
+    all[username] = mode === 'vertical'
+      ? { ...all[username], vertical: canvas }
+      : { ...canvas, vertical: all[username].vertical };
     writeJsonFile(CANVAS_FILE, all);
     io.to(`canvas:${canvas.key}`).emit('canvas_update', canvas);
   };
@@ -146,17 +155,19 @@ export function createCanvasRouter(io, spotlight) {
 
   // Publik: dibaca browser source OBS lewat kunci acak
   router.get('/canvas/view/:key', (req, res) => {
-    const canvas = Object.values(readJsonFile(CANVAS_FILE, {})).find(c => c.key === req.params.key);
+    const canvas = Object.values(readJsonFile(CANVAS_FILE, {}))
+      .flatMap(entry => [bare(entry), entry.vertical])
+      .find(c => c?.key === req.params.key);
     if (!canvas) return res.status(404).json({ error: 'Canvas tidak ditemukan' });
     res.json(canvas);
   });
 
   router.get('/canvas/presets', requireCanvasUser, (req, res) => res.json(presetsFor(req.username, spotlight)));
 
-  router.get('/canvas', requireCanvasUser, (req, res) => res.json(loadCanvas(req.username)));
+  router.get('/canvas', requireCanvasUser, (req, res) => res.json(loadCanvas(req.username, modeOf(req))));
 
   router.put('/canvas', requireCanvasUser, (req, res) => {
-    const current = loadCanvas(req.username);
+    const current = loadCanvas(req.username, modeOf(req));
     const items = Array.isArray(req.body?.items) ? req.body.items : [];
     if (items.length > MAX_ITEMS) return res.status(400).json({ error: `Maksimal ${MAX_ITEMS} URL` });
     const cleaned = items.map(item => cleanItem(item, ownHost(req)));
@@ -167,23 +178,23 @@ export function createCanvasRouter(io, spotlight) {
       height: num(req.body.height, 100, 7680, current.height),
       items: cleaned
     };
-    saveCanvas(req.username, canvas);
+    saveCanvas(req.username, modeOf(req), canvas);
     res.json(canvas);
   });
 
   // Perubahan kecil dari dock, supaya tidak menimpa susunan yang sedang diedit di web
   router.post('/canvas/item/:id', requireCanvasUser, (req, res) => {
-    const canvas = loadCanvas(req.username);
+    const canvas = loadCanvas(req.username, modeOf(req));
     const item = canvas.items.find(i => i.id === req.params.id);
     if (!item) return res.status(404).json({ error: 'Item tidak ditemukan' });
     if (typeof req.body?.visible === 'boolean') item.visible = req.body.visible;
     if (req.body?.volume !== undefined) item.volume = num(req.body.volume, 0, 100, item.volume);
-    saveCanvas(req.username, canvas);
+    saveCanvas(req.username, modeOf(req), canvas);
     res.json(canvas);
   });
 
   router.post('/canvas/reload/:id', requireCanvasUser, (req, res) => {
-    io.to(`canvas:${loadCanvas(req.username).key}`).emit('canvas_reload', req.params.id);
+    io.to(`canvas:${loadCanvas(req.username, modeOf(req)).key}`).emit('canvas_reload', req.params.id);
     res.json({ success: true });
   });
 
