@@ -230,6 +230,27 @@
     $('addButton').disabled = false;
   };
 
+  // Overlay StreamPulse milik akun: sekali klik, tanpa menempel URL
+  function addPreset({ name, path, w, h }) {
+    const width = Math.min(w, canvas.width);
+    const height = Math.min(h, canvas.height);
+    const item = {
+      id: Math.random().toString(36).slice(2, 10),
+      name, url: location.origin + path, frame: 'ok',
+      x: Math.round((canvas.width - width) / 2), y: Math.round((canvas.height - height) / 2),
+      w: width, h: height, visible: true, locked: false, volume: 100
+    };
+    canvas.items.push(item);
+    selected = item.id;
+    change();
+  }
+
+  async function loadPresets() {
+    const presets = await api('/api/canvas/presets').catch(() => []);
+    $('presets').append(...presets.map((preset) =>
+      el('button', { type: 'button', className: 'btn-icon', textContent: `+ ${preset.name}`, onclick: () => addPreset(preset) })));
+  }
+
   $('copyUrl').onclick = () => navigator.clipboard.writeText($('obsUrl').value)
     .then(() => status('URL disalin'), () => { $('obsUrl').select(); });
 
@@ -250,6 +271,7 @@
     $('obsUrl').value = `${location.origin}/canvas-overlay?id=${canvas.key}`;
     $('preview').src = `/canvas-overlay?id=${canvas.key}&preview=1`;
     drawAll();
+    loadPresets();
 
     // Ikuti perubahan dari dock, kecuali sedang ada perubahan lokal yang belum tersimpan
     const socket = io({ transports: ['websocket', 'polling'] });

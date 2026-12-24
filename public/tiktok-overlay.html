@@ -1004,7 +1004,14 @@
       }
 
       // Determine if preview mode or live OBS mode
-      const isPreview = urlParams.get('preview') === '1' || window.self !== window.top;
+      // Di dalam overlay Canvas (bukan pratinjau editornya) widget tetap dalam mode live
+      const inLiveCanvas = () => {
+        try {
+          return window.parent.location.pathname === '/canvas-overlay'
+            && !new URLSearchParams(window.parent.location.search).has('preview');
+        } catch (e) { return false; }
+      };
+      const isPreview = urlParams.get('preview') === '1' || (window.self !== window.top && !inLiveCanvas());
       let socket = null;
 
       // Sound should ONLY be enabled for 'alerts' (or combined 'all') by default.

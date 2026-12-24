@@ -4,8 +4,9 @@ import express from 'express';
 import crypto from 'crypto';
 import dns from 'dns/promises';
 import net from 'net';
-import { readJsonFile, writeJsonFile, CANVAS_FILE, USERS_FILE } from '../lib/db.js';
+import { readJsonFile, writeJsonFile, CANVAS_FILE, USERS_FILE, OVERLAYS_FILE } from '../lib/db.js';
 import { getUserFromReq } from '../lib/security.js';
+import { getEntry as getSubtitle } from '../lib/subtitle.js';
 
 const CANVAS_USERS = ['joo_nathan'];
 const MAX_ITEMS = 20;
@@ -85,7 +86,34 @@ async function checkFrame(startUrl, ownOrigin) {
   return 'unknown';
 }
 
-export function createCanvasRouter(io) {
+// Pilihan sekali klik di editor. URL sengaja tidak memuat token akun, karena isi canvas bisa dibaca
+// siapa pun yang memegang URL canvas.
+function presetsFor(username, spotlight) {
+  const user = readJsonFile(USERS_FILE, {})[username];
+  const overlays = readJsonFile(OVERLAYS_FILE, {});
+  const channel = encodeURIComponent(String(user.channels?.tiktok || '').replace(/^@/, ''));
+  const list = [];
+  const add = (name, path, w, h) => list.push({ name, path, w, h });
+
+  for (const id of user.overlayIds || []) {
+    add(user.overlayIds.length > 1 ? `Chat: ${overlays[id]?.name || id}` : 'Chat', `/overlay?id=${id}`, 480, 760);
+  }
+  add('Spotlight', `/spotlight-overlay?id=${spotlight.forUser(username).id}`, 650, 250);
+  add('Subtitle', `/subtitle-overlay?id=${getSubtitle(username).id}`, 1920, 1080);
+  if (user.socialRotatorId) add('Rotator Sosmed', `/social-rotator-overlay?id=${user.socialRotatorId}`, 500, 140);
+  if (channel) {
+    const tiktok = (name, query, w, h) => add(name, `/tiktok-overlay?widget=${query}&channel=${channel}`, w, h);
+    tiktok('Alert TikTok', 'alerts', 600, 400);
+    tiktok('Top Gifter', 'top-gifter', 400, 500);
+    tiktok('Top Likes', 'top-likes', 400, 500);
+    tiktok('Toples Gift', 'gift-jar', 400, 500);
+    tiktok('Hujan Like', 'like-waterfall', 400, 700);
+    tiktok('Goal Like', 'goals&goal_type=like', 500, 160);
+  }
+  return list;
+}
+
+export function createCanvasRouter(io, spotlight) {
   const router = express.Router();
 
   const loadCanvas = (username) => {
@@ -120,6 +148,8 @@ export function createCanvasRouter(io) {
     if (!canvas) return res.status(404).json({ error: 'Canvas tidak ditemukan' });
     res.json(canvas);
   });
+
+  router.get('/canvas/presets', requireCanvasUser, (req, res) => res.json(presetsFor(req.username, spotlight)));
 
   router.get('/canvas', requireCanvasUser, (req, res) => res.json(loadCanvas(req.username)));
 

@@ -587,7 +587,7 @@ app.use('/api', feedbackRouter);
 app.use('/api', socialRotatorRouter);
 app.use('/api', overlaysRouter);
 app.use('/api', themesRouter);
-app.use('/api', createCanvasRouter(io));
+app.use('/api', createCanvasRouter(io, spotlight));
 app.use('/api', createLayoutRouter(io));
 app.use(createAuthRouter(streamManager));
 
