@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Custom Overlay - StreamPulse</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('streampulse_theme') || 'dark');
+    document.documentElement.setAttribute('data-gate', 'checking');
+  </script>
+  <style>
+    html[data-gate] body { visibility: hidden; }
+    [hidden] { display: none !important; }
+    body { overflow: auto; height: auto; }
+    .co-main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+    .co-box { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; font-size: 0.82rem; color: var(--text-secondary); }
+    .co-box h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--ink); }
+    .co-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .co-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .co-input, .co-code { font: inherit; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+    .co-num { width: 90px; }
+    .co-code { width: 100%; box-sizing: border-box; min-height: 160px; resize: vertical; font: 0.78rem/1.5 var(--font-mono); white-space: pre; tab-size: 2; }
+    fieldset { border: 1px solid var(--hairline); border-radius: 10px; padding: 8px 12px; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 4px 8px 4px 0; border-top: 1px solid var(--hairline); vertical-align: top; }
+    td button { font: 0.78rem var(--font-mono); }
+    #preview { max-width: 100%; overflow: hidden; border: 1px solid var(--hairline); border-radius: 8px;
+      background: repeating-conic-gradient(#2a2c33 0 25%, #202228 0 50%) 0 0 / 24px 24px; }
+    #previewInner { transform-origin: 0 0; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <button id="btnSideDrawerOpen" class="btn-drawer-toggle" aria-label="Buka Menu Samping">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <a href="/" class="brand-section" style="text-decoration:none;">
+          <div class="brand-info"><div class="brand-title-row"><span class="brand-title">StreamPulse</span><span class="brand-badge">CUSTOM</span></div></div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="co-main">
+    <p id="status" role="status" style="margin:0; min-height:1.2em; font-size:0.8rem; color:var(--text-tertiary);"></p>
+
+    <section id="listView" class="co-main" style="padding:0;">
+      <div class="co-row"><button type="button" id="create" class="btn-icon btn-primary">+ Buat overlay</button></div>
+      <div id="cards" class="co-cards"></div>
+    </section>
+
+    <section id="editor" class="co-main" style="padding:0;" hidden>
+      <div class="co-row">
+        <button type="button" id="back" class="btn-icon">← Daftar</button>
+        <button type="button" id="save" class="btn-icon btn-primary">Simpan</button>
+        <button type="button" id="copy" class="btn-icon">Salin URL OBS</button>
+        <button type="button" id="testObs" class="btn-icon">Tes di OBS</button>
+      </div>
+
+      <div class="co-box">
+        <h3>Detail</h3>
+        <div class="co-row">
+          <label>Nama <input id="name" class="co-input" maxlength="60"></label>
+          <label>Lebar <input id="width" class="co-input co-num" type="number" min="50" max="1920"></label>
+          <label>Tinggi <input id="height" class="co-input co-num" type="number" min="50" max="1920"></label>
+          <label>Tampil (detik) <input id="duration" class="co-input co-num" type="number" min="1" max="120"></label>
+          <label>Minimal nilai <input id="minValue" class="co-input co-num" type="number" min="0"></label>
+        </div>
+        <p style="margin:8px 0 0;">"Minimal nilai" berlaku untuk raid (penonton), bits, resub (bulan), gift sub massal, redeem (harga), gift TikTok (diamond), dan like.</p>
+      </div>
+
+      <div class="co-box">
+        <h3>Muncul ketika</h3>
+        <label><input type="checkbox" id="always"> Selalu tampil (tanpa pemicu)</label>
+        <div id="triggers" class="co-cards" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="co-box">
+        <h3>Keterangan variabel</h3>
+        <p style="margin:0 0 8px;">Di HTML tulis <code>{name}</code>. Di JS pakai <code>data.name</code>. Klik nama variabel untuk menyalin.</p>
+        <table><tbody id="legend"></tbody></table>
+      </div>
+
+      <div class="co-box">
+        <h3>HTML</h3>
+        <textarea id="html" class="co-code" spellcheck="false" aria-label="HTML"></textarea>
+        <h3 style="margin-top:10px;">CSS</h3>
+        <textarea id="css" class="co-code" spellcheck="false" aria-label="CSS"></textarea>
+        <h3 style="margin-top:10px;">JavaScript <small>(jalan tiap kali overlay muncul; tersedia <code>data</code> dan <code>root</code>)</small></h3>
+        <textarea id="js" class="co-code" spellcheck="false" aria-label="JavaScript"></textarea>
+      </div>
+
+      <div class="co-box">
+        <h3>Pratinjau</h3>
+        <div id="tests" class="co-row" style="margin-bottom:10px;"></div>
+        <div id="preview"><div id="previewInner"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/drawer.js"></script>
+  <script type="module">
+    import { COMMON, TRIGGERS, sampleData } from '/js/custom-events.js';
+    import { createRuntime } from '/js/custom-runtime.js';
+
+    const $ = (id) => document.getElementById(id);
+    const token = localStorage.getItem('streampulse_user_token') || '';
+    const PLATFORM = { twitch: 'Twitch', youtube: 'YouTube', tiktok: 'TikTok' };
+    const STARTER = {
+      name: 'Alert baru', width: 800, height: 300, duration: 8, minValue: 0, triggers: ['twitch:raid', 'twitch:cheer'],
+      html: '<div class="alert">\n  <img src="{avatar}" alt="">\n  <h1>{name}</h1>\n  <p>{detail}</p>\n</div>',
+      css: '.alert { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;\n  color: #fff; font-family: system-ui, sans-serif; text-shadow: 0 2px 8px #000; animation: masuk .4s ease-out; }\n.alert img { width: 96px; height: 96px; border-radius: 50%; }\n.alert h1 { margin: 8px 0 0; font-size: 48px; }\n.alert p { margin: 4px 0; font-size: 26px; }\n@keyframes masuk { from { transform: scale(.6); opacity: 0; } }',
+      js: '// Contoh:\n// if (data.bits >= 1000) root.querySelector("h1").style.color = "gold";'
+    };
+    const FIELDS = ['name', 'width', 'height', 'duration', 'minValue', 'html', 'css', 'js'];
+    let overlays = [];
+    let current = null;
+    let runtime = null;
+    let dirty = false;
+
+    const el = (tag, props = {}, ...children) => {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    };
+    const button = (label, onclick, className = 'btn-icon') => el('button', { type: 'button', className, textContent: label, onclick });
+    const status = (message) => { $('status').textContent = message; };
+    const urlOf = (overlay) => `${location.origin}/custom-overlay?id=${overlay.id}`;
+    const triggerName = (key) => key === 'always' ? 'Selalu tampil' : `${PLATFORM[key.split(':')[0]]} ${TRIGGERS[key.split(':')[0]]?.[key.split(':')[1]]?.label || ''}`;
+
+    async function api(path = '', method = 'GET', body) {
+      const res = await fetch(`/api/custom${path}`, {
+        method,
+        headers: { 'x-user-token': token, 'Content-Type': 'application/json' },
+        body: body && JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(data.error || 'Server tidak merespons'), { status: res.status });
+      return data;
+    }
+
+    // Kesalahan server ditampilkan di baris status
+    const run = (task) => async () => { try { await task(); } catch (error) { status(error.message); } };
+
+    async function copy(text) {
+      await navigator.clipboard.writeText(text).then(() => status('Disalin'), () => status(text));
+    }
+
+    function showList() {
+      current = null;
+      $('editor').hidden = true;
+      $('listView').hidden = false;
+      $('cards').replaceChildren(...overlays.map((overlay) => el('div', { className: 'co-box' },
+        el('h3', { textContent: overlay.name }),
+        el('p', { textContent: `${overlay.width} × ${overlay.height} · ${overlay.triggers.map(triggerName).join(', ') || 'belum ada pemicu'}` }),
+        el('div', { className: 'co-row' },
+          button('Edit', () => edit(overlay)),
+          button('Salin URL', () => copy(urlOf(overlay))),
+          button('Hapus', run(async () => {
+            if (!confirm(`Hapus overlay "${overlay.name}"? Kodenya tidak bisa dikembalikan.`)) return;
+            await api(`/${overlay.id}`, 'DELETE');
+            overlays = overlays.filter((o) => o !== overlay);
+            showList();
+          }))))));
+      if (!overlays.length) $('cards').append(el('p', { textContent: 'Belum ada overlay.' }));
+    }
+
+    const selected = () => [
+      ...($('always').checked ? ['always'] : []),
+      ...[...$('triggers').querySelectorAll('input:checked')].map((box) => box.value)
+    ];
+
+    const read = () => ({ ...Object.fromEntries(FIELDS.map((id) => [id, $(id).value])), triggers: selected() });
+
+    // Legenda dan tombol tes mengikuti pemicu yang dicentang
+    function drawLegend() {
+      const rows = Object.entries(COMMON).map(([key, text]) => [key, text, 'Semua']);
+      const keys = selected().filter((k) => k !== 'always');
+      for (const key of keys) {
+        const [platform, event] = key.split(':');
+        for (const [name, text] of Object.entries(TRIGGERS[platform][event].vars)) rows.push([name, text, triggerName(key)]);
+      }
+      $('legend').replaceChildren(...rows.map(([name, text, source]) => el('tr', {},
+        el('td', {}, button(`{${name}}`, () => copy(`{${name}}`))),
+        el('td', { textContent: text }),
+        el('td', { textContent: source }))));
+      $('tests').replaceChildren(...keys.map((key) => button(`Tes ${triggerName(key)}`, () => {
+        preview();
+        runtime.event(sampleData(...key.split(':')));
+      })));
+    }
+
+    function preview() {
+      const data = read();
+      const width = Number(data.width) || 800;
+      const height = Number(data.height) || 300;
+      const scale = Math.min(1, ($('preview').parentElement.clientWidth - 32) / width, 500 / height);
+      Object.assign($('preview').style, { width: `${width * scale}px`, height: `${height * scale}px` });
+      Object.assign($('previewInner').style, { width: `${width}px`, height: `${height}px`, transform: `scale(${scale})` });
+      runtime ||= createRuntime($('previewInner'));
+      // Dimuat ulang hanya kalau kodenya berubah, supaya antrean tes tidak hilang
+      const signature = JSON.stringify([data.html, data.css, data.js, data.duration, data.triggers.includes('always')]);
+      if (signature !== preview.last) runtime.load({ ...data, duration: Number(data.duration) || 8 });
+      preview.last = signature;
+    }
+
+    function edit(overlay) {
+      current = overlay;
+      dirty = false;
+      for (const id of FIELDS) $(id).value = overlay[id];
+      $('always').checked = overlay.triggers.includes('always');
+      for (const box of $('triggers').querySelectorAll('input')) box.checked = overlay.triggers.includes(box.value);
+      $('listView').hidden = true;
+      $('editor').hidden = false;
+      status('');
+      drawLegend();
+      preview();
+    }
+
+    $('triggers').replaceChildren(...Object.entries(TRIGGERS).map(([platform, events]) => el('fieldset', {},
+      el('legend', { textContent: PLATFORM[platform] }),
+      ...Object.entries(events).map(([event, info]) => el('label', {},
+        el('input', { type: 'checkbox', value: `${platform}:${event}` }), ` ${info.label}`)))));
+
+    $('editor').addEventListener('input', () => { dirty = true; status('Belum disimpan'); });
+    $('editor').addEventListener('change', () => { drawLegend(); preview(); });
+
+    const save = async () => {
+      const saved = await api(`/${current.id}`, 'PUT', read());
+      overlays[overlays.indexOf(current)] = saved;
+      current = saved;
+      dirty = false;
+      status('Tersimpan. Overlay di OBS ikut berubah.');
+    };
+    $('save').onclick = run(save);
+    $('copy').onclick = () => copy(urlOf(current));
+    $('back').onclick = () => { if (!dirty || confirm('Perubahan belum disimpan. Tetap kembali?')) { showList(); status(''); } };
+    $('testObs').onclick = run(async () => {
+      if (dirty) await save();
+      const key = current.triggers.find((k) => k !== 'always');
+      if (!key) return status('Centang salah satu pemicu dulu');
+      await api(`/${current.id}/test`, 'POST', { data: sampleData(...key.split(':')) });
+      status(`Tes ${triggerName(key)} dikirim ke OBS`);
+    });
+    $('create').onclick = run(async () => {
+      const overlay = await api('', 'POST', STARTER);
+      overlays.push(overlay);
+      edit(overlay);
+    });
+    addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+    api().then((list) => {
+      overlays = list;
+      showList();
+      document.documentElement.removeAttribute('data-gate');
+    }).catch((error) => {
+      if (error.status === 401) return location.replace('/studio?auth=1');
+      if (error.status === 403) return location.replace('/');
+      document.documentElement.removeAttribute('data-gate');
+      status(error.message);
+    });
+  </script>
+</body>
+</html>

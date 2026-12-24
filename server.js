@@ -49,6 +49,7 @@ import compression from 'compression';
 
 import { getOwnerChannels } from './lib/overlayChannels.js';
 import { createCanvasRouter } from './routes/canvas.js';
+import { createCustomRouter, findCustomOverlay } from './routes/custom.js';
 import { initDefaultDataFiles, readJsonFile, writeJsonFile, USERS_FILE, OVERLAYS_FILE } from './lib/db.js';
 import * as dbModule from './lib/db.js';
 import { checkAdminAuth } from './lib/adminAuth.js';
@@ -176,6 +177,10 @@ io.on('connection', (socket) => {
     if (typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id)) socket.join(`overlay:${id}`);
   });
 
+  socket.on('watch_custom', (id) => {
+    if (typeof id === 'string' && /^cst_[a-f0-9]{16}$/.test(id)) socket.join(`custom:${id}`);
+  });
+
   socket.on('watch_canvas', (key) => {
     if (typeof key === 'string' && /^[a-f0-9]{32}$/.test(key)) socket.join(`canvas:${key}`);
   });
@@ -206,7 +211,9 @@ io.on('connection', (socket) => {
 
     if (data?.overlayId) {
       const overlays = readJsonFile(OVERLAYS_FILE, {});
-      const ovl = overlays[data.overlayId];
+      // Custom Overlay tidak punya slot sendiri; cukup pemiliknya supaya channel dan token akun dipakai
+      const custom = findCustomOverlay(data.overlayId);
+      const ovl = overlays[data.overlayId] || (custom && { owner: custom.owner });
       if (ovl) {
         if (!cleanTwitch && ovl.twitch) cleanTwitch = ovl.twitch.toLowerCase().replace(/^[#@]/, '');
         if (!cleanYouTube && ovl.youtube) cleanYouTube = ovl.youtube;
@@ -448,6 +455,14 @@ app.get(['/admin', '/features-admin', '/admin-features'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
+app.get('/custom', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'custom.html'));
+});
+
+app.get('/custom-overlay', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'custom-overlay.html'));
+});
+
 app.get('/canvas', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'canvas.html'));
 });
@@ -575,6 +590,7 @@ app.use('/api', socialRotatorRouter);
 app.use('/api', overlaysRouter);
 app.use('/api', themesRouter);
 app.use('/api', createCanvasRouter(io, spotlight));
+app.use('/api', createCustomRouter(io));
 app.use(createAuthRouter(streamManager));
 
 // Start HTTP Server

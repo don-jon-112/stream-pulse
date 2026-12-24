@@ -7,6 +7,7 @@ import net from 'net';
 import { readJsonFile, writeJsonFile, CANVAS_FILE, USERS_FILE, OVERLAYS_FILE } from '../lib/db.js';
 import { getUserFromReq } from '../lib/security.js';
 import { getEntry as getSubtitle } from '../lib/subtitle.js';
+import { customOverlaysOf } from './custom.js';
 
 const CANVAS_USERS = ['joo_nathan'];
 const MAX_ITEMS = 20;
@@ -110,6 +111,7 @@ function presetsFor(username, spotlight) {
     tiktok('Hujan Like', 'like-waterfall', 400, 700);
     tiktok('Goal Like', 'goals&goal_type=like', 500, 160);
   }
+  for (const o of customOverlaysOf(username)) add(`Custom: ${o.name}`, `/custom-overlay?id=${o.id}`, o.width, o.height);
   return list;
 }
 

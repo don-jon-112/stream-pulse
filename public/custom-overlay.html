@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Custom Overlay - StreamPulse</title>
+  <style>
+    html, body, #box { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    iframe { display: block; }
+  </style>
+</head>
+<body>
+  <div id="box"></div>
+  <script src="/js/socket.io.min.js"></script>
+  <script type="module">
+    import { normalize } from '/js/custom-events.js';
+    import { createRuntime } from '/js/custom-runtime.js';
+
+    const id = new URLSearchParams(location.search).get('id') || '';
+    const runtime = createRuntime(document.getElementById('box'));
+    const socket = io({ transports: ['websocket', 'polling'] });
+    const seen = new Set();
+    let overlay = null;
+
+    function apply(next) {
+      const before = overlay && JSON.stringify([overlay.html, overlay.css, overlay.js, overlay.duration, overlay.triggers]);
+      overlay = next;
+      if (!overlay) return runtime.load({ html: '', css: '', js: '', duration: 1, triggers: [] });
+      // Kode yang sama tidak dimuat ulang, supaya alert yang sedang tampil tidak terpotong saat sambung ulang
+      if (before !== JSON.stringify([overlay.html, overlay.css, overlay.js, overlay.duration, overlay.triggers])) runtime.load(overlay);
+    }
+
+    function handle(raw, kind) {
+      if (!overlay) return;
+      const found = normalize(raw, kind);
+      if (!found || !overlay.triggers.includes(`${found.platform}:${found.event}`)) return;
+      const key = `${kind}:${raw.id}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      if (seen.size > 200) seen.delete(seen.values().next().value);
+      const value = { raid: 'viewers', cheer: 'bits', resub: 'months', submysterygift: 'count', redeem: 'cost', gift: 'diamonds', like: 'likes' }[found.event];
+      if (value && Number(found.data[value] || 0) < overlay.minValue) return;
+      runtime.event(found.data);
+    }
+
+    async function load() {
+      const res = await fetch(`/api/custom/view/${encodeURIComponent(id)}`).catch(() => null);
+      if (res?.ok) apply(await res.json());
+    }
+
+    socket.on('connect', () => {
+      socket.emit('watch_custom', id);
+      // Channel dan token Twitch diambil server dari akun pemilik overlay
+      socket.emit('update_channels', { overlayId: id });
+      load();
+    });
+    socket.on('custom_update', apply);
+    socket.on('custom_test', (data) => runtime.event(data));
+    socket.on('new_event', (evt) => handle(evt, 'event'));
+    socket.on('new_chat', (chat) => handle(chat, 'chat'));
+
+    // Volume dari Canvas
+    addEventListener('message', (e) => {
+      if (e.source === window.parent && e.origin === location.origin && e.data?.type === 'sp-volume') runtime.volume(e.data.volume);
+    });
+  </script>
+</body>
+</html>
