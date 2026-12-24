@@ -2,28 +2,32 @@ import express from 'express';
 import { readJsonFile, USERS_FILE } from '../lib/db.js';
 import { getUserFromReq } from '../lib/security.js';
 
-export function createSpotlightRouter({ getSpotlight, setSpotlight, clearSpotlight }) {
+export function createSpotlightRouter(spotlight) {
   const router = express.Router();
-
-  router.get('/spotlight', (req, res) => {
-    res.json({ success: true, spotlight: getSpotlight() });
-  });
 
   const requireUser = (req, res) => {
     const user = getUserFromReq(req, readJsonFile(USERS_FILE, {}));
-    if (!user) { res.status(401).json({ error: 'Login diperlukan' }); return false; }
-    return true;
+    if (!user) { res.status(401).json({ error: 'Login diperlukan' }); return null; }
+    return user;
   };
 
+  router.get('/spotlight', (req, res) => {
+    const user = requireUser(req, res);
+    if (!user) return;
+    res.json({ success: true, ...spotlight.forUser(user.username) });
+  });
+
   router.post('/spotlight', express.json(), (req, res) => {
-    if (!requireUser(req, res)) return;
-    setSpotlight(req.body);
-    res.json({ success: true, spotlight: getSpotlight() });
+    const user = requireUser(req, res);
+    if (!user) return;
+    spotlight.set(user.username, req.body);
+    res.json({ success: true, ...spotlight.forUser(user.username) });
   });
 
   router.delete('/spotlight', (req, res) => {
-    if (!requireUser(req, res)) return;
-    clearSpotlight();
+    const user = requireUser(req, res);
+    if (!user) return;
+    spotlight.clear(user.username);
     res.json({ success: true });
   });
 

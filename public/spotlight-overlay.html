@@ -571,11 +571,8 @@
 
       socket.on('connect', () => {
         console.log('[Spotlight Overlay] Terhubung ke server StreamPulse');
-        socket.emit('get_spotlight', (activeData) => {
-          if (activeData) {
-            showSpotlight(activeData);
-          }
-        });
+        // Tanpa ?id= (URL lama) server memakai akun pemilik situs
+        socket.emit('watch_spotlight', urlParams.get('id') || '');
       });
 
       socket.on('spotlight_active', (data) => {

@@ -1223,6 +1223,7 @@
 
   function syncChannelsWithSocket() {
     if (!socket || !socket.connected) return;
+    watchSpotlight();
     const homepageChannels = readHomepageChannels();
     const tw = (currentChannels.twitch || homepageChannels.twitch || '').trim().toLowerCase().replace(/^[#@]/, '');
     const yt = (currentChannels.youtube || homepageChannels.youtube || '').trim();
@@ -1449,6 +1450,19 @@
   // CHAT SPOTLIGHT / PIN KOMENTAR KE LAYAR OBS
   // ==========================================
   let spotlightAutoDismissTimer = null;
+  let spotlightId = '';
+
+  // Daftarkan dock ke spotlight akunnya sendiri; balasannya berisi ID overlay
+  function watchSpotlight() {
+    const userToken = localStorage.getItem(STORAGE_KEY_USER_TOKEN) || '';
+    if (!userToken || !socket || !socket.connected) return;
+    socket.emit('watch_spotlight_owner', { userToken }, (own) => {
+      spotlightId = own.id;
+      loadSpotlightSettingsToUI();
+      if (own.spotlight) updatePinnedBannerUI(own.spotlight);
+      else clearPinnedBannerUI();
+    });
+  }
 
   function getSpotlightSettings() {
     const defaults = {
@@ -1480,7 +1494,8 @@
     if (spotlightSettingPlatform) spotlightSettingPlatform.checked = s.showPlatform !== false;
 
     if (spotlightUrlInput) {
-      spotlightUrlInput.value = window.location.origin + '/spotlight-overlay';
+      spotlightUrlInput.value = spotlightId ? `${window.location.origin}/spotlight-overlay?id=${spotlightId}` : '';
+      spotlightUrlInput.placeholder = 'Login untuk mendapatkan link overlay';
     }
   }
 

@@ -56,6 +56,7 @@ import { decryptToken, getUserFromReq, refreshTwitchToken, getUserTikTokSessionI
 import { StreamManager } from './lib/streamManager.js';
 import { migrateCustomCss } from './lib/migrateCustomCss.js';
 import { setupSubtitle } from './lib/subtitle.js';
+import { createSpotlight } from './lib/spotlight.js';
 import { emoteManager } from './lib/emoteManager.js';
 
 import { createSpotlightRouter } from './routes/spotlight.js';
@@ -161,65 +162,14 @@ setupSubtitle(app, io);
 // Hubungkan StreamManager dengan Twitch Token Auto-Refresh
 streamManager.setTokenRefreshHandler((ch) => refreshTwitchToken(ch, dbModule));
 
-// ==========================================
-// CHAT SPOTLIGHT (PIN KOMENTAR KE OBS)
-// ==========================================
-let currentSpotlight = null;
-let spotlightServerTimer = null;
-
-function setServerSpotlight(data) {
-  if (spotlightServerTimer) {
-    clearTimeout(spotlightServerTimer);
-    spotlightServerTimer = null;
-  }
-  currentSpotlight = data;
-  io.emit('spotlight_chat', currentSpotlight);
-  console.log(`[Spotlight] Komentar dipin: "${data?.author?.name || 'User'}": "${(data?.text || '').substring(0, 35)}..."`);
-
-  const durSec = parseInt(data?.duration, 10) || 0;
-  if (durSec > 0) {
-    spotlightServerTimer = setTimeout(() => {
-      clearServerSpotlight();
-    }, durSec * 1000);
-  }
-}
-
-function clearServerSpotlight() {
-  if (spotlightServerTimer) {
-    clearTimeout(spotlightServerTimer);
-    spotlightServerTimer = null;
-  }
-  currentSpotlight = null;
-  io.emit('spotlight_clear');
-  console.log('[Spotlight] Komentar dilepas (unpinned)');
-}
+// Chat Spotlight (pin komentar ke OBS), terpisah per akun
+const spotlight = createSpotlight(io);
 
 // ==========================================
 // SOCKET.IO REALTIME EVENT BUS
 // ==========================================
 io.on('connection', (socket) => {
   socket.emit('initial_state', streamManager.getClientInitialState(socket));
-
-  if (currentSpotlight) {
-    socket.emit('spotlight_active', currentSpotlight);
-  }
-
-  // Pin/unpin spotlight hanya untuk akun yang login (token dikirim dari dock, tidak disiarkan ke overlay)
-  const isValidSpotlightUser = (token) => {
-    if (!token || typeof token !== 'string') return false;
-    return Object.values(readJsonFile(USERS_FILE, {})).some(u => u.token === token);
-  };
-
-  socket.on('spotlight_chat', (data) => {
-    if (!data || typeof data !== 'object' || !isValidSpotlightUser(data.userToken)) return;
-    const { userToken, ...safeData } = data;
-    setServerSpotlight(safeData);
-  });
-
-  socket.on('spotlight_clear', (data) => {
-    if (!data || !isValidSpotlightUser(data.userToken)) return;
-    clearServerSpotlight();
-  });
 
   // Update setting overlay hanya dikirim ke overlay yang memakai ID itu, bukan ke semua orang
   socket.on('watch_overlay', (id) => {
@@ -228,12 +178,6 @@ io.on('connection', (socket) => {
 
   socket.on('watch_canvas', (key) => {
     if (typeof key === 'string' && /^[a-f0-9]{32}$/.test(key)) socket.join(`canvas:${key}`);
-  });
-
-  socket.on('get_spotlight', (callback) => {
-    if (typeof callback === 'function') {
-      callback(currentSpotlight);
-    }
   });
 
   const handleUpdateChannels = async (data, callback) => {
@@ -625,11 +569,7 @@ app.get('/api/twitch/avatar/:username', async (req, res) => {
 // ==========================================
 // MOUNT MODULAR SUB-ROUTERS
 // ==========================================
-app.use('/api', createSpotlightRouter({
-  getSpotlight: () => currentSpotlight,
-  setSpotlight: setServerSpotlight,
-  clearSpotlight: clearServerSpotlight
-}));
+app.use('/api', createSpotlightRouter(spotlight));
 app.use('/api', feedbackRouter);
 app.use('/api', socialRotatorRouter);
 app.use('/api', overlaysRouter);
