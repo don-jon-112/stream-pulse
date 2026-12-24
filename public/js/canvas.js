@@ -73,6 +73,35 @@
     });
   }
 
+  // Magnet: tepi dan tengah canvas, serta tepi kotak lain. Jaraknya 12 px layar; tahan Alt untuk mematikan.
+  function snapLines(item, size, start, end) {
+    const others = canvas.items.filter((o) => o !== item && o.visible);
+    return [0, canvas[size] / 2, canvas[size], ...others.flatMap((o) => [o[start], o[start] + o[end]])];
+  }
+
+  // Geseran terkecil yang membuat salah satu titik menempel ke salah satu garis
+  function snap(points, lines) {
+    let best = { shift: 0, line: null, distance: 12 / scale };
+    for (const point of points) {
+      for (const line of lines) {
+        const distance = Math.abs(line - point);
+        if (distance <= best.distance) best = { shift: Math.round(line - point), line, distance };
+      }
+    }
+    return best;
+  }
+
+  function showGuide(axis, line) {
+    let guide = $('stage').querySelector(`.cv-guide-${axis}`);
+    if (!guide) {
+      guide = el('div', { className: `cv-guide cv-guide-${axis}` });
+      $('stage').append(guide);
+    }
+    guide.hidden = line === null;
+    // Garis di tepi kanan/bawah digeser 1px ke dalam supaya tetap terlihat
+    if (line !== null) guide.style[axis === 'x' ? 'left' : 'top'] = `${Math.min(line * scale, (axis === 'x' ? canvas.width : canvas.height) * scale - 1)}px`;
+  }
+
   function startDrag(event, item, node, resizing) {
     selected = item.id;
     handles.forEach((n, id) => n.classList.toggle('selected', id === selected));
@@ -93,10 +122,27 @@
         item.x = start.item.x + dx;
         item.y = start.item.y + dy;
       }
+      let x = { line: null, shift: 0 };
+      let y = { line: null, shift: 0 };
+      if (!e.altKey) {
+        x = snap(resizing ? [item.x + item.w] : [item.x, item.x + item.w / 2, item.x + item.w], snapLines(item, 'width', 'x', 'w'));
+        y = snap(resizing ? [item.y + item.h] : [item.y, item.y + item.h / 2, item.y + item.h], snapLines(item, 'height', 'y', 'h'));
+        if (resizing) {
+          item.w = Math.max(20, item.w + x.shift);
+          item.h = Math.max(20, item.h + y.shift);
+        } else {
+          item.x += x.shift;
+          item.y += y.shift;
+        }
+      }
+      showGuide('x', x.line);
+      showGuide('y', y.line);
       place(node, item);
     };
     const end = () => {
       dragging = false;
+      showGuide('x', null);
+      showGuide('y', null);
       node.removeEventListener('pointermove', move);
       node.removeEventListener('pointerup', end);
       node.removeEventListener('pointercancel', end);
