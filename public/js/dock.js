@@ -250,11 +250,14 @@
   // ==========================================
   const MAX_HISTORY_ITEMS = 100;
   const MAX_DOCK_CHAT_ITEMS = 150;
+  // Mode pisah punya tiga daftar; 60 per lajur menjaga total kartu (dan memori) setara mode gabung
+  const MAX_LANE_ITEMS = 60;
   let storedHistoryCache = null;
   let saveHistoryDebounceTimer = null;
 
   function pruneList(list) {
-    while (list.children.length > MAX_DOCK_CHAT_ITEMS) {
+    const max = list === chatContainer ? MAX_DOCK_CHAT_ITEMS : MAX_LANE_ITEMS;
+    while (list.children.length > max) {
       list.firstElementChild.remove();
     }
   }
