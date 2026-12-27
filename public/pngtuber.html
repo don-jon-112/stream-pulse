@@ -21,6 +21,11 @@
     .pt-box h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--ink); }
     .pt-box p { margin: 8px 0 0; }
     .pt-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pt-guide summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--ink); }
+    .pt-guide h4 { margin: 14px 0 4px; font-size: 0.82rem; color: var(--ink); }
+    .pt-guide ol, .pt-guide ul { margin: 0; padding-left: 20px; line-height: 1.7; }
+    .pt-guide ol { list-style: decimal; }
+    .pt-guide ul { list-style: disc; }
     .pt-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
     .pt-input { font: inherit; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px; min-width: 0; max-width: 100%; }
     .pt-checker { background: repeating-conic-gradient(#2a2c33 0 25%, #202228 0 50%) 0 0 / 24px 24px; border: 1px solid var(--hairline); border-radius: 8px; }
@@ -53,6 +58,51 @@
   <main class="pt-main">
     <p id="status" role="status" style="margin:0; min-height:1.2em; font-size:0.8rem; color:var(--text-tertiary);"></p>
 
+    <details class="pt-box pt-guide">
+      <summary>Cara pakai (tutorial)</summary>
+
+      <h4>1. Siapkan avatar</h4>
+      <ol>
+        <li>Di bagian <b>Avatar</b> paling bawah, unggah gambar <b>Diam</b> (mulut tertutup) dan <b>Bicara</b> (mulut terbuka).</li>
+        <li>Kalau mau berkedip, unggah juga dua gambar kedip.</li>
+        <li>Semua gambar harus berlatar transparan dan ukuran kanvasnya sama, supaya avatar tidak loncat saat bergantian.</li>
+      </ol>
+
+      <h4>2. Pasang di OBS (sekali saja)</h4>
+      <ol>
+        <li>Klik <b>Salin URL OBS</b>.</li>
+        <li>Di OBS: <b>Sources → + → Browser</b>.</li>
+        <li>Tempel URL-nya, isi Width 500 dan Height 500, lalu OK.</li>
+        <li>Geser dan atur ukurannya di layar.</li>
+      </ol>
+
+      <h4>3. Pasang mini app (sekali saja)</h4>
+      <ol>
+        <li>Klik <b>Unduh mini app (Windows)</b> dan simpan di folder yang gampang dicari.</li>
+        <li>Buka <b>PNGTuberMic.exe</b>. Kalau Windows memperingatkan, klik <b>More info → Run anyway</b>.</li>
+        <li>Di halaman ini klik <b>Salin kode mini app</b>, lalu di aplikasinya klik <b>Tempel kode</b> sampai tertulis "Tersambung".</li>
+        <li>Pilih mikrofonmu. Geser sensitivitas sampai garis oranye sedikit di atas suara ruangan: diam tidak memicu, bicara biasa memicu.</li>
+        <li>Klik kanan ikonnya di taskbar lalu <b>Pin to taskbar</b> supaya gampang dibuka.</li>
+      </ol>
+
+      <h4>4. Setiap mau live</h4>
+      <ol>
+        <li>Buka PNGTuber Mic, tunggu "Tersambung", lalu coba bicara.</li>
+        <li>Minimize saja: aplikasinya pindah ke ikon dekat jam. Tombol X menutupnya.</li>
+        <li>Halaman ini hanya perlu dibuka kalau mau ganti avatar atau efek.</li>
+      </ol>
+
+      <h4>Kalau bermasalah</h4>
+      <ul>
+        <li><b>Mulut tidak bergerak:</b> pastikan aplikasinya "Tersambung", mikrofonnya benar, dan batang suara melewati garis oranye.</li>
+        <li><b>Mulut terbuka terus:</b> naikkan sensitivitas (geser ke kanan).</li>
+        <li><b>Mulut menutup-buka terlalu cepat:</b> perpanjang "Tahan mulut terbuka".</li>
+        <li><b>"Kode ditolak":</b> salin ulang kode dari halaman ini.</li>
+        <li><b>Avatar tidak muncul di OBS:</b> klik kanan sumbernya → Refresh, dan cek URL-nya.</li>
+        <li><b>Tanpa mini app:</b> klik <b>Nyalakan mic</b> di halaman ini (Chrome/Edge) dan biarkan tabnya terbuka selama live.</li>
+      </ul>
+    </details>
+
     <div class="pt-cols">
       <section class="pt-box">
         <h3>Pratinjau</h3>
@@ -60,9 +110,11 @@
         <div class="pt-row" style="margin-top:10px;">
           <button type="button" id="copy" class="btn-icon btn-primary">Salin URL OBS</button>
           <button type="button" id="copyApp" class="btn-icon">Salin kode mini app</button>
+          <a class="btn-icon" href="/downloads/PNGTuberMic.exe" download style="text-decoration:none;">Unduh mini app (Windows)</a>
         </div>
         <p>Tambahkan URL itu sebagai Browser Source di OBS (saran 500 × 500). Mic didengar dari mini app PNGTuber Mic atau dari halaman ini. Kalau mini app tersambung, mic halaman ini diabaikan.</p>
         <p>Kode mini app cukup ditempel sekali. Jangan tampilkan di layar saat live.</p>
+        <p>Kalau Windows memperingatkan saat pertama dibuka (aplikasinya belum bertanda tangan digital), klik "More info" lalu "Run anyway".</p>
       </section>
 
       <section class="pt-box">
