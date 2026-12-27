@@ -50,6 +50,7 @@ import compression from 'compression';
 import { getOwnerChannels } from './lib/overlayChannels.js';
 import { createCanvasRouter } from './routes/canvas.js';
 import { createCustomRouter, findCustomOverlay } from './routes/custom.js';
+import { createPngtuberRouter, attachPngtuberSocket } from './routes/pngtuber.js';
 import { initDefaultDataFiles, readJsonFile, writeJsonFile, USERS_FILE, OVERLAYS_FILE } from './lib/db.js';
 import * as dbModule from './lib/db.js';
 import { checkAdminAuth } from './lib/adminAuth.js';
@@ -125,8 +126,8 @@ app.use((req, res, next) => {
   // Header keamanan dasar (CSP sengaja belum dipasang karena halaman memakai banyak inline script)
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  // Mikrofon hanya diizinkan untuk halaman subtitle dan panel admin
-  const microphone = /^\/(admin|subtitle|subtitle-mic)(\.html)?\/?$/.test(req.path) ? '(self)' : '()';
+  // Mikrofon hanya diizinkan untuk halaman subtitle, PNGTuber, dan panel admin
+  const microphone = /^\/(admin|subtitle|subtitle-mic|pngtuber)(\.html)?\/?$/.test(req.path) ? '(self)' : '()';
   res.setHeader('Permissions-Policy', `geolocation=(), microphone=${microphone}, camera=()`);
   if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
     res.setHeader('Strict-Transport-Security', 'max-age=15552000');
@@ -180,6 +181,8 @@ io.on('connection', (socket) => {
   socket.on('watch_custom', (id) => {
     if (typeof id === 'string' && /^cst_[a-f0-9]{16}$/.test(id)) socket.join(`custom:${id}`);
   });
+
+  attachPngtuberSocket(io, socket);
 
   socket.on('watch_canvas', (key) => {
     if (typeof key === 'string' && /^[a-f0-9]{32}$/.test(key)) socket.join(`canvas:${key}`);
@@ -463,6 +466,14 @@ app.get('/custom-overlay', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'custom-overlay.html'));
 });
 
+app.get('/pngtuber', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'pngtuber.html'));
+});
+
+app.get('/pngtuber-overlay', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'pngtuber-overlay.html'));
+});
+
 app.get('/canvas', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'canvas.html'));
 });
@@ -591,6 +602,7 @@ app.use('/api', overlaysRouter);
 app.use('/api', themesRouter);
 app.use('/api', createCanvasRouter(io, spotlight));
 app.use('/api', createCustomRouter(io));
+app.use('/api', createPngtuberRouter(io));
 app.use(createAuthRouter(streamManager));
 
 // Start HTTP Server

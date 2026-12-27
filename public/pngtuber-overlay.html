@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>PNGTuber Overlay - StreamPulse</title>
+  <style>
+    html, body, #box { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    /* Ruang untuk efek pantul agar kepala tidak terpotong */
+    #box { box-sizing: border-box; padding: 4% 2% 0; }
+  </style>
+</head>
+<body>
+  <div id="box"></div>
+  <script src="/js/socket.io.min.js"></script>
+  <script type="module">
+    import { createAvatar } from '/js/pngtuber-avatar.js';
+
+    const key = new URLSearchParams(location.search).get('key') || '';
+    const avatar = createAvatar(document.getElementById('box'));
+    const socket = io({ transports: ['websocket', 'polling'] });
+
+    async function load() {
+      const res = await fetch(`/api/pngtuber/view/${encodeURIComponent(key)}`).catch(() => null);
+      if (res?.ok) avatar.load(await res.json());
+    }
+
+    socket.on('connect', () => {
+      socket.emit('watch_pngtuber', key);
+      load();
+    });
+    socket.on('disconnect', () => avatar.talk(false));
+    socket.on('png_config', avatar.load);
+    socket.on('png_talk', avatar.talk);
+  </script>
+</body>
+</html>

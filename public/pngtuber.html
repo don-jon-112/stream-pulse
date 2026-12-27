@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>PNGTuber Manager - StreamPulse</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('streampulse_theme') || 'dark');
+    document.documentElement.setAttribute('data-gate', 'checking');
+  </script>
+  <style>
+    html[data-gate] body { visibility: hidden; }
+    [hidden] { display: none !important; }
+    body { overflow: auto; height: auto; }
+    .pt-main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+    .pt-box { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; font-size: 0.82rem; color: var(--text-secondary); }
+    .pt-box h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--ink); }
+    .pt-box p { margin: 8px 0 0; }
+    .pt-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .pt-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .pt-input { font: inherit; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px; min-width: 0; max-width: 100%; }
+    .pt-checker { background: repeating-conic-gradient(#2a2c33 0 25%, #202228 0 50%) 0 0 / 24px 24px; border: 1px solid var(--hairline); border-radius: 8px; }
+    #avatars [aria-pressed="true"] { border-color: #10b981; box-shadow: 0 0 0 1px #10b981; color: var(--ink); }
+    #preview { height: 300px; box-sizing: border-box; padding: 12px 8px 0; }
+    #meter { position: relative; height: 18px; border-radius: 9px; overflow: hidden; background: var(--surface-soft); border: 1px solid var(--hairline); margin: 10px 0 4px; }
+    #level { height: 100%; width: 0; background: #64748b; }
+    #level.on { background: #10b981; }
+    #mark { position: absolute; top: 0; bottom: 0; width: 2px; background: #f59e0b; }
+    .pt-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+    .pt-slot { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; }
+    .pt-slot .pt-checker { width: 100%; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
+    .pt-slot img { width: 100%; height: 100%; object-fit: contain; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <button id="btnSideDrawerOpen" class="btn-drawer-toggle" aria-label="Buka Menu Samping">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <a href="/" class="brand-section" style="text-decoration:none;">
+          <div class="brand-info"><div class="brand-title-row"><span class="brand-title">StreamPulse</span><span class="brand-badge">PNGTUBER</span></div></div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <p id="status" role="status" style="margin:0; min-height:1.2em; font-size:0.8rem; color:var(--text-tertiary);"></p>
+
+    <div class="pt-cols">
+      <section class="pt-box">
+        <h3>Pratinjau</h3>
+        <div id="preview" class="pt-checker"></div>
+        <div class="pt-row" style="margin-top:10px;">
+          <button type="button" id="copy" class="btn-icon btn-primary">Salin URL OBS</button>
+        </div>
+        <p>Tambahkan URL itu sebagai Browser Source di OBS (saran 500 × 500). Halaman ini harus tetap terbuka di Chrome/Edge selama live, karena mic didengar dari sini.</p>
+      </section>
+
+      <section class="pt-box">
+        <h3>Mikrofon</h3>
+        <div class="pt-row">
+          <button type="button" id="micToggle" class="btn-icon btn-primary">Nyalakan mic</button>
+          <select id="device" class="pt-input" aria-label="Pilih mikrofon"></select>
+        </div>
+        <div id="meter"><div id="level"></div><div id="mark"></div></div>
+        <div id="micState">Mic mati</div>
+        <p><label>Sensitivitas: bicara kalau melewati <input id="threshold" type="range" min="1" max="99"> <span id="thresholdText"></span></label></p>
+        <p><label>Tahan mulut terbuka <input id="hold" type="range" min="0" max="1500" step="50"> <span id="holdText"></span></label></p>
+        <p><label>Gerakan saat bicara
+          <select id="effect" class="pt-input">
+            <option value="bounce">Memantul</option>
+            <option value="shake">Bergetar</option>
+            <option value="none">Diam saja</option>
+          </select>
+        </label></p>
+        <p><label><input id="dim" type="checkbox"> Redupkan avatar saat diam</label></p>
+      </section>
+    </div>
+
+    <section class="pt-box">
+      <h3>Avatar</h3>
+      <div id="avatars" class="pt-row"></div>
+      <p>Klik untuk memakai (atau tekan angka 1–9 di halaman ini). Overlay di OBS langsung berganti.</p>
+      <div class="pt-row" style="margin-top:12px;">
+        <label>Nama <input id="name" class="pt-input" maxlength="40"></label>
+        <button type="button" id="remove" class="btn-icon">Hapus avatar</button>
+      </div>
+      <div id="slots" class="pt-slots"></div>
+      <p>PNG, GIF, atau WEBP berlatar transparan, maksimal 4 MB. Pakai ukuran kanvas yang sama untuk semua gambar. Minimal isi "Diam" dan "Bicara"; yang kedip boleh kosong. Selama "Diam" kosong, karakter contoh yang ditampilkan.</p>
+    </section>
+  </main>
+
+  <script src="/js/socket.io.min.js"></script>
+  <script src="/js/drawer.js"></script>
+  <script type="module">
+    import { createAvatar } from '/js/pngtuber-avatar.js';
+
+    const $ = (id) => document.getElementById(id);
+    const token = localStorage.getItem('streampulse_user_token') || '';
+    const SLOTS = { idle: 'Diam', talk: 'Bicara', idleBlink: 'Diam + kedip', talkBlink: 'Bicara + kedip' };
+    const DEVICE_KEY = 'streampulse_pngtuber_mic';
+    const socket = io({ transports: ['websocket', 'polling'] });
+    const avatar = createAvatar($('preview'));
+    let data = null;
+    let talking = false;
+    let lastLoud = 0;
+    let mic = null; // { stream, context }
+
+    const el = (tag, props = {}, ...children) => {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...children);
+      return node;
+    };
+    const status = (message) => { $('status').textContent = message; };
+    const active = () => data.avatars.find((a) => a.id === data.active) || data.avatars[0];
+
+    async function api(path = '', method = 'GET', body) {
+      const file = body instanceof Blob;
+      const res = await fetch(`/api/pngtuber${path}`, {
+        method,
+        headers: { 'x-user-token': token, ...(body && { 'Content-Type': file ? body.type : 'application/json' }) },
+        body: file ? body : body && JSON.stringify(body)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(json.error || 'Server tidak merespons'), { status: res.status });
+      return json;
+    }
+
+    async function change(path, method, body) {
+      try {
+        data = await api(path, method, body);
+        render();
+        status('Tersimpan');
+      } catch (error) { status(error.message); }
+    }
+
+    function render() {
+      const current = active();
+      const { settings } = data;
+      avatar.load({ settings, images: current.images });
+      $('avatars').replaceChildren(
+        ...data.avatars.map((item, i) => el('button', {
+          type: 'button',
+          className: 'btn-icon',
+          ariaPressed: String(item === current),
+          textContent: `${i + 1}. ${item.name}`,
+          onclick: () => change(`/avatars/${item.id}`, 'PUT', { active: true })
+        })),
+        el('button', { type: 'button', className: 'btn-icon', textContent: '+ Avatar', onclick: () => change('/avatars', 'POST') }));
+      $('name').value = current.name;
+      $('remove').disabled = data.avatars.length === 1;
+      $('slots').replaceChildren(...Object.entries(SLOTS).map(([slot, label]) => {
+        const url = current.images[slot];
+        const path = `/avatars/${current.id}/images/${slot}`;
+        const input = el('input', { type: 'file', accept: 'image/png,image/gif,image/webp', hidden: true });
+        input.onchange = () => {
+          const file = input.files[0];
+          if (!file) return;
+          if (file.size > 4 * 1024 * 1024) return status('Gambar maksimal 4 MB');
+          status('Mengunggah...');
+          change(path, 'PUT', file);
+        };
+        return el('div', { className: 'pt-slot' },
+          el('strong', { textContent: label }),
+          el('div', { className: 'pt-checker' }, url ? el('img', { src: url, alt: label }) : 'kosong'),
+          el('div', { className: 'pt-row' },
+            el('button', { type: 'button', className: 'btn-icon', textContent: url ? 'Ganti' : 'Unggah', onclick: () => input.click() }),
+            el('button', { type: 'button', className: 'btn-icon', textContent: 'Hapus', hidden: !url, onclick: () => change(path, 'DELETE') })),
+          input);
+      }));
+      $('threshold').value = settings.threshold;
+      $('hold').value = settings.hold;
+      $('effect').value = settings.effect;
+      $('dim').checked = settings.dim;
+      showSettings();
+    }
+
+    function showSettings() {
+      $('thresholdText').textContent = $('threshold').value;
+      $('holdText').textContent = `${$('hold').value} ms`;
+      $('mark').style.left = `${$('threshold').value}%`;
+    }
+
+    function send() {
+      socket.emit('png_talk', { userToken: token, talking });
+    }
+
+    function setTalking(value) {
+      if (talking === value) return;
+      talking = value;
+      avatar.talk(value);
+      send();
+      $('micState').textContent = !mic ? 'Mic mati' : value ? 'Sedang bicara' : 'Diam';
+    }
+
+    // Dipanggil ~30x per detik dari worklet: ubah keras suara (-60..0 dB) jadi skala 0..100
+    function onLevel(rms) {
+      const level = Math.max(0, Math.min(100, (20 * Math.log10(rms || 1e-6) + 60) / 60 * 100));
+      const loud = level >= Number($('threshold').value);
+      const now = performance.now();
+      if (loud) lastLoud = now;
+      setTalking(loud || (talking && now - lastLoud < Number($('hold').value)));
+      $('level').style.width = `${level}%`;
+      $('level').classList.toggle('on', talking);
+    }
+
+    function stopMic() {
+      mic?.stream.getTracks().forEach((track) => track.stop());
+      mic?.context.close();
+      mic = null;
+      setTalking(false);
+      $('level').style.width = '0';
+      $('micState').textContent = 'Mic mati';
+      $('micToggle').textContent = 'Nyalakan mic';
+    }
+
+    async function listDevices() {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+      const saved = localStorage.getItem(DEVICE_KEY) || '';
+      $('device').replaceChildren(
+        el('option', { value: '', textContent: 'Mic bawaan sistem' }),
+        ...devices.filter((d) => d.deviceId && d.deviceId !== 'default').map((d, i) => el('option', { value: d.deviceId, textContent: d.label || `Mikrofon ${i + 1}` })));
+      $('device').value = [...$('device').options].some((o) => o.value === saved) ? saved : '';
+    }
+
+    async function startMic() {
+      let stream;
+      let context;
+      try {
+        const deviceId = localStorage.getItem(DEVICE_KEY);
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { ...(deviceId && { deviceId: { ideal: deviceId } }), noiseSuppression: true, autoGainControl: false }
+        });
+        context = new AudioContext();
+        await context.audioWorklet.addModule('/js/pngtuber-mic-worklet.js');
+        const meter = new AudioWorkletNode(context, 'mic-level');
+        meter.port.onmessage = (e) => onLevel(e.data);
+        context.createMediaStreamSource(stream).connect(meter);
+        meter.connect(context.destination); // keluarannya hening; perlu agar worklet diproses
+        await context.resume();
+      } catch (error) {
+        stream?.getTracks().forEach((track) => track.stop());
+        context?.close();
+        return status(error.name === 'NotAllowedError' ? 'Izin mikrofon ditolak. Aktifkan lewat ikon gembok di address bar.' : `Mic gagal dinyalakan: ${error.message}`);
+      }
+      stopMic();
+      mic = { stream, context };
+      $('micToggle').textContent = 'Matikan mic';
+      $('micState').textContent = 'Diam';
+      status('');
+      await listDevices();
+    }
+
+    $('micToggle').onclick = () => mic ? stopMic() : startMic();
+    $('device').onchange = () => {
+      localStorage.setItem(DEVICE_KEY, $('device').value);
+      if (mic) startMic();
+    };
+    for (const id of ['threshold', 'hold']) $(id).oninput = showSettings;
+    $('threshold').onchange = () => change('/settings', 'PUT', { threshold: Number($('threshold').value) });
+    $('hold').onchange = () => change('/settings', 'PUT', { hold: Number($('hold').value) });
+    $('effect').onchange = () => change('/settings', 'PUT', { effect: $('effect').value });
+    $('dim').onchange = () => change('/settings', 'PUT', { dim: $('dim').checked });
+    $('name').onchange = () => change(`/avatars/${active().id}`, 'PUT', { name: $('name').value });
+    $('remove').onclick = () => {
+      const current = active();
+      if (confirm(`Hapus avatar "${current.name}" beserta gambarnya? Tidak bisa dikembalikan.`)) change(`/avatars/${current.id}`, 'DELETE');
+    };
+    $('copy').onclick = () => {
+      const url = `${location.origin}/pngtuber-overlay?key=${data.key}`;
+      navigator.clipboard.writeText(url).then(() => status('URL disalin'), () => status(url));
+    };
+    addEventListener('keydown', (e) => {
+      if (!data || e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input, select, textarea')) return;
+      const item = data.avatars[Number(e.key) - 1];
+      if (item) change(`/avatars/${item.id}`, 'PUT', { active: true });
+    });
+    socket.on('connect', () => { if (mic) send(); });
+
+    api().then((entry) => {
+      data = entry;
+      render();
+      document.documentElement.removeAttribute('data-gate');
+      listDevices().catch(() => {});
+      // Izin sudah pernah diberikan: mic langsung menyala supaya tidak lupa saat mulai live
+      navigator.permissions?.query({ name: 'microphone' }).then((p) => { if (p.state === 'granted') startMic(); }).catch(() => {});
+    }).catch((error) => {
+      if (error.status === 401) return location.replace('/studio?auth=1');
+      if (error.status === 403) return location.replace('/');
+      document.documentElement.removeAttribute('data-gate');
+      status(error.message);
+    });
+  </script>
+</body>
+</html>

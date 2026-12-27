@@ -8,6 +8,7 @@ import { readJsonFile, writeJsonFile, CANVAS_FILE, USERS_FILE, OVERLAYS_FILE } f
 import { getUserFromReq } from '../lib/security.js';
 import { getEntry as getSubtitle } from '../lib/subtitle.js';
 import { customOverlaysOf } from './custom.js';
+import { pngtuberKeyOf } from './pngtuber.js';
 
 const CANVAS_USERS = ['joo_nathan'];
 const MAX_ITEMS = 20;
@@ -111,6 +112,8 @@ function presetsFor(username, spotlight) {
     tiktok('Hujan Like', 'like-waterfall', 400, 700);
     tiktok('Goal Like', 'goals&goal_type=like', 500, 160);
   }
+  const pngKey = pngtuberKeyOf(username);
+  if (pngKey) add('PNGTuber', `/pngtuber-overlay?key=${pngKey}`, 500, 500);
   for (const o of customOverlaysOf(username)) add(`Custom: ${o.name}`, `/custom-overlay?id=${o.id}`, o.width, o.height);
   return list;
 }
