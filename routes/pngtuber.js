@@ -33,7 +33,8 @@ function cleanSettings(input = {}, old = {}) {
     threshold: int(input.threshold, 1, 99, old.threshold ?? 35),
     hold: int(input.hold, 0, 1500, old.hold ?? 200),
     effect: ['bounce', 'shake', 'none'].includes(input.effect) ? input.effect : old.effect || 'bounce',
-    dim: typeof input.dim === 'boolean' ? input.dim : old.dim ?? true
+    dim: typeof input.dim === 'boolean' ? input.dim : old.dim ?? true,
+    flip: typeof input.flip === 'boolean' ? input.flip : old.flip ?? false
   };
 }
 

@@ -18,6 +18,7 @@ const CSS = `
 .png-avatar { position: relative; width: 100%; height: 100%; }
 .png-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; visibility: hidden; }
 .png-avatar img.on { visibility: visible; }
+.png-avatar.flip img { transform: scaleX(-1); }
 .png-avatar.dim img { filter: brightness(.6); }
 .png-avatar.talking img { filter: none; }
 .png-avatar.talking.fx-bounce { animation: png-bounce .35s ease-in-out infinite; }
@@ -43,7 +44,7 @@ export function createAvatar(container) {
     const mouth = talking ? 'talk' : 'idle';
     const slot = blinking && set[`${mouth}Blink`] ? `${mouth}Blink` : set[mouth] ? mouth : 'idle';
     for (const [name, image] of Object.entries(images)) image.classList.toggle('on', name === slot);
-    box.className = `png-avatar fx-${config.settings.effect}${config.settings.dim ? ' dim' : ''}${talking ? ' talking' : ''}`;
+    box.className = `png-avatar fx-${config.settings.effect}${config.settings.dim ? ' dim' : ''}${config.settings.flip ? ' flip' : ''}${talking ? ' talking' : ''}`;
   }
 
   function load(next) {

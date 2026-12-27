@@ -81,6 +81,7 @@
           </select>
         </label></p>
         <p><label><input id="dim" type="checkbox"> Redupkan avatar saat diam</label></p>
+        <p><label><input id="flip" type="checkbox"> Balik avatar (cermin kiri-kanan)</label></p>
       </section>
     </div>
 
@@ -179,6 +180,7 @@
       $('hold').value = settings.hold;
       $('effect').value = settings.effect;
       $('dim').checked = settings.dim;
+      $('flip').checked = !!settings.flip;
       showSettings();
     }
 
@@ -268,6 +270,7 @@
     $('hold').onchange = () => change('/settings', 'PUT', { hold: Number($('hold').value) });
     $('effect').onchange = () => change('/settings', 'PUT', { effect: $('effect').value });
     $('dim').onchange = () => change('/settings', 'PUT', { dim: $('dim').checked });
+    $('flip').onchange = () => change('/settings', 'PUT', { flip: $('flip').checked });
     $('name').onchange = () => change(`/avatars/${active().id}`, 'PUT', { name: $('name').value });
     $('remove').onclick = () => {
       const current = active();
