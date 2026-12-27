@@ -59,8 +59,10 @@
         <div id="preview" class="pt-checker"></div>
         <div class="pt-row" style="margin-top:10px;">
           <button type="button" id="copy" class="btn-icon btn-primary">Salin URL OBS</button>
+          <button type="button" id="copyApp" class="btn-icon">Salin kode mini app</button>
         </div>
-        <p>Tambahkan URL itu sebagai Browser Source di OBS (saran 500 × 500). Halaman ini harus tetap terbuka di Chrome/Edge selama live, karena mic didengar dari sini.</p>
+        <p>Tambahkan URL itu sebagai Browser Source di OBS (saran 500 × 500). Mic didengar dari mini app PNGTuber Mic atau dari halaman ini. Kalau mini app tersambung, mic halaman ini diabaikan.</p>
+        <p>Kode mini app cukup ditempel sekali. Jangan tampilkan di layar saat live.</p>
       </section>
 
       <section class="pt-box">
@@ -279,6 +281,10 @@
     $('copy').onclick = () => {
       const url = `${location.origin}/pngtuber-overlay?key=${data.key}`;
       navigator.clipboard.writeText(url).then(() => status('URL disalin'), () => status(url));
+    };
+    $('copyApp').onclick = () => {
+      const code = `${location.origin}|${data.micKey}`;
+      navigator.clipboard.writeText(code).then(() => status('Kode disalin. Klik "Tempel kode" di mini app.'), () => status(code));
     };
     addEventListener('keydown', (e) => {
       if (!data || e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input, select, textarea')) return;

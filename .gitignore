@@ -27,3 +27,6 @@ data/
 public/downloads/*.zip
 !public/downloads/parts/
 build-mini-overlay/
+
+# Hasil build mini app
+mic-app/*.exe

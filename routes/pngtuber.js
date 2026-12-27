@@ -65,7 +65,18 @@ function getOrCreate(username) {
     };
     save(username, entry);
   }
+  // Kunci mini app hanya bisa mengirim status bicara, tidak bisa membuka atau mengubah akun
+  if (!entry.micKey) {
+    entry.micKey = newId('mic', 16);
+    save(username, entry);
+  }
   return entry;
+}
+
+function ownerOfMicKey(micKey) {
+  if (typeof micKey !== 'string' || !/^mic_[a-f0-9]{32}$/.test(micKey)) return null;
+  return Object.keys(readJsonFile(FILE, {}))
+    .find((name) => PNGTUBER_USERS.includes(name) && entryFor(name)?.micKey === micKey) || null;
 }
 
 const findByKey = (key) => {
@@ -91,20 +102,25 @@ const removeImage = (url) => {
   if (name) fs.rmSync(path.join(IMAGE_DIR, path.basename(name)), { force: true });
 };
 
-// Status bicara dikirim dari halaman /pngtuber; hanya pemilik yang boleh menggerakkan avatarnya
+// Status bicara dikirim dari mini app (kunci mic) atau halaman /pngtuber (login). Selama mini app
+// tersambung, kiriman dari halaman diabaikan supaya dua mic tidak saling menimpa.
 export function attachPngtuberSocket(io, socket) {
   socket.on('watch_pngtuber', (key) => {
     if (typeof key === 'string' && /^png_[a-f0-9]{32}$/.test(key)) socket.join(room(key));
   });
-  socket.on('png_talk', (data) => {
-    const user = data?.userToken
-      ? Object.values(readJsonFile(USERS_FILE, {})).find((u) => u.token === data.userToken)
-      : null;
-    if (!user || !PNGTUBER_USERS.includes(user.username)) return;
-    const key = entryFor(user.username)?.key;
-    if (!key) return;
+  socket.on('png_talk', (data, ack) => {
+    const reply = typeof ack === 'function' ? ack : () => {};
+    const fromApp = Boolean(data?.micKey);
+    let username = null;
+    if (fromApp) username = ownerOfMicKey(data.micKey);
+    else if (data?.userToken) username = Object.values(readJsonFile(USERS_FILE, {})).find((u) => u.token === data.userToken)?.username;
+    const key = username && PNGTUBER_USERS.includes(username) ? entryFor(username)?.key : null;
+    if (!key) return reply(false);
+    if (fromApp) socket.join(`pngapp:${key}`);
+    else if (io.sockets.adapter.rooms.get(`pngapp:${key}`)?.size) return reply(true);
     socket.data.pngKey = key;
     io.to(room(key)).emit('png_talk', data.talking === true);
+    reply(true);
   });
   // Tab mic ditutup saat sedang bicara: mulut avatar jangan tertinggal terbuka
   socket.on('disconnect', () => {
