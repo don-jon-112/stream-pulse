@@ -462,6 +462,14 @@ app.get(['/admin', '/features-admin', '/admin-features'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
+app.get('/countdown', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'countdown.html'));
+});
+
+app.get('/countdown-overlay', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'countdown-overlay.html'));
+});
+
 app.get('/custom', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'custom.html'));
 });
