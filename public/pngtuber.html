@@ -148,7 +148,7 @@
         <button type="button" id="remove" class="btn-icon">Hapus avatar</button>
       </div>
       <div id="slots" class="pt-slots"></div>
-      <p>PNG, GIF, atau WEBP berlatar transparan, maksimal 2 MB per gambar, paling banyak 5 avatar. Pakai ukuran kanvas yang sama untuk semua gambar. Minimal isi "Diam" dan "Bicara"; yang kedip boleh kosong. Selama "Diam" kosong, karakter contoh yang ditampilkan.</p>
+      <p>PNG, GIF, atau WEBP berlatar transparan, maksimal 500 KB per gambar, paling banyak 5 avatar. Pakai ukuran kanvas yang sama untuk semua gambar. Minimal isi "Diam" dan "Bicara"; yang kedip boleh kosong. Selama "Diam" kosong, karakter contoh yang ditampilkan.</p>
     </section>
   </main>
 
@@ -218,7 +218,7 @@
         input.onchange = () => {
           const file = input.files[0];
           if (!file) return;
-          if (file.size > 2 * 1024 * 1024) return status('Gambar maksimal 2 MB');
+          if (file.size > 500 * 1024) return status('Gambar maksimal 500 KB');
           status('Mengunggah...');
           change(path, 'PUT', file);
         };

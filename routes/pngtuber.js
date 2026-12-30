@@ -12,7 +12,7 @@ const FILE = path.join(path.dirname(USERS_FILE), 'pngtuber.json');
 const IMAGE_DIR = path.join(path.dirname(USERS_FILE), 'pngtuber');
 const SLOTS = ['idle', 'talk', 'idleBlink', 'talkBlink'];
 const MAX_AVATARS = 5;
-const MAX_IMAGE = '2mb';
+const MAX_IMAGE = '500kb';
 
 const newId = (prefix, bytes = 8) => `${prefix}_${crypto.randomBytes(bytes).toString('hex')}`;
 const room = (key) => `png:${key}`;
@@ -216,7 +216,7 @@ export function createPngtuberRouter(io) {
   });
 
   router.use('/pngtuber', (error, req, res, next) => {
-    if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Gambar maksimal 2 MB' });
+    if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Gambar maksimal 500 KB' });
     next(error);
   });
 
