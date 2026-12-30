@@ -79,8 +79,9 @@ ${t} .overlay-item { margin-bottom: 14px; padding: 14px 26px 6px 18px; border: 0
 ${t} .overlay-item::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 14px; background: var(--card); -webkit-mask: ${wave} left top / 32px 14px repeat-x; mask: ${wave} left top / 32px 14px repeat-x; }`,
   angkasa: t => `/* Roket: hidung bulat di kanan, sirip dan api di kiri */
 ${t} #overlayChatContainer { gap: 14px; }
-${t} .overlay-item { margin-left: 30px; padding: 10px 50px 10px 14px; border: 3px solid #378add; border-left-width: 8px; border-radius: 8px 46px 46px 8px; background: var(--card); filter: drop-shadow(0 0 8px rgba(55, 138, 221, 0.55)); }
+${t} .overlay-item { margin-left: 30px; padding: 10px 14px; padding-right: 50px !important; border: 3px solid #378add; border-left-width: 8px; border-radius: 8px 46px 46px 8px; background: var(--card); filter: drop-shadow(0 0 8px rgba(55, 138, 221, 0.55)); }
 ${t} .overlay-item::before { content: ''; position: absolute; right: calc(100% + 8px); top: -3px; bottom: -3px; width: 28px; background: ${flame} center / 100% 100% no-repeat; }
+${t} #overlayChatContainer.direction-horizontal .overlay-item { padding-right: 46px !important; }
 ${t} .overlay-item::after { content: ''; position: absolute; right: 18px; top: 50%; width: 16px; height: 16px; margin-top: -11px; border: 3px solid #378add; border-radius: 50%; background: #b5d4f4; }`,
   jajanan: t => `/* Daun pisang berisi kertas alas kue */
 ${t} #overlayChatContainer { gap: 14px; }
@@ -226,14 +227,17 @@ const featureShapes = Object.entries(packs).map(([id, p]) => {
     add(`${t} #text`, { acc: '::after', flame: 'right' }),
     `${t} #text { margin-left: 1.2em !important; padding-left: 1.7em !important; }`,
     `${t}.layout-pills .viewers-widget { outline: 0; }`,
-    id === 'animal' ? `.spotlight-card${t}, .tt-alert-card${t}, .widget-gifter-wrap${t}, .widget-likes-wrap${t}, .widget-goals-wrap${t} { margin-right: 32px !important; max-width: calc(100% - 40px); }` : '',
+    `.tt-alert-card${t}, .widget-gifter-wrap${t}, .widget-likes-wrap${t}, .widget-goals-wrap${t} { max-width: min(420px, calc(100% - 68px)); margin-left: auto !important; margin-right: auto !important; }`,
+    id === 'animal' ? `.spotlight-card${t} { margin-right: 32px !important; max-width: calc(100% - 40px); }` : '',
+    `${t}.layout-minimal .viewers-widget { background: ${p.bg} !important; padding: 6px 16px; }`,
+    `${t}.layout-minimal .viewers-widget * { text-shadow: none !important; }`,
     id === 'angkasa' ? `.spotlight-card${t}, .tt-alert-card${t}, .widget-gifter-wrap${t}, .widget-likes-wrap${t}, .widget-goals-wrap${t} { margin-top: 16px !important; }` : '',
     add(`${t} .social-card`, { acc: '::before' }),
     add(`.tt-alert-card${t}`, { acc: '::before', extra: '::after', big: true }),
     add(`.widget-gifter-wrap${t}`, { acc: '::before', extra: '::after', big: true }),
     add(`.widget-likes-wrap${t}`, { acc: '::before', extra: '::after', big: true }),
     add(`.widget-goals-wrap${t}`, { acc: '::before', extra: '::after', big: true }),
-    `.widget-gifter-wrap${t}, .widget-likes-wrap${t}, .widget-goals-wrap${t}, .tt-alert-card${t} { position: relative; max-width: 420px; }`
+    `.widget-gifter-wrap${t}, .widget-likes-wrap${t}, .widget-goals-wrap${t}, .tt-alert-card${t} { position: relative; }`
   ].join('\n');
 }).join('\n');
 
