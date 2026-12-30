@@ -74,6 +74,18 @@
       <div class="drawer-section">
         <div class="drawer-section-title">OBS TOOLS</div>
 
+        <a href="/studio" class="drawer-nav-item">
+          <div class="drawer-icon-wrap" style="color:#ec4899; background:rgba(236,72,153,0.12);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.27 19.57 10.58 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-1.38 0-2.63-.47-3.64-1.26l2.35-2.35c.78.39 1.66.61 2.59.61 3.31 0 6-2.69 6-6s-2.69-6-6-6-6 2.69-6 6c0 .93.22 1.81.61 2.59L5.56 19.94C4.59 18.73 4 17.2 4 15.5c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z" />
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Overlay Studio & CSS</span>
+            <span class="drawer-nav-desc">Kustomisasi tema & animasi browser source</span>
+          </div>
+        </a>
+
         <a href="/dock" target="_blank" class="drawer-nav-item">
           <div class="drawer-icon-wrap" style="color:var(--info-text); background:rgba(6,182,212,0.12);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -99,42 +111,6 @@
           </div>
         </a>
 
-        <a href="/social-rotator" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:var(--violet-text); background:rgba(168,85,247,0.14);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-            </svg>
-          </div>
-          <div class="drawer-nav-text">
-            <span class="drawer-nav-label">Social Media Rotator</span>
-            <span class="drawer-nav-desc">Rotator akun sosial media animasi untuk OBS</span>
-          </div>
-        </a>
-
-        <a href="/studio" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:#ec4899; background:rgba(236,72,153,0.12);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.27 19.57 10.58 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-1.38 0-2.63-.47-3.64-1.26l2.35-2.35c.78.39 1.66.61 2.59.61 3.31 0 6-2.69 6-6s-2.69-6-6-6-6 2.69-6 6c0 .93.22 1.81.61 2.59L5.56 19.94C4.59 18.73 4 17.2 4 15.5c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z" />
-            </svg>
-          </div>
-          <div class="drawer-nav-text">
-            <span class="drawer-nav-label">Overlay Studio & CSS</span>
-            <span class="drawer-nav-desc">Kustomisasi tema & animasi browser source</span>
-          </div>
-        </a>
-
-        <a href="/overlay-app" class="drawer-nav-item">
-          <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.14);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-            </svg>
-          </div>
-          <div class="drawer-nav-text">
-            <span class="drawer-nav-label">Aplikasi Overlay</span>
-            <span class="drawer-nav-desc">Unduh chat melayang di atas game (Windows)</span>
-          </div>
-        </a>
-
         <!-- Hanya muncul setelah login terverifikasi (lihat syncUserProfile) -->
         <a href="/subtitle" class="drawer-nav-item" id="drawerSubtitleItem" style="display:none">
           <div class="drawer-icon-wrap" style="color:#f59e0b; background:rgba(245,158,11,0.14);">
@@ -146,18 +122,6 @@
           <div class="drawer-nav-text">
             <span class="drawer-nav-label">Subtitle Live</span>
             <span class="drawer-nav-desc">Ucapan Anda jadi subtitle di OBS</span>
-          </div>
-        </a>
-
-        <a href="/custom" class="drawer-nav-item" id="drawerCustomItem" style="display:none">
-          <div class="drawer-icon-wrap" style="color:#6366f1; background:rgba(99,102,241,0.14);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 6l-6 6 6 6M16 6l6 6-6 6" />
-            </svg>
-          </div>
-          <div class="drawer-nav-text">
-            <span class="drawer-nav-label">Custom Overlay</span>
-            <span class="drawer-nav-desc">Alert buatan sendiri (HTML, CSS, JS)</span>
           </div>
         </a>
 
@@ -175,6 +139,30 @@
           </div>
         </a>
 
+        <a href="/social-rotator" class="drawer-nav-item">
+          <div class="drawer-icon-wrap" style="color:var(--violet-text); background:rgba(168,85,247,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Social Media Rotator</span>
+            <span class="drawer-nav-desc">Rotator akun sosial media animasi untuk OBS</span>
+          </div>
+        </a>
+
+        <a href="/custom" class="drawer-nav-item" id="drawerCustomItem" style="display:none">
+          <div class="drawer-icon-wrap" style="color:#6366f1; background:rgba(99,102,241,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 6l-6 6 6 6M16 6l6 6-6 6" />
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Custom Overlay</span>
+            <span class="drawer-nav-desc">Alert buatan sendiri (HTML, CSS, JS)</span>
+          </div>
+        </a>
+
         <a href="/canvas" class="drawer-nav-item" id="drawerCanvasItem" style="display:none">
           <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.14);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -185,6 +173,18 @@
           <div class="drawer-nav-text">
             <span class="drawer-nav-label">Canvas Overlay</span>
             <span class="drawer-nav-desc">Banyak browser source jadi satu URL</span>
+          </div>
+        </a>
+
+        <a href="/overlay-app" class="drawer-nav-item">
+          <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Aplikasi Overlay</span>
+            <span class="drawer-nav-desc">Unduh chat melayang di atas game (Windows)</span>
           </div>
         </a>
       </div>
