@@ -519,7 +519,7 @@
   </div>
 
   <script src="/js/socket.io.min.js"></script>
-  <script src="/js/theme-packs.js?v=pixel1"></script>
+  <script src="/js/theme-packs.js?v=pixel2"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const container = document.getElementById('overlayChatContainer');
@@ -742,7 +742,7 @@
         const link = document.getElementById('themeCss');
         const file = THEME_CSS_ALIAS[t] || t;
         if (!/^[a-z0-9-]+$/.test(file)) return link.removeAttribute('href');
-        const href = `/css/themes/${file}.css?v=pixel1`;
+        const href = `/css/themes/${file}.css?v=pixel2`;
         if (link.getAttribute('href') === href) return;
         // Pesan yang tampil sebelum gaya selesai dimuat dicek ulang keterbacaannya
         link.onload = () => document.querySelectorAll('#overlayChatContainer .overlay-item').forEach(keepReadable);

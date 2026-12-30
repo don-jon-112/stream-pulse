@@ -149,12 +149,12 @@
       angkasa: [[art('angkasa', 'astronot'), 180, 190, 200, 'apung 5s ease-in-out infinite'], [art('angkasa', 'planet'), 1560, 140, 230, 'goyang 8s ease-in-out infinite'], [art('angkasa', 'alien'), 1620, 760, 180, 'apung 4s 1s ease-in-out infinite'], [art('angkasa', 'robot'), 140, 780, 160, 'apung 6s 0.5s ease-in-out infinite']],
       hantu: [[art('hantu', 'boo'), 170, 330, 240, 'apung 3.6s ease-in-out infinite'], [art('hantu', 'pocong'), 1520, 600, 220, 'lompat 1.8s infinite'], [art('hantu', 'tuyul'), 210, 780, 170, 'goyang 2.4s ease-in-out infinite'], [art('hantu', 'kunti'), 1540, 230, 200, 'apung 4.4s 0.8s ease-in-out infinite']],
       jajanan: ['klepon', 'onde', 'lapis', 'dadar'].map((n, i) => [art('jajanan', n), i < 2 ? 110 + i * 70 : 1540 + (i - 2) * 70, i % 2 ? 720 : 190, 210, `goyang ${2.6 + i * 0.4}s ease-in-out infinite`]),
-      dino: [[art('dino', 'trex'), 150, 740, 220, 'lompat 2s infinite'], [art('dino', 'bronto'), 1540, 700, 260, 'apung 4s ease-in-out infinite'], [art('dino', 'telur'), 1310, 870, 130, 'goyang 1.2s ease-in-out infinite'], [art('dino', 'trike'), -240, 900, 150, 'lintas 14s linear infinite']]
+      dino: ['trex', 'bronto', 'trike', 'stego', 'ptero', 'ankylo', 'raptor', 'telur'].map((n, i) => [`/images/dino/${n}.png`, 100 + i * 225, 850, 180, n === 'ptero' ? 'apung 3s ease-in-out infinite' : `lompat 2.4s ${i * 0.3}s infinite`])
     };
     (DECOR[theme] || []).forEach(add);
     if (theme === 'denyut') $('actors').innerHTML = '<svg class="wave" viewBox="0 0 1920 90"><path d="M0 45h700l40-30 50 60 55-72 45 66 30-24h1000"/></svg>';
 
-    const RUNNER = { animal: pet('cat'), angkasa: art('angkasa', 'astronot'), jajanan: art('jajanan', 'klepon'), dino: art('dino', 'trex') };
+    const RUNNER = { animal: pet('cat'), angkasa: art('angkasa', 'astronot'), jajanan: art('jajanan', 'klepon'), dino: '/images/dino/trex.png' };
     if (RUNNER[theme]) $('runner').src = RUNNER[theme];
 
     // Hitung dari jam selesai, bukan menambah detik, supaya tidak melenceng kalau tab diperlambat
