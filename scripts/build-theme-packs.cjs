@@ -7,7 +7,7 @@ const svg = (bg, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 const eyes = (y, x1, x2, fill = '#222', r = 3.2) => [x1, x2].map(x => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/><circle cx="${x + 1}" cy="${y - 1}" r="${r / 3}" fill="#fff"/>`).join('');
 const smile = (y, color = '#222') => `<path d="M27 ${y}q5 5 10 0" stroke="${color}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 
-// Gambar maskot Animal sudah ada di images/animals
+// Gambar maskot Animal adalah pixel art PNG di images/animals (tidak dibuat di sini)
 const art = {
   hantu: {
     pocong: svg('#3c3489', `<path d="M27 12l5-8 5 8z" fill="#fff"/><path d="M20 26q0-15 12-15t12 15l-2 34H22z" fill="#fff"/><ellipse cx="32" cy="27" rx="9" ry="10" fill="#ffe3c2"/>${eyes(26, 28, 36, '#222', 2.2)}${smile(31)}<path d="M23 45h18" stroke="#aaa" stroke-width="2"/>`),
@@ -43,21 +43,71 @@ const star = 'M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.6 5.700 21.500l1.700-7.200L2 
 const paw = `<ellipse cx='12' cy='16' rx='6' ry='5'/><circle cx='4' cy='10' r='2.6'/><circle cx='9' cy='5' r='2.8'/><circle cx='15' cy='5' r='2.8'/><circle cx='20' cy='10' r='2.6'/>`;
 // line = bingkai, bg = latar kartu, soft = latar baris, text/name = warna teks, accent = lencana
 const packs = {
-  animal: { dir: 'animals', first: 'cat', names: ['cat', 'dog', 'bunny', 'panda'], lines: ['#f2994a', '#c68a4e', '#afa9ec', '#5dbb85'], bg: '#fff8ee', soft: '#ffe9cc', text: '#3b2314', name: '#9a4f12', accent: '#f2994a', onAccent: '#3b2314', mark: paw },
+  animal: { dir: 'animals', ext: 'png', first: 'cat', names: ['cat', 'dog', 'bunny', 'panda', 'fox', 'bear', 'frog', 'koala'], lines: ['#f2994a', '#c68a4e', '#afa9ec', '#5dbb85'], bg: '#fff8ee', soft: '#ffe9cc', text: '#3b2314', name: '#9a4f12', accent: '#f2994a', onAccent: '#3b2314', mark: paw },
   hantu: { dir: 'hantu', first: 'pocong', names: ['pocong', 'tuyul', 'boo', 'kunti'], lines: ['#afa9ec', '#5dcaa5', '#eeedfe', '#d4537e'], bg: '#eeedfe', soft: '#dcd9fb', text: '#26215c', name: '#3c3489', accent: '#afa9ec', onAccent: '#1d1838', mark: `<path d='M4 22V11a8 8 0 0 1 16 0v11l-3-2.5-2.5 2.5-2.5-2.5L9.500 22 7 19.500z'/>` },
   angkasa: { dir: 'angkasa', first: 'astronot', names: ['astronot', 'alien', 'robot', 'planet'], lines: ['#378add', '#97c459', '#5dcaa5', '#ef9f27'], bg: '#0b1b3a', soft: '#16294f', text: '#ffffff', name: '#85b7eb', accent: '#378add', onAccent: '#04122b', mark: `<path d='${star}'/>` },
   jajanan: { dir: 'jajanan', first: 'klepon', names: ['klepon', 'onde', 'lapis', 'dadar'], lines: ['#639922', '#ba7517', '#d4537e', '#97c459'], bg: '#fff8ee', soft: '#f1ecd2', text: '#3b2314', name: '#3b6d11', accent: '#97c459', onAccent: '#173404', mark: `<circle cx='7' cy='8' r='3.5'/><circle cx='17' cy='11' r='3.5'/><circle cx='10' cy='18' r='3.5'/>` },
   dino: { dir: 'dino', first: 'trex', names: ['trex', 'trike', 'telur', 'bronto'], lines: ['#3b6d11', '#d85a30', '#1d9e75', '#378add'], bg: '#f3f8e9', soft: '#dfeeca', text: '#173404', name: '#3b6d11', accent: '#97c459', onAccent: '#173404', mark: `<ellipse cx='12' cy='17' rx='4' ry='5'/><path d='M10 13L3 4l8 6zM12 12l0-11 2 11zM14 13l7-9-5 11z'/>` }
 };
 
-const img = (p, name) => `url('/images/${p.dir}/${name}.svg')`;
+const img = (p, name) => `url('/images/${p.dir}/${name}.${p.ext || 'svg'}')`;
 const mark = p => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='${p.accent}'>${p.mark}</svg>`).replace(/'/g, '%27')}")`;
 
 // Overlay chat: satu berkas per paket, tiap paket punya bentuk kartu sendiri
 const uri = (w, h, body, extra = '') => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' ${extra}>${body}</svg>`).replace(/'/g, '%27')}")`;
-const ear = uri(30, 20, `<path d='M1 20L5 1l24 19z' fill='#f2994a'/><path d='M8 18l1.500-9 11 9z' fill='#f7b7b0'/>`);
-const earR = uri(30, 20, `<path d='M29 20L25 1 1 20z' fill='#f2994a'/><path d='M22 18l-1.500-9-11 9z' fill='#f7b7b0'/>`);
-const catTail = uri(32, 44, `<path d='M2 36q24 4 22-16t4-16' fill='none' stroke='#f2994a' stroke-width='8' stroke-linecap='round'/>`);
+// ---- Tema Animal: telinga, ekor, dan warna kartu bergaya pixel untuk tiap hewan ----
+// Satu huruf = satu piksel 3x3; o = garis tepi, a = warna utama, b = dalam, c = ujung, w = putih, k = mata
+function pixels(rows, colors, mirror = false) {
+  const w = Math.max(...rows.map(r => r.length));
+  const rects = rows.flatMap((row, y) => [...row].map((ch, x) => colors[ch] ? `<rect x='${mirror ? w - 1 - x : x}' y='${y}' width='1' height='1' fill='${colors[ch]}'/>` : ''));
+  return uri(w, rows.length, rects.join(''), `width='${w * 3}' height='${rows.length * 3}' shape-rendering='crispEdges'`);
+}
+const EAR = {
+  point: ['..oo......', '.occo.....', '.ocbcoo...', '.oabbaao..', 'oaabbbaao.', 'oaabbbbaao', 'oaaaaaaaaa'],
+  flop: ['...oooooo.', '..oaaaaaao', '.oaaaaaaao', '.oaaaoooo.', 'oaaao.....', 'oaaao.....', '.ooo......'],
+  long: ['.oooo.....', 'oaaaao....', 'oabbao....', 'oabbbao...', '.oabbao...', '.oabbaao..', '..oabbao..', '..oabbaao.', '..oaaaaao.', '..oaaaaaao'],
+  round: ['...oooo...', '.ooaaaaoo.', '.oaabbaao.', 'oaabbbbaao', 'oaabbbbaao', 'oaaaaaaaao'],
+  eye: ['..ooooo...', '.oaaaaao..', 'oaawwwaao.', 'oawwkkwao.', 'oawwkkwao.', 'oaaaaaaaao']
+};
+const TAIL = {
+  long: ['.....ooo..', '....oaaao.', '....oaao..', '....oaao..', '.....oaao.', '.....oaaao', '......oaao', '......oaao', '.....oaaao', 'oooooaaao.', 'oaaaaaao..', 'ooooooo...'],
+  wag: ['.......oo.', '......oaao', '.....oaaao', '....oaaao.', '...oaaao..', 'oooaaao...', 'oaaaao....', 'ooooo.....'],
+  puff: ['..oooo....', '.oaaaao...', 'oaaaaaao..', 'oaaaaaao..', 'oaaaaaao..', '.oaaaao...', '..oooo....'],
+  bush: ['.....oo...', '....owwo..', '...owwwwo.', '..oawwwwao', '.oaawwaaao', '.oaaaaaaao', 'oaaaaaaao.', 'oaaaaaaao.', 'oaaaaaao..', 'oaaaaao...', 'ooooo.....'],
+  leaf: ['......oooo', '....ooaaao', '...oaaaaao', '..oaabaaao', '.oaabaaao.', '.oabaaao..', 'oobaaoo...', 'oooooo....']
+};
+const ANIMALS = {
+  cat: { line: '#e8862e', bg: '#ffe9cc', ear: 'point', tail: 'long', a: '#f59a3c', b: '#ffb3b3' },
+  dog: { line: '#a9713f', bg: '#f6e3cd', ear: 'flop', tail: 'wag', a: '#9a5f34' },
+  bunny: { line: '#e47fa3', bg: '#ffe4ee', ear: 'long', tail: 'puff', a: '#ffffff', b: '#ffadc0' },
+  panda: { line: '#4b5563', bg: '#eef1f4', ear: 'round', tail: 'puff', a: '#3a333c', b: '#5a515e' },
+  fox: { line: '#d95f27', bg: '#ffd9c4', ear: 'point', tail: 'bush', a: '#ee6f26', b: '#fff1dc', c: '#4a2618' },
+  bear: { line: '#8b5a34', bg: '#ecd9c6', ear: 'round', tail: 'puff', a: '#9b623b', b: '#eec08a' },
+  frog: { line: '#4f9a3a', bg: '#dff3cf', ear: 'eye', tail: 'leaf', a: '#8cc63f', b: '#4f9a3a' },
+  koala: { line: '#6f7f99', bg: '#e1e6ee', ear: 'round', tail: 'puff', a: '#9ea3ad', b: '#ffd0d6' }
+};
+const animalArt = Object.fromEntries(Object.entries(ANIMALS).map(([name, v]) => {
+  const colors = { o: '#3b1f12', a: v.a, b: v.b || v.a, c: v.c || v.a, w: '#ffffff', k: '#2b1a12' };
+  return [name, { ...v, earL: pixels(EAR[v.ear], colors), earR: pixels(EAR[v.ear], colors, true), tailArt: pixels(TAIL[v.tail], colors) }];
+}));
+const cat = animalArt.cat;
+const earBg = `var(--earL, ${cat.earL}) left bottom / 30px auto no-repeat, var(--earR, ${cat.earR}) right bottom / 30px auto no-repeat`;
+const tailBg = `var(--tail, ${cat.tailArt}) left bottom / contain no-repeat`;
+const animalVars = v => `--line: ${v.line}; --abg: ${v.bg}; --earL: ${v.earL}; --earR: ${v.earR}; --tail: ${v.tailArt};`;
+// Kartu ikut hewan pemiliknya (atribut data-animal dipasang js/theme-packs.js)
+const chatAnimals = Object.entries(animalArt).map(([name, v]) => `body.theme-animal .overlay-item[data-animal="${name}"] { ${animalVars(v)} }`).join('\n');
+const featureAnimals = Object.entries(animalArt).map(([name, v], i) => {
+  const cards = [`.spotlight-card.theme-animal[data-animal="${name}"]`, `.tt-alert-card.theme-animal[data-animal="${name}"]`];
+  const pill = i < 4 ? `.theme-animal .platform-pill.${['total', 'twitch', 'youtube', 'tiktok'][i]}` : null;
+  return [
+    `${[...cards, pill].filter(Boolean).join(', ')} { ${animalVars(v)} }`,
+    `${cards.join(', ')} { background: ${v.bg} !important; border-color: ${v.line} !important; }`,
+    pill ? `${pill} { border-color: ${v.line} !important; }` : ''
+  ].join('\n');
+}).join('\n');
+// Kepala pixel tidak boleh dipotong bulat: telinganya ada di sudut gambar
+const spriteRule = scope => `${scope} img[src*="/images/animals/"] { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; object-fit: contain !important; }`;
+
 const wave = uri(32, 14, `<path d='M0 0h32v2q-8 22-16 6Q8 24 0 2z'/>`);
 const flame = uri(34, 60, `<path d='M34 2H20L6 0l12 20h16zM34 58H20L6 60l12-20h16z' fill='#d85a30'/><path d='M34 16L0 30l34 14z' fill='#ef9f27'/><path d='M34 23L14 30l20 7z' fill='#fac775'/>`, "preserveAspectRatio='none'");
 const spikes = uri(24, 16, `<path d='M0 16L12 0l12 16z' fill='#d85a30'/>`);
@@ -68,11 +118,14 @@ const dinoTail = uri(30, 24, `<path d='M30 2Q18 20 0 22q18 4 30-2z' fill='#c0dd9
 const chatColors = {};
 
 const shapes = {
-  animal: t => `/* Kepala kucing: dua telinga di atas, ekor di samping */
-${t} #overlayChatContainer { gap: 24px; }
-${t} .overlay-item { margin: 16px 30px 0 0; border: 3px solid #f2994a; border-radius: 30px; background: var(--card); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3)); }
-${t} .overlay-item::before { content: ''; position: absolute; left: 14px; right: 14px; top: -20px; height: 19px; background: ${ear} left bottom / 30px 20px no-repeat, ${earR} right bottom / 30px 20px no-repeat; }
-${t} .overlay-item::after { content: ''; position: absolute; right: -30px; bottom: 2px; width: 32px; height: 44px; background: ${catTail} center / contain no-repeat; }`,
+  animal: t => `/* Telinga di atas dan ekor di samping, mengikuti hewan tiap penonton */
+${t} #overlayChatContainer { gap: 34px; }
+${t} .overlay-item { --card: var(--bg-custom, var(--abg, #fff8ee)); margin: 26px 30px 0 0; border: 3px solid var(--line, #e8862e); border-radius: 30px; background: var(--card); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3)); }
+${t} .overlay-item::before { content: ''; position: absolute; left: 14px; right: 14px; top: -31px; height: 30px; background: ${earBg}; }
+${t} .overlay-item::after { content: ''; position: absolute; right: -30px; bottom: 2px; width: 30px; height: 36px; background: ${tailBg}; }
+${spriteRule(t)}
+${t} img.overlay-avatar[src*="/images/animals/"] { width: 46px !important; height: 46px !important; }
+${chatAnimals}`,
   hantu: t => `/* Kain hantu: kubah di atas, ujung bawah bergelombang */
 ${t} #overlayChatContainer { gap: 22px; }
 ${t} .overlay-item { margin-bottom: 14px; padding: 14px 26px 6px 18px; border: 0; border-radius: 44px 44px 0 0; background: var(--card); filter: drop-shadow(0 0 7px rgba(175, 169, 236, 0.9)); }
@@ -189,9 +242,9 @@ function shape(id, p, T, { acc = '::before', extra = null, big = false, flame: s
   const box = css => `${T} { overflow: visible !important; ${css} }`;
   const w = big ? 3 : 2;
   if (id === 'animal') return [
-    box(`border: 3px solid #f2994a !important; border-radius: ${big ? 34 : 30}px !important; margin-top: 20px !important;`),
-    on(A, `left: 16px; right: 16px; bottom: calc(100% + 1px); height: 19px; background: ${ear} left bottom / 30px 20px no-repeat, ${earR} right bottom / 30px 20px no-repeat;`),
-    extra && on(`${T}${extra}`, `left: calc(100% - 1px); bottom: 4px; width: 32px; height: 44px; background: ${catTail} center / contain no-repeat;`)
+    box(`border: 3px solid var(--line, #e8862e) !important; border-radius: ${big ? 34 : 30}px !important; margin-top: 30px !important;`),
+    on(A, `left: 16px; right: 16px; bottom: calc(100% + 1px); height: 30px; background: ${earBg};`),
+    extra && on(`${T}${extra}`, `left: calc(100% - 1px); bottom: 4px; width: 30px; height: 36px; background: ${tailBg};`)
   ];
   if (id === 'hantu') return [
     box(`border: 0 !important; border-radius: ${big ? '54px 54px' : '30px 30px'} 0 0 !important; margin-bottom: 16px !important; filter: drop-shadow(0 0 7px rgba(175, 169, 236, 0.9));`),
@@ -241,19 +294,43 @@ const featureShapes = Object.entries(packs).map(([id, p]) => {
   ].join('\n');
 }).join('\n');
 
-fs.writeFileSync(path.join(root, 'css', 'theme-packs.css'), `/* Dibuat oleh scripts/build-theme-packs.cjs - jangan disunting langsung */\n${shared}\n${featureShapes}\n`);
+fs.writeFileSync(path.join(root, 'css', 'theme-packs.css'), `/* Dibuat oleh scripts/build-theme-packs.cjs - jangan disunting langsung */\n${shared}\n${featureShapes}\n${featureAnimals}\n${spriteRule('.theme-animal')}\n`);
 
 // Daftar maskot untuk dipakai overlay
 fs.writeFileSync(path.join(root, 'js', 'theme-packs.js'), `// Dibuat oleh scripts/build-theme-packs.cjs. Maskot dipilih tetap berdasarkan nama penonton.
 window.ThemePacks = (function () {
-  const packs = ${JSON.stringify(Object.fromEntries(Object.entries(packs).map(([id, p]) => [id, { dir: p.dir, names: p.names }])))};
-  function index(name) {
+  const packs = ${JSON.stringify(Object.fromEntries(Object.entries(packs).map(([id, p]) => [id, { dir: p.dir, ext: p.ext || 'svg', names: p.names }])))};
+  function index(name, count = 4) {
     let hash = 0;
     for (const ch of String(name || '').toLowerCase()) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
-    return hash % 4;
+    return hash % count;
   }
   const has = theme => Object.prototype.hasOwnProperty.call(packs, theme);
-  return { has, index, src: (theme, name) => \`/images/\${packs[theme].dir}/\${packs[theme].names[index(name)]}.svg\` };
+  const src = (theme, name) => {
+    const pack = packs[theme];
+    return \`/images/\${pack.dir}/\${pack.names[index(name, pack.names.length)]}.\${pack.ext}\`;
+  };
+
+  // Tandai kartu dengan hewan pemilik gambarnya, supaya telinga, ekor, dan warnanya ikut
+  const mark = img => {
+    const card = img.closest('.overlay-item, .spotlight-card, .tt-alert-card');
+    if (!card) return;
+    const found = /\\/images\\/animals\\/([a-z]+)\\.png/.exec(img.getAttribute('src') || '');
+    if (found) card.dataset.animal = found[1];
+    else if (/avatar/i.test(img.className)) delete card.dataset.animal;
+  };
+  new MutationObserver(changes => {
+    for (const change of changes) {
+      if (change.type === 'attributes') { if (change.target.tagName === 'IMG') mark(change.target); continue; }
+      for (const node of change.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        if (node.tagName === 'IMG') mark(node);
+        else node.querySelectorAll('img').forEach(mark);
+      }
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+
+  return { has, index, src };
 })();
 `);
 console.log('paket dibuat:', Object.keys(packs).join(', '));
