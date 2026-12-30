@@ -53,16 +53,6 @@
         frame.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups';
         frame.addEventListener('load', () => sendVolume(frame, Number(frame.dataset.volume)));
         frames.set(item.id, frame);
-        // Juga menangkap alamat yang dialihkan (redirect) ke halaman akun di situs ini
-        const loaded = frame;
-        loaded.addEventListener('load', () => {
-          let page = null;
-          try {
-            const at = loaded.contentWindow.location;
-            if (at.origin === location.origin) page = at.pathname;
-          } catch (_) {} // situs lain: alamatnya memang tidak bisa dibaca
-          if (page && !/^\/(?!(canvas|in-game)-)([a-z-]+-)?overlay(\.html)?\/?$/i.test(page)) loaded.src = 'about:blank';
-        });
         stage.append(frame); // urutan layer pakai z-index: memindahkan iframe akan memuatnya ulang
       }
       frame.title = item.name;

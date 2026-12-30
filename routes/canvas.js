@@ -1,17 +1,16 @@
 // Canvas: banyak URL browser source digabung jadi satu overlay OBS.
+// Masih tertutup untuk umum: hanya akun di CANVAS_USERS yang boleh mengatur.
 import express from 'express';
 import crypto from 'crypto';
 import dns from 'dns/promises';
 import net from 'net';
 import { readJsonFile, writeJsonFile, CANVAS_FILE, USERS_FILE, OVERLAYS_FILE } from '../lib/db.js';
-import { getUserFromReq, checkRateLimit } from '../lib/security.js';
+import { getUserFromReq } from '../lib/security.js';
 import { getEntry as getSubtitle } from '../lib/subtitle.js';
 import { customOverlaysOf } from './custom.js';
 import { pngtuberKeyOf } from './pngtuber.js';
 
-// Dari situs sendiri hanya halaman overlay yang boleh masuk canvas, bukan halaman pengaturan akun.
-// Pola yang sama dipakai di public/canvas-overlay.html.
-const OWN_OVERLAY = /^\/(?!(canvas|in-game)-)([a-z-]+-)?overlay(\.html)?\/?$/i;
+const CANVAS_USERS = ['joo_nathan'];
 const MAX_ITEMS = 20;
 
 const privateNets = new net.BlockList();
@@ -34,9 +33,7 @@ const isLocalHost = (host) => {
 function cleanUrl(value, ownHost) {
   let url;
   try { url = new URL(String(value || '').trim()); } catch (_) { return { error: 'URL tidak valid' }; }
-  if (url.host === ownHost && /^https?:$/.test(url.protocol)) {
-    return OWN_OVERLAY.test(url.pathname) ? { url: url.href } : { error: 'Dari StreamPulse hanya halaman overlay yang bisa masuk canvas' };
-  }
+  if (url.host === ownHost && /^https?:$/.test(url.protocol)) return { url: url.href };
   if (url.protocol !== 'https:') return { error: 'Hanya URL https:// yang bisa masuk canvas' };
   if (isLocalHost(url.hostname)) return { error: 'URL localhost / jaringan lokal tidak didukung' };
   if (url.href.length > 2000) return { error: 'URL terlalu panjang' };
@@ -152,6 +149,7 @@ export function createCanvasRouter(io, spotlight) {
   const requireCanvasUser = (req, res, next) => {
     const user = getUserFromReq(req, readJsonFile(USERS_FILE, {}));
     if (!user) return res.status(401).json({ error: 'Login diperlukan' });
+    if (!CANVAS_USERS.includes(user.username)) return res.status(403).json({ error: 'Fitur Canvas belum dibuka untuk umum' });
     req.username = user.username;
     next();
   };
@@ -204,8 +202,6 @@ export function createCanvasRouter(io, spotlight) {
   });
 
   router.post('/canvas/check', requireCanvasUser, async (req, res) => {
-    // Server ikut membuka URL yang dicek, jadi jumlahnya dibatasi
-    if (!checkRateLimit(`canvas_check_${req.username}`, 20, 60 * 1000).allowed) return res.status(429).json({ error: 'Terlalu sering mengecek URL. Coba lagi sebentar.' });
     const { url, error } = cleanUrl(req.body?.url, ownHost(req));
     if (error) return res.status(400).json({ error });
     const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';

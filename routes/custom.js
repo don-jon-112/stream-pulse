@@ -5,7 +5,8 @@ import { getUserFromReq } from '../lib/security.js';
 
 // Custom Overlay: HTML/CSS/JS buatan sendiri yang muncul saat ada event. Kode hanya bisa diubah
 // pemiliknya dan di overlay dijalankan dalam iframe terisolasi (tanpa akses ke data akun).
-const MAX_OVERLAYS = 5;
+const CUSTOM_USERS = ['joo_nathan']; // fitur masih tertutup
+const MAX_OVERLAYS = 20;
 const MAX_CODE = 20000;
 
 const int = (value, min, max, fallback) => Number.isFinite(Number(value)) && value !== '' && value !== null
@@ -49,11 +50,8 @@ export const customOverlaysOf = listFor;
 
 export function findCustomOverlay(id) {
   if (typeof id !== 'string' || !/^cst_[a-f0-9]{16}$/.test(id)) return null;
-  // Kedua berkas dibaca sekali saja, bukan sekali untuk tiap akun
-  const users = readJsonFile(USERS_FILE, {});
-  for (const [username, entry] of Object.entries(readJsonFile(CUSTOM_FILE, {}))) {
-    if (!users[username] || entry.createdAt !== users[username].createdAt) continue;
-    const overlay = entry.overlays.find(o => o.id === id);
+  for (const username of Object.keys(readJsonFile(CUSTOM_FILE, {}))) {
+    const overlay = listFor(username).find(o => o.id === id);
     if (overlay) return { owner: username, overlay };
   }
   return null;
@@ -66,6 +64,7 @@ export function createCustomRouter(io) {
   const requireOwner = (req, res, next) => {
     const user = getUserFromReq(req, readJsonFile(USERS_FILE, {}));
     if (!user) return res.status(401).json({ error: 'Login diperlukan' });
+    if (!CUSTOM_USERS.includes(user.username)) return res.status(403).json({ error: 'Fitur ini belum dibuka' });
     req.username = user.username;
     next();
   };
