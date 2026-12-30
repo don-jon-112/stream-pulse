@@ -570,11 +570,11 @@
   // Menu yang khusus akun login: tersembunyi untuk tamu dan token yang sudah tidak berlaku
   function setMemberMenu(visible, username) {
     const canvas = document.getElementById('drawerCanvasItem');
-    if (canvas) canvas.style.display = username === 'joo_nathan' ? '' : 'none';
+    if (canvas) canvas.style.display = visible ? '' : 'none';
     const png = document.getElementById('drawerPngtuberItem');
     if (png) png.style.display = username === 'joo_nathan' ? '' : 'none';
     const custom = document.getElementById('drawerCustomItem');
-    if (custom) custom.style.display = username === 'joo_nathan' ? '' : 'none';
+    if (custom) custom.style.display = visible ? '' : 'none';
     const item = document.getElementById('drawerSubtitleItem');
     if (item) item.style.display = visible ? '' : 'none';
   }
