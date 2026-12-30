@@ -1289,7 +1289,7 @@
   </script>
 
   <script src="/js/i18n.js"></script>
-  <script src="/js/theme-packs.js?v=pixel2"></script>
+  <script src="/js/theme-packs.js?v=pixel3"></script>
 </head>
 <body>
 
@@ -1438,11 +1438,6 @@
         <button type="button" class="theme-nav-item" data-theme="jajanan">
           <span class="theme-nav-name">Jajanan Pasar</span>
           <span class="theme-nav-sub">klepon & kawan</span>
-        </button>
-
-        <button type="button" class="theme-nav-item" data-theme="dino">
-          <span class="theme-nav-name">Dino</span>
-          <span class="theme-nav-sub">dinosaurus lucu</span>
         </button>
 
         <button type="button" class="theme-nav-item" data-theme="denyut">
@@ -1696,7 +1691,6 @@
               <option value="hantu">Hantu Gemoy</option>
               <option value="angkasa">Luar Angkasa</option>
               <option value="jajanan">Jajanan Pasar</option>
-              <option value="dino">Dino</option>
               <option value="denyut">Neon Denyut</option>
               <option value="terminal">Terminal</option>
               <option value="sticky">Sticky Note</option>
@@ -4807,13 +4801,6 @@
           authorColor: '#25f4ee',
           showAvatars: false
         },
-        'dino': {
-          bgColor: '#f3f8e9',
-          bgOpacity: 100,
-          textColor: '#173404',
-          authorColor: '#3b6d11',
-          showAvatars: true
-        },
         'bubbles': {
           bgColor: '#0f172a',
           bgOpacity: 88,
@@ -4886,7 +4873,7 @@
         }
 
         // Tema berbentuk khusus memakai sudutnya sendiri (overlay mengabaikan slider)
-        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade', 'papan', 'struk', 'kafe', 'akuarium', 'senja', 'vaporwave', 'brutalist', 'koran', 'blueprint', 'clay', 'animal', 'hantu', 'angkasa', 'jajanan', 'dino', 'denyut'].includes(normKey);
+        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade', 'papan', 'struk', 'kafe', 'akuarium', 'senja', 'vaporwave', 'brutalist', 'koran', 'blueprint', 'clay', 'animal', 'hantu', 'angkasa', 'jajanan', 'denyut'].includes(normKey);
         const roundedBox = document.getElementById('wrapperChatRounded');
         if (roundedBox) {
           roundedBox.querySelectorAll('input, button').forEach(el => {
@@ -4979,7 +4966,7 @@
         ['Dasar', ['simple', 'classic', 'compact', 'high-contrast', 'minimal-outline']],
         ['Modern', ['glass', 'glass-v2', 'bubbles', 'bubbles-v2', 'paper', 'paper-v2', 'neon', 'denyut']],
         ['Gaya', ['glitch', 'manga', 'sakura', 'terminal', 'sticky']],
-        ['Maskot', ['animal', 'hantu', 'angkasa', 'jajanan', 'dino']],
+        ['Maskot', ['animal', 'hantu', 'angkasa', 'jajanan']],
         ['Game', ['retro-8bit', 'rpg', 'esports', 'kristal', 'hud', 'balok', 'kartu', 'arcade']],
         ['Santai', ['papan', 'struk', 'kafe', 'akuarium', 'senja']],
         ['Desain', ['vaporwave', 'brutalist', 'koran', 'blueprint', 'clay']],

@@ -519,7 +519,7 @@
   </div>
 
   <script src="/js/socket.io.min.js"></script>
-  <script src="/js/theme-packs.js?v=pixel2"></script>
+  <script src="/js/theme-packs.js?v=pixel3"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const container = document.getElementById('overlayChatContainer');
@@ -718,7 +718,6 @@
           'hantu': 'family=Fredoka:wght@500;600',
           'angkasa': 'family=Fredoka:wght@500;600',
           'jajanan': 'family=Fredoka:wght@500;600',
-          'dino': 'family=Fredoka:wght@500;600',
           'denyut': 'family=Outfit:wght@500;700;800'
         };
         if (themeFonts[t] && !document.getElementById(`themeFonts_${t}`)) {
@@ -742,7 +741,7 @@
         const link = document.getElementById('themeCss');
         const file = THEME_CSS_ALIAS[t] || t;
         if (!/^[a-z0-9-]+$/.test(file)) return link.removeAttribute('href');
-        const href = `/css/themes/${file}.css?v=pixel2`;
+        const href = `/css/themes/${file}.css?v=pixel3`;
         if (link.getAttribute('href') === href) return;
         // Pesan yang tampil sebelum gaya selesai dimuat dicek ulang keterbacaannya
         link.onload = () => document.querySelectorAll('#overlayChatContainer .overlay-item').forEach(keepReadable);
@@ -1332,7 +1331,7 @@
 
       function keepReadable(el) {
         // Tema ini mengatur warna namanya sendiri di atas latar khusus
-        if (document.body.matches('.theme-glitch, .theme-neon, .theme-cyberpunk, .theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay, .theme-animal, .theme-jajanan, .theme-dino, .theme-hantu, .theme-angkasa, .theme-denyut')) return;
+        if (document.body.matches('.theme-glitch, .theme-neon, .theme-cyberpunk, .theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay, .theme-animal, .theme-jajanan, .theme-hantu, .theme-angkasa, .theme-denyut')) return;
         if (Object.prototype.hasOwnProperty.call(approvedThemes, config.theme)) return;
 
         el.querySelectorAll('.overlay-author-name').forEach(name => {
@@ -1584,7 +1583,7 @@
             <div class="overlay-header">
               ${platformTagHtml}
               ${badgesHtml ? `<span class="overlay-badges-container">${badgesHtml}</span>` : ''}
-              <span class="overlay-author-name" style="color: var(--author-custom, ${escapeHtml(authorColor)});${item.platform === 'twitch' && config.useTwitchColors !== false && !isV2Theme && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay, .theme-animal, .theme-jajanan, .theme-dino, .theme-hantu, .theme-angkasa, .theme-denyut') ? ' color: ' + escapeHtml(authorColor) + ' !important;' : ''}">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color: var(--author-custom, ${escapeHtml(authorColor)});${item.platform === 'twitch' && config.useTwitchColors !== false && !isV2Theme && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay, .theme-animal, .theme-jajanan, .theme-hantu, .theme-angkasa, .theme-denyut') ? ' color: ' + escapeHtml(authorColor) + ' !important;' : ''}">${escapeHtml(authorName)}</span>
               ${item.isRedeem ? '' : ''}
             </div>
             <div class="overlay-text ${item.isRedeem ? 'is-redeem bubble-pink' : ''}">${replyHtml}${redeemPrefix}<span class="overlay-message-content">${textHtml}</span></div>
@@ -1768,7 +1767,7 @@
           }
         }
 
-        const isPaperOrLight = document.body.classList.contains('theme-paper') || document.body.classList.contains('theme-light') || config.theme === 'paper' || config.theme === 'light' || document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-wayang, .theme-janur, .theme-kartu, .theme-struk, .theme-kafe, .theme-brutalist, .theme-koran, .theme-clay, .theme-animal, .theme-jajanan, .theme-dino, .theme-hantu');
+        const isPaperOrLight = document.body.classList.contains('theme-paper') || document.body.classList.contains('theme-light') || config.theme === 'paper' || config.theme === 'light' || document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-wayang, .theme-janur, .theme-kartu, .theme-struk, .theme-kafe, .theme-brutalist, .theme-koran, .theme-clay, .theme-animal, .theme-jajanan, .theme-hantu');
         if (isPaperOrLight) {
           if (!customAlertTextColor || customAlertTextColor.toLowerCase() === '#ffffff' || customAlertTextColor.toLowerCase() === '#fff') {
             customAlertTextColor = null; // Biarkan CSS kontras tinggi yang menghiasinya
@@ -1796,7 +1795,7 @@
               ${platformTagHtml}
               ${badgesHtml}
               
-              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay, .theme-animal, .theme-jajanan, .theme-dino, .theme-hantu, .theme-angkasa, .theme-denyut') ? '!important' : ''};">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay, .theme-animal, .theme-jajanan, .theme-hantu, .theme-angkasa, .theme-denyut') ? '!important' : ''};">${escapeHtml(authorName)}</span>
             </div>
             <div class="overlay-event-title" ${customAlertTextColor ? `style="color:${escapeHtml(customAlertTextColor)};"` : ''}>${escapeHtml(customTitle)}${customDetail ? ` • ${escapeHtml(customDetail)}` : ''}</div>
             <div class="overlay-text is-redeem bubble-pink" style="font-style: italic; ${customAlertTextColor ? `color:${escapeHtml(customAlertTextColor)};` : ''}">${formattedText}</div>
@@ -1854,7 +1853,7 @@
           bodyContent = `
             <div class="overlay-header">
               ${platformTagHtml}
-              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay, .theme-animal, .theme-jajanan, .theme-dino, .theme-hantu, .theme-angkasa, .theme-denyut') ? '!important' : ''};">${escapeHtml(authorName)}</span>
+              <span class="overlay-author-name" style="color:${escapeHtml(authorColor)} ${evt.platform === 'twitch' && config.useTwitchColors !== false && !document.body.matches('.theme-manga, .theme-sakura, .theme-sticky, .theme-esports, .theme-rpg, .theme-batik, .theme-wayang, .theme-songket, .theme-angkringan, .theme-becak, .theme-janur, .theme-kristal, .theme-hud, .theme-balok, .theme-kartu, .theme-arcade, .theme-papan, .theme-struk, .theme-kafe, .theme-akuarium, .theme-senja, .theme-vaporwave, .theme-brutalist, .theme-koran, .theme-blueprint, .theme-clay, .theme-animal, .theme-jajanan, .theme-hantu, .theme-angkasa, .theme-denyut') ? '!important' : ''};">${escapeHtml(authorName)}</span>
             </div>
             <div class="overlay-event-title" ${customAlertTextColor ? `style="color:${escapeHtml(customAlertTextColor)};"` : ''}>${escapeHtml(customTitle)}${customDetail ? ` • ${escapeHtml(customDetail)}` : ''}</div>
             ${displayMsg ? `<div class="overlay-text" style="font-style:italic; ${customAlertTextColor ? `color:${escapeHtml(customAlertTextColor)};` : ''}">"${escapeHtml(displayMsg)}"</div>` : ''}

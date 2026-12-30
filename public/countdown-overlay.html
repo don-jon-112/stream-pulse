@@ -73,16 +73,6 @@
     .t-jajanan #fill { background: #97c459; }
     .t-jajanan #runner { display: block; }
 
-    /* ===== Dino ===== */
-    .t-dino { color: #173404; }
-    .t-dino #scene { background: linear-gradient(#ffe0b2 0 70%, #d8b06a 70% 72%, #c28f4e 72%); }
-    .t-dino #scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 30%; height: 260px; background: #e59a6a; opacity: 0.55; clip-path: polygon(0 100%, 12% 25%, 17% 32%, 24% 0, 33% 70%, 41% 45%, 52% 100%, 66% 30%, 70% 36%, 78% 5%, 90% 80%, 100% 50%, 100% 100%); }
-    .t-dino #card { background: #f3f8e9; border: 8px solid #3b6d11; border-radius: 100px 30px 100px 100px; }
-    .t-dino #card::before { content: ''; position: absolute; left: 90px; right: 90px; bottom: calc(100% + 6px); height: 46px; z-index: -1; background: #d85a30; -webkit-mask: conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) 0 0 / 72px 46px repeat-x; mask: conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) 0 0 / 72px 46px repeat-x; }
-    .t-dino #track { background: #dfeeca; }
-    .t-dino #fill { background: #639922; }
-    .t-dino #runner { display: block; }
-
     /* ===== Papan Bandara ===== */
     .t-bandara { font-family: 'Roboto Mono', monospace; color: #f5f5f5; }
     .t-bandara #scene { background: linear-gradient(#2b3342, #11141b); }
@@ -116,7 +106,7 @@
   (function () {
     const params = new URLSearchParams(location.search);
     const $ = id => document.getElementById(id);
-    const THEMES = ['denyut', 'animal', 'angkasa', 'hantu', 'jajanan', 'dino', 'bandara'];
+    const THEMES = ['denyut', 'animal', 'angkasa', 'hantu', 'jajanan', 'bandara'];
     const theme = THEMES.includes(params.get('theme')) ? params.get('theme') : 'denyut';
     const text = (key, fallback) => (params.has(key) ? params.get(key) : fallback).slice(0, 90);
 
@@ -148,13 +138,12 @@
       animal: ['cat', 'dog', 'bunny', 'panda', 'fox', 'bear', 'frog', 'koala'].map((n, i) => [pet(n), 110 + i * 225, 870, 150, `lompat 2.4s ${i * 0.3}s infinite`]),
       angkasa: [[art('angkasa', 'astronot'), 180, 190, 200, 'apung 5s ease-in-out infinite'], [art('angkasa', 'planet'), 1560, 140, 230, 'goyang 8s ease-in-out infinite'], [art('angkasa', 'alien'), 1620, 760, 180, 'apung 4s 1s ease-in-out infinite'], [art('angkasa', 'robot'), 140, 780, 160, 'apung 6s 0.5s ease-in-out infinite']],
       hantu: [[art('hantu', 'boo'), 170, 330, 240, 'apung 3.6s ease-in-out infinite'], [art('hantu', 'pocong'), 1520, 600, 220, 'lompat 1.8s infinite'], [art('hantu', 'tuyul'), 210, 780, 170, 'goyang 2.4s ease-in-out infinite'], [art('hantu', 'kunti'), 1540, 230, 200, 'apung 4.4s 0.8s ease-in-out infinite']],
-      jajanan: ['klepon', 'onde', 'lapis', 'dadar'].map((n, i) => [art('jajanan', n), i < 2 ? 110 + i * 70 : 1540 + (i - 2) * 70, i % 2 ? 720 : 190, 210, `goyang ${2.6 + i * 0.4}s ease-in-out infinite`]),
-      dino: ['trex', 'bronto', 'trike', 'stego', 'ptero', 'ankylo', 'raptor', 'telur'].map((n, i) => [`/images/dino/${n}.png`, 100 + i * 225, 850, 180, n === 'ptero' ? 'apung 3s ease-in-out infinite' : `lompat 2.4s ${i * 0.3}s infinite`])
+      jajanan: ['klepon', 'onde', 'lapis', 'dadar'].map((n, i) => [art('jajanan', n), i < 2 ? 110 + i * 70 : 1540 + (i - 2) * 70, i % 2 ? 720 : 190, 210, `goyang ${2.6 + i * 0.4}s ease-in-out infinite`])
     };
     (DECOR[theme] || []).forEach(add);
     if (theme === 'denyut') $('actors').innerHTML = '<svg class="wave" viewBox="0 0 1920 90"><path d="M0 45h700l40-30 50 60 55-72 45 66 30-24h1000"/></svg>';
 
-    const RUNNER = { animal: pet('cat'), angkasa: art('angkasa', 'astronot'), jajanan: art('jajanan', 'klepon'), dino: '/images/dino/trex.png' };
+    const RUNNER = { animal: pet('cat'), angkasa: art('angkasa', 'astronot'), jajanan: art('jajanan', 'klepon') };
     if (RUNNER[theme]) $('runner').src = RUNNER[theme];
 
     // Hitung dari jam selesai, bukan menambah detik, supaya tidak melenceng kalau tab diperlambat

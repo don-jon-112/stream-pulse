@@ -41,7 +41,6 @@ const packs = {
   hantu: { dir: 'hantu', first: 'pocong', names: ['pocong', 'tuyul', 'boo', 'kunti'], lines: ['#afa9ec', '#5dcaa5', '#eeedfe', '#d4537e'], bg: '#eeedfe', soft: '#dcd9fb', text: '#26215c', name: '#3c3489', accent: '#afa9ec', onAccent: '#1d1838', mark: `<path d='M4 22V11a8 8 0 0 1 16 0v11l-3-2.5-2.5 2.5-2.5-2.5L9.500 22 7 19.500z'/>` },
   angkasa: { dir: 'angkasa', first: 'astronot', names: ['astronot', 'alien', 'robot', 'planet'], lines: ['#378add', '#97c459', '#5dcaa5', '#ef9f27'], bg: '#0b1b3a', soft: '#16294f', text: '#ffffff', name: '#85b7eb', accent: '#378add', onAccent: '#04122b', mark: `<path d='${star}'/>` },
   jajanan: { dir: 'jajanan', first: 'klepon', names: ['klepon', 'onde', 'lapis', 'dadar'], lines: ['#639922', '#ba7517', '#d4537e', '#97c459'], bg: '#fff8ee', soft: '#f1ecd2', text: '#3b2314', name: '#3b6d11', accent: '#97c459', onAccent: '#173404', mark: `<circle cx='7' cy='8' r='3.5'/><circle cx='17' cy='11' r='3.5'/><circle cx='10' cy='18' r='3.5'/>` },
-  dino: { dir: 'dino', ext: 'png', first: 'trex', names: ['trex', 'bronto', 'trike', 'stego', 'ptero', 'ankylo', 'raptor', 'telur'], lines: ['#4e8a2a', '#2f78c4', '#d9701c', '#7a4fb0'], bg: '#f3f8e9', soft: '#dfeeca', text: '#173404', name: '#3b6d11', accent: '#97c459', onAccent: '#173404', mark: `<ellipse cx='12' cy='17' rx='4' ry='5'/><path d='M10 13L3 4l8 6zM12 12l0-11 2 11zM14 13l7-9-5 11z'/>` }
 };
 
 const img = (p, name) => `url('/images/${p.dir}/${name}.${p.ext || 'svg'}')`;
@@ -89,58 +88,7 @@ const earBg = `var(--earL, ${cat.earL}) left bottom / 30px auto no-repeat, var(-
 const tailBg = `var(--tail, ${cat.tailArt}) left bottom / contain no-repeat`;
 const animalVars = v => `--line: ${v.line}; --abg: ${v.bg}; --earL: ${v.earL}; --earR: ${v.earR}; --tail: ${v.tailArt};`;
 // Kartu ikut hewan pemiliknya (atribut data-animal dipasang js/theme-packs.js)
-const chatAnimals = Object.entries(animalArt).map(([name, v]) => `body.theme-animal .overlay-item[data-animal="${name}"] { ${animalVars(v)} }`).join('\n');
-// ---- Tema Dino: tiap jenis punya siluet sendiri (hiasan atas, bawah, dan samping) ----
-const TOP = {
-  bumps: ['...oooo...', '..oaaaao..', '.oaabbaao.', 'oaaaaaaaao'],
-  neck: ['....oooooooo....', '..ooaaaaaaaaoo..', '.oaaabbaabbaaao.', 'oaaaaaaaaaaaaaao'],
-  horn: ['oo........', 'owo.......', 'owwo......', '.owwo.....', '.owwwo....', '..owwwo...', '..owwwwo..', '.oaaaaaao.'],
-  frill: ['...oo...', '..obbo..', '.oaaaao.', 'oaaaaaao'],
-  plate: ['.....oo.....', '....obbo....', '...obbbbo...', '..obbbbbbo..', '.obbbbbbbbo.', 'obbbbbbbbbbo', '.obbbbbbbbo.', '..oobbbboo..'],
-  wing: ['oo..........', 'oaoo........', 'oabaoo......', 'oabbbaooo...', 'oaabbbbaaoo.', 'oaoabbaobbao', 'oo.oaao.oaao', '....oo...oo.'],
-  knob: ['..oooo..', '.owwbbo.', '.obbbbo.', 'obbbbbbo', 'oaaaaaao'],
-  feather: ['.oo.......', 'oaao..oo..', 'oabao.oao.', '.oabaooabo', '.oaabaabao', '..oaabbaao', '...oaaaaao'],
-  shell: ['....oo....', '...owwo...', '..owwwwo..', '.owwwwwwo.', 'owwwbwwwwo', 'owwwwwwbwo']
-};
-const BOTTOM = {
-  teeth: ['owwwwo', '.owwo.', '..oo..'],
-  feet: ['.oaaaao.............', '.oaaaao.............', '.owowoo.............'],
-  shell: ['owwwwwwwwo', '.owwo.owo.', '..oo...o..']
-};
-const SIDE = {
-  tail: ['oooo........', 'oaaaoo......', 'oaaaaaoo....', 'obbaaaaaoo..', 'obbbbaaaaaoo', 'oooooooooooo'],
-  club: ['.......oooo.', '......owbbbo', 'ooooooobbbbo', 'oaaaaaabbbbo', 'ooooooobbbbo', '......obbbbo', '.......oooo.'],
-  spike: ['.......oo...', '......obo...', 'oooo.obo.oo.', 'oaaaoobooobo', 'oaaaaaaaaoo.', 'oooooooooo..']
-};
-const DINOS = {
-  trex: { line: '#4e8a2a', bg: '#e4f3cf', a: '#7cb342', b: '#c5e1a5', top: 'bumps', bottom: 'teeth', side: 'tail' },
-  bronto: { line: '#2f78c4', bg: '#dcefff', a: '#4a9be0', b: '#a9d3f7', top: 'neck', bottom: 'feet', side: 'tail' },
-  trike: { line: '#d9701c', bg: '#ffe8cc', a: '#f59130', b: '#ffd59a', top: 'frill', corner: 'horn', bottom: 'feet', side: 'tail' },
-  stego: { line: '#7a4fb0', bg: '#ecdff9', a: '#9c6fd0', b: '#e0524c', top: 'plate', bottom: 'feet', side: 'spike' },
-  ptero: { line: '#d9574a', bg: '#ffe0da', a: '#ee7263', b: '#ffc08a', corner: 'wing', side: 'tail' },
-  ankylo: { line: '#8a5a34', bg: '#f2e1cc', a: '#a9743f', b: '#e3c393', top: 'knob', bottom: 'feet', side: 'club' },
-  raptor: { line: '#1f8c86', bg: '#d6f3ef', a: '#2fa8a0', b: '#9be0d8', corner: 'feather', bottom: 'feet', side: 'tail' },
-  telur: { line: '#c99a1e', bg: '#fff4bf', a: '#f5cf4a', b: '#d9d3c4', top: 'shell', bottom: 'shell' }
-};
-const none = 'linear-gradient(transparent, transparent)';
-const dinoArt = Object.fromEntries(Object.entries(DINOS).map(([name, v]) => {
-  const colors = { o: '#3b1f12', a: v.a, b: v.b, w: '#fffaf0' };
-  const size = v.corner && TOP[v.corner].length * (name === 'ptero' ? 4 : 3);
-  const corners = v.corner && `${pixels(TOP[v.corner], colors)} left bottom / auto ${size}px no-repeat, ${pixels(TOP[v.corner], colors, true)} right bottom / auto ${size}px no-repeat`;
-  const row = v.top && `${pixels(TOP[v.top], colors)} center bottom / auto ${TOP[v.top].length * 3}px repeat-x`;
-  return [name, {
-    ...v,
-    topArt: [corners, row].filter(Boolean).join(', '),
-    bottomArt: v.bottom ? `${pixels(BOTTOM[v.bottom], colors)} center top / auto 9px repeat-x` : none,
-    sideArt: v.side ? `${pixels(SIDE[v.side], colors)} left bottom / contain no-repeat` : none
-  }];
-}));
-const trex = dinoArt.trex;
-const dinoVars = v => `--line: ${v.line}; --abg: ${v.bg}; --top: ${v.topArt}; --bottom: ${v.bottomArt}; --side: ${v.sideArt};`;
-const topBg = `var(--top, ${trex.topArt})`;
-const sideBg = `var(--side, ${trex.sideArt})`;
-const chatDinos = Object.entries(dinoArt).map(([name, v]) => `body.theme-dino .overlay-item[data-animal="${name}"] { ${dinoVars(v)} }`).join('\n');
-const featureOwners = (theme, list, vars) => Object.entries(list).map(([name, v], i) => {
+const chatAnimals = Object.entries(animalArt).map(([name, v]) => `body.theme-animal .overlay-item[data-animal="${name}"] { ${animalVars(v)} }`).join('\n');const featureOwners = (theme, list, vars) => Object.entries(list).map(([name, v], i) => {
   const cards = [`.spotlight-card.theme-${theme}[data-animal="${name}"]`, `.tt-alert-card.theme-${theme}[data-animal="${name}"]`];
   const pill = i < 4 ? `.theme-${theme} .platform-pill.${['total', 'twitch', 'youtube', 'tiktok'][i]}` : null;
   return [
@@ -150,9 +98,8 @@ const featureOwners = (theme, list, vars) => Object.entries(list).map(([name, v]
   ].join('\n');
 }).join('\n');
 const featureAnimals = featureOwners('animal', animalArt, animalVars);
-const featureDinos = featureOwners('dino', dinoArt, dinoVars);
 // Kepala pixel tidak boleh dipotong bulat: telinganya ada di sudut gambar
-const spriteRule = (scope, dir = 'animals') => `${scope} img[src*="/images/${dir}/"] { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; object-fit: contain !important; }`;
+const spriteRule = scope => `${scope} img[src*="/images/animals/"] { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; object-fit: contain !important; }`;
 
 const wave = uri(32, 14, `<path d='M0 0h32v2q-8 22-16 6Q8 24 0 2z'/>`);
 const flame = uri(34, 60, `<path d='M34 2H20L6 0l12 20h16zM34 58H20L6 60l12-20h16z' fill='#d85a30'/><path d='M34 16L0 30l34 14z' fill='#ef9f27'/><path d='M34 23L14 30l20 7z' fill='#fac775'/>`, "preserveAspectRatio='none'");
@@ -185,16 +132,7 @@ ${t} .overlay-item { margin: 0 14px; padding: 10px 16px; border: 3px solid #3b6d
 ${t} .overlay-item::before, ${t} .overlay-item::after { content: ''; position: absolute; top: 50%; width: 20px; height: 6px; margin-top: -3px; border-radius: 3px; background: #3b6d11; }
 ${t} .overlay-item::before { right: 100%; }
 ${t} .overlay-item::after { left: 100%; }
-${t} .overlay-body { padding: 5px 12px; border-radius: 8px; background: var(--card); }`,
-  dino: t => `/* Tiap dino punya siluet sendiri: hiasan atas, gigi atau kaki di bawah, ekor di samping */
-${t} #overlayChatContainer { gap: 40px; }
-${t} .overlay-item { --card: var(--bg-custom, var(--abg, #e4f3cf)); margin: 32px 46px 10px 0; border: 3px solid var(--line, #4e8a2a); border-radius: 14px; background: var(--card); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3)); }
-${t} .overlay-item::before { content: ''; position: absolute; left: 10px; right: 10px; bottom: calc(100% + 1px); height: 32px; background: ${topBg}; }
-${t} .overlay-item::after { content: ''; position: absolute; left: calc(100% + 2px); bottom: 2px; width: 46px; height: 30px; background: ${sideBg}; }
-${t} .overlay-body::before { content: ''; position: absolute; left: 16px; right: 16px; top: calc(100% + 1px); height: 9px; background: var(--bottom, ${trex.bottomArt}); }
-${spriteRule(t, 'dino')}
-${t} img.overlay-avatar[src*="/images/dino/"] { width: 46px !important; height: 46px !important; }
-${chatDinos}`
+${t} .overlay-body { padding: 5px 12px; border-radius: 8px; background: var(--card); }`
 };
 
 for (const [id, base] of Object.entries(packs)) {
@@ -305,11 +243,7 @@ function shape(id, p, T, { acc = '::before', extra = null, big = false, flame: s
     on(A, `right: calc(100% + ${big ? 8 : 4}px); top: 50%; width: 18px; height: 6px; margin-top: -3px; border-radius: 3px; background: #3b6d11;`),
     extra && on(`${T}${extra}`, `left: calc(100% + 8px); top: 50%; width: 18px; height: 6px; margin-top: -3px; border-radius: 3px; background: #3b6d11;`)
   ];
-  return [
-    box(`border: ${big ? 4 : 3}px solid var(--line, #4e8a2a) !important; border-radius: ${big ? 18 : 12}px !important; margin-top: 34px !important;${extra && big ? ' margin-right: 48px !important;' : ''} filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));`),
-    on(A, `left: 12px; right: 12px; bottom: calc(100% + 1px); height: 32px; background: ${topBg};`),
-    extra && on(`${T}${extra}`, `left: calc(100% + 2px); bottom: 6px; width: 46px; height: 30px; background: ${sideBg};`)
-  ];
+  return [];
 }
 
 const featureShapes = Object.entries(packs).map(([id, p]) => {
@@ -326,7 +260,7 @@ const featureShapes = Object.entries(packs).map(([id, p]) => {
     `${t} #text { margin-left: 1.2em !important; padding-left: 1.7em !important; }`,
     `${t}.layout-pills .viewers-widget { outline: 0; }`,
     `.tt-alert-card${t}, .widget-gifter-wrap${t}, .widget-likes-wrap${t}, .widget-goals-wrap${t} { max-width: min(420px, calc(100% - 68px)); margin-left: auto !important; margin-right: auto !important; }`,
-    id === 'animal' || id === 'dino' ? `.spotlight-card${t} { margin-right: 32px !important; max-width: calc(100% - 40px); }` : '',
+    id === 'animal' ? `.spotlight-card${t} { margin-right: 32px !important; max-width: calc(100% - 40px); }` : '',
     `${t}.layout-minimal .viewers-widget { background: ${p.bg} !important; padding: 6px 16px; }`,
     `${t}.layout-minimal .viewers-widget * { text-shadow: none !important; }`,
     id === 'angkasa' ? `.spotlight-card${t}, .tt-alert-card${t}, .widget-gifter-wrap${t}, .widget-likes-wrap${t}, .widget-goals-wrap${t} { margin-top: 16px !important; }` : '',
@@ -339,7 +273,7 @@ const featureShapes = Object.entries(packs).map(([id, p]) => {
   ].join('\n');
 }).join('\n');
 
-fs.writeFileSync(path.join(root, 'css', 'theme-packs.css'), `/* Dibuat oleh scripts/build-theme-packs.cjs - jangan disunting langsung */\n${shared}\n${featureShapes}\n${featureAnimals}\n${featureDinos}\n${spriteRule('.theme-animal')}\n${spriteRule('.theme-dino', 'dino')}\n`);
+fs.writeFileSync(path.join(root, 'css', 'theme-packs.css'), `/* Dibuat oleh scripts/build-theme-packs.cjs - jangan disunting langsung */\n${shared}\n${featureShapes}\n${featureAnimals}\n${spriteRule('.theme-animal')}\n`);
 
 // Daftar maskot untuk dipakai overlay
 fs.writeFileSync(path.join(root, 'js', 'theme-packs.js'), `// Dibuat oleh scripts/build-theme-packs.cjs. Maskot dipilih tetap berdasarkan nama penonton.
@@ -360,7 +294,7 @@ window.ThemePacks = (function () {
   const mark = img => {
     const card = img.closest('.overlay-item, .spotlight-card, .tt-alert-card');
     if (!card) return;
-    const found = /\\/images\\/(?:animals|dino)\\/([a-z]+)\\.png/.exec(img.getAttribute('src') || '');
+    const found = /\\/images\\/animals\\/([a-z]+)\\.png/.exec(img.getAttribute('src') || '');
     if (found) card.dataset.animal = found[1];
     else if (/avatar/i.test(img.className)) delete card.dataset.animal;
   };
