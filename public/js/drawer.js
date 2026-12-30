@@ -123,6 +123,18 @@
           </div>
         </a>
 
+        <a href="/overlay-app" class="drawer-nav-item">
+          <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Aplikasi Overlay</span>
+            <span class="drawer-nav-desc">Unduh chat melayang di atas game (Windows)</span>
+          </div>
+        </a>
+
         <!-- Hanya muncul setelah login terverifikasi (lihat syncUserProfile) -->
         <a href="/subtitle" class="drawer-nav-item" id="drawerSubtitleItem" style="display:none">
           <div class="drawer-icon-wrap" style="color:#f59e0b; background:rgba(245,158,11,0.14);">

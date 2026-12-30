@@ -1,0 +1,13 @@
+{
+  "identifier": "hud",
+  "windows": ["hud"],
+  "remote": { "urls": ["https://joo-nathan.my.id/*"] },
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-start-dragging",
+    "allow-set-lock",
+    "allow-toggle-lock",
+    "allow-close-app",
+    "allow-minimize"
+  ]
+}

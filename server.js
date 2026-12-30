@@ -376,6 +376,10 @@ app.get(['/in-game-overlay', '/game-overlay', '/hud'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'in-game-overlay.html'));
 });
 
+app.get('/overlay-app', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'overlay-app.html'));
+});
+
 function ensurePortableZip() {
   const targetZip = path.join(__dirname, 'public', 'downloads', 'StreamPulse-Overlay-Portable.zip');
   const legacyZip = path.join(__dirname, 'public', 'downloads', 'StreamPulse-Portable-Win64.zip');
