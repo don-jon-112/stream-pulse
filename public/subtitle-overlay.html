@@ -139,6 +139,27 @@
     .theme-berantakan.stack-down .w:nth-child(even), .theme-berantakan.stack-up .w:nth-child(even) { margin-left: 1.4em; }
     @keyframes scatter { from { transform: scale(2) rotate(25deg); opacity: 0; } }
 
+    /* Struk Kasir: kertas dengan tepi sobek; halaman sebelumnya tetap terlihat memudar di atasnya */
+    #history:empty { display: none; }
+    .theme-struk #subtitle { position: relative; width: 36%; box-sizing: border-box; padding: 0.6em 0.9em 0.5em; background: var(--fill); font-family: 'Courier Prime', 'Courier New', monospace; font-weight: 700; line-height: 1.4; }
+    .theme-struk #subtitle::before { content: '** OBROLAN LIVE **'; display: block; text-align: center; padding-bottom: 0.3em; margin-bottom: 0.35em; border-bottom: 0.08em dashed currentColor; font-size: 0.8em; }
+    .theme-struk #subtitle::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 0.45em; background: conic-gradient(from -45deg at bottom, #0000, var(--fill) 1deg 89deg, #0000 90deg) 50% 0 / 0.9em 100%; }
+    .theme-struk #history div { opacity: 0.4; font-weight: 400; }
+    .theme-struk #history div:last-child { opacity: 0.65; animation: feed 0.25s ease-out; }
+    .theme-struk #text { display: block; }
+    .theme-struk .w { display: inline-block; animation: print 0.25s steps(6); }
+    .theme-struk .w.now::after { content: '_'; animation: blink 1s steps(1) infinite; }
+    @keyframes print { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes feed { from { transform: translateY(0.9em); } }
+
+    /* Papan Bandara: tiap huruf punya kotak yang berputar sebelum berhenti */
+    .theme-bandara #subtitle { font-family: 'Roboto Mono', monospace; font-weight: 700; line-height: 1.9; text-transform: uppercase; }
+    .theme-bandara .w { display: inline-block; white-space: nowrap; margin: 0 0.3em; }
+    .theme-bandara .ch { display: inline-block; width: 1em; margin: 0 0.04em; text-align: center; line-height: 1.55; border-radius: 0.12em; background: linear-gradient(rgba(255, 255, 255, 0.07) 0 48%, rgba(0, 0, 0, 0.85) 48% 53%, transparent 53%), var(--fill); box-shadow: 0 0.08em 0.15em rgba(0, 0, 0, 0.5); }
+    .theme-bandara .w.now { color: #facc15; }
+    .theme-bandara .ch.spin { animation: flap 0.07s linear infinite; }
+    @keyframes flap { 50% { transform: scaleY(0.82); } }
+
     /* Per kata: satu kata per baris; kata baru menyusul ke bawah atau menumpuk ke atas */
     .stack-down #subtitle #text, .stack-up #subtitle #text { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.08em; vertical-align: top; }
     .stack-up #subtitle #text { flex-direction: column-reverse; }
@@ -155,7 +176,7 @@
   <link rel="stylesheet" href="/css/theme-packs.css">
 </head>
 <body class="theme-cinema">
-  <div id="subtitle"><span id="text"></span><div id="trans"></div></div>
+  <div id="subtitle"><div id="history"></div><span id="text"></span><div id="trans"></div></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/subtitle-themes.js"></script>
@@ -164,6 +185,7 @@
   const box = document.getElementById('subtitle');
   const text = document.getElementById('text');
   const trans = document.getElementById('trans');
+  const history = document.getElementById('history');
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
   const demo = params.has('demo');
@@ -185,6 +207,7 @@
     live = [];
     start = previous = 0;
     trans.textContent = '';
+    history.textContent = '';
   }
 
   // Span lama dipertahankan agar animasi hanya terjadi pada kata yang baru
@@ -197,7 +220,8 @@
         span.className = 'w';
         text.append(span);
       }
-      if (spans[i].textContent !== word) spans[i].textContent = word;
+      if (theme().tiles) flap(spans[i], word);
+      else if (spans[i].textContent !== word) spans[i].textContent = word;
     });
     while (spans.length > words.length) {
       const last = text.lastElementChild;
@@ -205,6 +229,40 @@
       last.remove();
     }
     [...spans].forEach((span, i) => span.classList.toggle('now', i === words.length - 1));
+  }
+
+  // Papan Bandara: hanya huruf yang berubah yang diputar
+  const FLAPS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  function flap(span, word) {
+    const chars = [...word];
+    while (span.children.length > chars.length) span.lastElementChild.remove();
+    chars.forEach((char, i) => {
+      let tile = span.children[i];
+      if (!tile) {
+        tile = Object.assign(document.createElement('span'), { className: 'ch' });
+        span.append(tile);
+      }
+      if (tile.dataset.c === char) return;
+      tile.dataset.c = char;
+      clearInterval(tile.timer);
+      let turns = 3 + i;
+      tile.classList.add('spin');
+      tile.timer = setInterval(() => {
+        const landed = --turns <= 0;
+        tile.textContent = landed ? char : FLAPS[Math.floor(Math.random() * FLAPS.length)];
+        if (!landed) return;
+        tile.classList.remove('spin');
+        clearInterval(tile.timer);
+      }, 70);
+      tile.textContent = FLAPS[i % FLAPS.length];
+    });
+  }
+
+  // Halaman yang baru lewat disimpan di atas teks (hanya tema yang punya riwayat)
+  function remember(words) {
+    if (!theme().history) return;
+    history.append(Object.assign(document.createElement('div'), { textContent: words.join(' ') }));
+    while (history.children.length > theme().history) history.firstElementChild.remove();
   }
 
   // Indeks kata pertama yang tidak muat di halaman, atau -1
@@ -235,6 +293,7 @@
       const next = overflowIndex();
       if (next < 0) break;
       previous = start;
+      remember(words.slice(start, start + next));
       start += next;
       text.textContent = '';
     }
@@ -297,6 +356,7 @@
       document.head.append(link);
     }
     text.textContent = '';
+    history.textContent = '';
     start = previous = 0;
     render();
   }

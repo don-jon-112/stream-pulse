@@ -17,6 +17,8 @@ window.SUBTITLE_THEMES = {
   angkasa:  { name: 'Luar Angkasa', color: '#ffffff', accent: '#0b1b3a', align: 'center', lines: 2, bg: 100, uppercase: false, font: 'Fredoka:wght@600' },
   jajanan:  { name: 'Jajanan Pasar', color: '#3b2314', accent: '#fff8ee', align: 'center', lines: 2, bg: 100, uppercase: false, font: 'Fredoka:wght@600' },
   dino:     { name: 'Dino', color: '#173404', accent: '#f3f8e9', align: 'center', lines: 2, bg: 100, uppercase: false, font: 'Fredoka:wght@600' },
+  struk:    { name: 'Struk Kasir', color: '#222222', accent: '#fdfcf7', align: 'left',   lines: 2, bg: 100, uppercase: false, history: 2, font: 'Courier+Prime:wght@400;700' },
+  bandara:  { name: 'Papan Bandara', color: '#f5f5f5', accent: '#1c1c20', align: 'center', lines: 2, bg: 100, uppercase: true, tiles: true, font: 'Roboto+Mono:wght@700' },
   terminal: { name: 'Terminal',    color: '#4ade80', accent: '#02160c', align: 'left',   lines: 2, bg: 85,  uppercase: false, font: 'VT323' },
   glitch:   { name: 'Glitch',      color: '#ffffff', accent: '#ff2bd6', align: 'center', lines: 2, bg: 0,   uppercase: true,  font: 'Rubik:wght@900' },
   guntingan: { name: 'Guntingan',  color: '#111111', accent: '#e11d48', align: 'center', lines: 2, bg: 0,   uppercase: false, font: 'Abril+Fatface&family=Anton&family=Permanent+Marker' },
