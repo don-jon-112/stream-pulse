@@ -41,14 +41,7 @@
     <form class="cd-box" id="form">
       <h3>Atur countdown</h3>
       <div class="cd-themes" id="themes" role="group" aria-label="Tema"></div>
-      <label>Hitung mundur
-        <select class="cd-input" name="mode">
-          <option value="menit">Selama sekian menit</option>
-          <option value="jam">Sampai jam tertentu</option>
-        </select>
-      </label>
-      <label id="rowMenit">Lama (menit)<input class="cd-input" type="number" name="menit" min="1" max="720" value="5"></label>
-      <label id="rowJam" hidden>Jam mulai<input class="cd-input" type="time" name="jam" value="19:00"></label>
+      <label>Lama (menit)<input class="cd-input" type="number" name="menit" min="1" max="720" value="5"></label>
       <label>Judul<input class="cd-input" name="judul" maxlength="90" value="Live segera dimulai"></label>
       <label>Pesan di bawah angka<input class="cd-input" name="pesan" maxlength="90" value="Ambil camilan dulu, ya"></label>
       <label>Tulisan saat waktu habis<input class="cd-input" name="selesai" maxlength="90" value="Mulai sekarang!"></label>
@@ -100,11 +93,8 @@
     let timer = null;
     function update() {
       const data = Object.fromEntries(new FormData(form));
-      const jam = data.mode === 'jam';
-      $('rowMenit').hidden = jam;
-      $('rowJam').hidden = !jam;
       [...$('themes').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === theme)));
-      const query = new URLSearchParams({ theme, [jam ? 'jam' : 'menit']: jam ? data.jam : data.menit, judul: data.judul, pesan: data.pesan, selesai: data.selesai });
+      const query = new URLSearchParams({ theme, menit: data.menit, judul: data.judul, pesan: data.pesan, selesai: data.selesai });
       if (!form.elements.latar.checked) query.set('latar', '0');
       $('url').value = `${location.origin}/countdown-overlay?${query}`;
       localStorage.setItem(KEY, JSON.stringify({ ...data, latar: form.elements.latar.checked, theme }));

@@ -159,15 +159,7 @@
 
     // Hitung dari jam selesai, bukan menambah detik, supaya tidak melenceng kalau tab diperlambat
     const now = Date.now();
-    let end = now + Math.min(720, Math.max(0, Number(params.get('menit') ?? 5) || 0)) * 60000;
-    const clock = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(params.get('jam') || '');
-    if (clock) {
-      const at = new Date();
-      at.setHours(Number(clock[1]), Number(clock[2]), 0, 0);
-      // Lewat lebih dari 12 jam berarti yang dimaksud jam itu besok
-      if (now - at.getTime() > 12 * 3600000) at.setDate(at.getDate() + 1);
-      end = at.getTime();
-    }
+    const end = now + Math.min(720, Math.max(0, Number(params.get('menit') ?? 5) || 0)) * 60000;
     const total = Math.max(1000, end - now);
 
     let shown = '';
