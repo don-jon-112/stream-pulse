@@ -1,0 +1,125 @@
+/* Tema overlay "denyut" (Neon Denyut) - dimuat oleh overlay.html hanya saat tema ini dipakai */
+/* Warna garis neon: --na dan --nb. Urutannya: platform, lalu peran (mod, VIP) menimpa. */
+body.theme-denyut { font-family: 'Outfit', 'Inter', sans-serif; }
+body.theme-denyut #overlayChatContainer { gap: 12px; }
+
+body.theme-denyut .overlay-item {
+  --na: #a970ff;
+  --nb: #6d8bff;
+  --card: var(--bg-custom, #0b0d18);
+  position: relative;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
+  color: var(--text-custom, #f2f3ff);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--na) 55%, transparent));
+}
+body.theme-denyut .overlay-item.platform-youtube { --na: #ff5d6c; --nb: #ff9a3d; }
+body.theme-denyut .overlay-item.platform-tiktok { --na: #25f4ee; --nb: #fe2c87; }
+body.theme-denyut .overlay-item.is-mod,
+body.theme-denyut .overlay-item.is-broadcaster { --na: #34f5a4; --nb: #25d9f4; }
+body.theme-denyut .overlay-item.is-vip { --na: #ff5ec4; --nb: #b45cff; }
+
+body.theme-denyut .overlay-body { display: flex !important; flex-direction: column !important; align-items: flex-start; gap: 0 !important; min-width: 0; overflow: visible; }
+
+/* Label nama miring di atas kartu, dengan garis denyut */
+body.theme-denyut .overlay-header {
+  position: relative;
+  z-index: 1;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px !important;
+  margin: 0 14px -11px !important;
+  padding: 2px 16px 2px 14px;
+  background: linear-gradient(90deg, var(--na), var(--nb));
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+}
+body.theme-denyut .overlay-header::after {
+  content: '';
+  flex: none;
+  width: 32px;
+  height: 13px;
+  background: #070914;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 14' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 7h8l3-5 5 10 4-8 2 3h10'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 14' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 7h8l3-5 5 10 4-8 2 3h10'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: denyutNadi 1.4s ease-in-out infinite;
+}
+@keyframes denyutNadi { 0%, 100% { opacity: 0.45; transform: scaleY(0.8); } 30% { opacity: 1; transform: scaleY(1.15); } }
+body.theme-denyut .overlay-author-name { color: #070914 !important; font-weight: 800; text-shadow: none !important; }
+
+/* Kartu bersudut terpotong dengan garis tepi bergradasi */
+body.theme-denyut .overlay-text {
+  position: relative;
+  isolation: isolate;
+  padding: 15px 20px 10px;
+  color: var(--text-custom, #f2f3ff) !important;
+  text-shadow: none !important;
+  background: linear-gradient(135deg, var(--na), var(--nb));
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+body.theme-denyut .overlay-text::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background: var(--card);
+  clip-path: inherit;
+}
+body.theme-denyut .overlay-message-content { color: var(--text-custom, #f2f3ff) !important; }
+body.theme-denyut .overlay-avatar { flex-shrink: 0; margin-top: 9px; border: 2px solid var(--na); box-shadow: none; }
+
+/* Notifikasi (gift, langganan, raid): bentuk segi enam dengan kilatan */
+body.theme-denyut .overlay-item.overlay-event { --na: #ffb020; --nb: #ff4d6d; margin-left: 26px; }
+body.theme-denyut .overlay-item.overlay-event .overlay-body {
+  position: relative;
+  isolation: isolate;
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px !important;
+  padding: 9px 30px;
+  background: linear-gradient(90deg, var(--na), var(--nb));
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+}
+body.theme-denyut .overlay-item.overlay-event .overlay-body::before { content: ''; position: absolute; inset: 1.5px; z-index: -1; background: var(--card); clip-path: inherit; }
+body.theme-denyut .overlay-item.overlay-event .overlay-body::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60px;
+  width: 46px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: skewX(-20deg);
+  animation: denyutKilat 3.5s ease-in 0.4s 2;
+}
+@keyframes denyutKilat { from { left: -60px; } 45%, to { left: 120%; } }
+body.theme-denyut .overlay-item.overlay-event .overlay-header { margin: 0 !important; padding: 0; background: none; clip-path: none; }
+body.theme-denyut .overlay-item.overlay-event .overlay-header::after { content: none; }
+body.theme-denyut .overlay-item.overlay-event .overlay-author-name { color: var(--na) !important; }
+body.theme-denyut .overlay-item.overlay-event .overlay-text { padding: 0; background: none; clip-path: none; }
+body.theme-denyut .overlay-item.overlay-event .overlay-text::before { content: none; }
+body.theme-denyut .overlay-event-title,
+body.theme-denyut .overlay-event-detail { color: var(--text-custom, #f2f3ff) !important; }
+
+/* Rata kanan */
+body.theme-denyut #overlayChatContainer.align-right .overlay-body { align-items: flex-end !important; }
+body.theme-denyut #overlayChatContainer.align-right .overlay-item.overlay-event { margin-right: 26px; }
+
+/* Mendatar: label tetap di atas kartu */
+body.theme-denyut #overlayChatContainer.direction-horizontal .overlay-item { padding: 0 !important; align-items: flex-end !important; }
+body.theme-denyut #overlayChatContainer.direction-horizontal .overlay-item:not(.overlay-event) .overlay-body { flex-direction: column !important; align-items: flex-start !important; gap: 0 !important; }
+body.theme-denyut #overlayChatContainer.direction-horizontal .overlay-item:not(.overlay-event) .overlay-header { margin-bottom: -11px !important; }
+body.theme-denyut #overlayChatContainer.direction-horizontal .overlay-text { display: block !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-denyut .overlay-header::after,
+  body.theme-denyut .overlay-item.overlay-event .overlay-body::after { animation: none; }
+}

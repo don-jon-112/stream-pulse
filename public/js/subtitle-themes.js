@@ -17,6 +17,7 @@ window.SUBTITLE_THEMES = {
   angkasa:  { name: 'Luar Angkasa', color: '#ffffff', accent: '#0b1b3a', align: 'center', lines: 2, bg: 100, uppercase: false, font: 'Fredoka:wght@600' },
   jajanan:  { name: 'Jajanan Pasar', color: '#3b2314', accent: '#fff8ee', align: 'center', lines: 2, bg: 100, uppercase: false, font: 'Fredoka:wght@600' },
   dino:     { name: 'Dino', color: '#173404', accent: '#f3f8e9', align: 'center', lines: 2, bg: 100, uppercase: false, font: 'Fredoka:wght@600' },
+  denyut:   { name: 'Neon Denyut', color: '#ffffff', accent: '#0b0d18', align: 'center', lines: 2, bg: 100, uppercase: false, font: 'Outfit:wght@700' },
   struk:    { name: 'Struk Kasir', color: '#222222', accent: '#fdfcf7', align: 'left',   lines: 2, bg: 100, uppercase: false, history: 2, font: 'Courier+Prime:wght@400;700' },
   bandara:  { name: 'Papan Bandara', color: '#f5f5f5', accent: '#1c1c20', align: 'center', lines: 2, bg: 100, uppercase: true, tiles: true, font: 'Roboto+Mono:wght@700' },
   chatwa:   { name: 'Chat WA', color: '#111b21', accent: '#d9fdd3', align: 'center', lines: 2, bg: 100, uppercase: false, history: 2, font: 'Nunito:wght@600;700' },
