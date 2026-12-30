@@ -160,6 +160,45 @@
     .theme-bandara .ch.spin { animation: flap 0.07s linear infinite; }
     @keyframes flap { 50% { transform: scaleY(0.82); } }
 
+    /* Chat WA: gelembung pesan; centang biru setelah kalimat selesai */
+    .theme-chatwa #subtitle { width: 44%; font-family: 'Nunito', sans-serif; font-weight: 700; line-height: 1.4; }
+    .theme-chatwa #history div, .theme-chatwa #text { display: block; width: fit-content; margin: 0 0 0.3em; padding: 0.3em 0.75em; border-radius: 0.7em 0.7em 0.15em 0.7em; background: var(--fill); box-shadow: 0 0.1em 0.3em rgba(0, 0, 0, 0.35); text-align: left; }
+    .theme-chatwa.align-center #history div, .theme-chatwa.align-center #text { margin-left: auto; margin-right: auto; }
+    .theme-chatwa #history div { animation: feed 0.25s ease-out; }
+    .theme-chatwa #history div::after, .theme-chatwa #text::after { content: '✓✓'; margin-left: 0.5em; font-size: 0.65em; letter-spacing: -0.2em; color: #1d9bf0; }
+    .theme-chatwa #subtitle.live #text::after { color: #8696a0; }
+    .theme-chatwa #subtitle.live::after { content: 'sedang mengetik…'; display: block; font-size: 0.6em; color: #fff; text-shadow: 0 0 0.3em #000, 0 0.08em 0.15em #000; animation: blink 1.2s steps(1) infinite; }
+    .theme-chatwa .w { display: inline-block; animation: rise 0.18s ease-out; }
+
+    /* Dialog Game: kotak percakapan dengan potret; huruf muncul satu per satu */
+    .theme-dialog #subtitle { position: relative; width: 58%; box-sizing: border-box; min-height: 4.6em; padding: 0.7em 1.4em 0.8em 5em; font-family: 'Pixelify Sans', monospace; font-weight: 500; line-height: 1.5; background: var(--fill); border: 0.14em solid #fff; border-radius: 0.45em; box-shadow: 0 0 0 0.14em #14215c, 0 0.4em 0.8em rgba(0, 0, 0, 0.45); }
+    .theme-dialog #subtitle::before { content: ''; position: absolute; left: 0.9em; top: 50%; translate: 0 -50%; width: 3.2em; height: 3.2em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%237dd3fc' d='M0 0h16v16H0z'/%3E%3Cpath fill='%237c2d12' d='M4 2h8v1h1v5h-1V5H5v1H4v2H3V3h1z'/%3E%3Cpath fill='%23ffd7b0' d='M5 5h7v6H5z'/%3E%3Cpath fill='%23111827' d='M6 7h1v2H6zM10 7h1v2h-1z'/%3E%3Cpath fill='%23b45309' d='M7 10h3v1H7z'/%3E%3Cpath fill='%2316a34a' d='M4 12h9v1h1v3H3v-3h1z'/%3E%3C/svg%3E") center / contain no-repeat; image-rendering: pixelated; border: 0.1em solid #fff; }
+    .theme-dialog #subtitle::after { content: '▼'; position: absolute; right: 0.5em; bottom: 0.1em; font-size: 0.7em; color: #fde047; animation: blink 0.8s steps(1) infinite; }
+    .theme-dialog #subtitle.live::after { content: none; }
+    .theme-dialog #text { display: block; }
+    .theme-dialog .w { display: inline-block; }
+    .theme-dialog .ch { animation: appear 0.01s backwards; }
+    @keyframes appear { from { opacity: 0; } }
+
+    /* Papan Tulis: tulisan kapur; penghapus lewat saat ganti halaman */
+    .theme-kapur #subtitle { position: relative; overflow: hidden; width: 52%; box-sizing: border-box; padding: 0.45em 1em 0.7em; font-family: 'Gochi Hand', cursive; font-weight: 400; font-size: calc(clamp(26px, 3.2vw, 80px) * var(--scale)); line-height: 1.4; background: radial-gradient(ellipse at 30% 40%, rgba(255, 255, 255, 0.1), transparent 60%), var(--fill); border: 0.3em solid #8a5a2b; border-radius: 0.25em; box-shadow: inset 0 0 0.6em rgba(0, 0, 0, 0.45), 0 0.3em 0.6em rgba(0, 0, 0, 0.4); }
+    .theme-kapur .w { display: inline-block; text-shadow: 0 0 0.08em currentColor; animation: print 0.45s linear; }
+    .theme-kapur .w.now { color: #fde68a; }
+    .theme-kapur #subtitle.wipe::after { content: ''; position: absolute; top: 35%; left: 100%; width: 2.4em; height: 1.1em; border-radius: 0.15em; background: linear-gradient(#c98a4b 0 55%, #3b3b3b 55%); box-shadow: -1.2em 0 0.8em 0.2em rgba(255, 255, 255, 0.18); opacity: 0; animation: wipe 0.55s ease-in-out; }
+    @keyframes wipe { from { left: -2.6em; opacity: 1; } to { left: 100%; opacity: 1; } }
+
+    /* Tali Jemuran: tiap kata dijepit di tali dan bergoyang */
+    .theme-jemuran #subtitle { font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: calc(clamp(26px, 3.2vw, 80px) * var(--scale)); line-height: 2.1; }
+    .theme-jemuran #text { display: block; background: repeating-linear-gradient(transparent 0 0.34em, #e7d3ae 0.34em 0.4em, transparent 0.4em 2.1em); }
+    .theme-jemuran .w { position: relative; isolation: isolate; display: inline-block; line-height: 1.3; padding: 0.4em 0.45em 0.1em; transform-origin: 50% 0.3em; animation: hang 0.6s ease-out, sway 2.4s ease-in-out 0.6s infinite alternate; }
+    .theme-jemuran .w::after { content: ''; position: absolute; inset: 0.32em 0.08em 0; z-index: -1; border-radius: 0.08em; background: var(--fill); box-shadow: 0 0.12em 0.25em rgba(0, 0, 0, 0.4); }
+    .theme-jemuran .w:nth-child(3n+2)::after { background: #d7ecff; }
+    .theme-jemuran .w:nth-child(3n)::after { background: #ffdce8; }
+    .theme-jemuran .w::before { content: ''; position: absolute; left: 50%; top: 0.1em; translate: -50% 0; width: 0.2em; height: 0.52em; background: #d9a066; border: 0.03em solid #7a4a1d; border-radius: 0.06em; }
+    .theme-jemuran .w.now { color: #b91c1c; }
+    @keyframes hang { from { rotate: 22deg; opacity: 0; } }
+    @keyframes sway { from { rotate: 0deg; } 50% { rotate: 2.5deg; } to { rotate: -2.5deg; } }
+
     /* Per kata: satu kata per baris; kata baru menyusul ke bawah atau menumpuk ke atas */
     .stack-down #subtitle #text, .stack-up #subtitle #text { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.08em; vertical-align: top; }
     .stack-up #subtitle #text { flex-direction: column-reverse; }
@@ -202,7 +241,7 @@
   const theme = () => themes[style.theme] || themes.cinema;
 
   function hide() {
-    box.classList.remove('on');
+    box.classList.remove('on', 'live', 'wipe');
     done = [];
     live = [];
     start = previous = 0;
@@ -221,6 +260,7 @@
         text.append(span);
       }
       if (theme().tiles) flap(spans[i], word);
+      else if (theme().type) typeOut(spans[i], word);
       else if (spans[i].textContent !== word) spans[i].textContent = word;
     });
     while (spans.length > words.length) {
@@ -256,6 +296,29 @@
       }, 70);
       tile.textContent = FLAPS[i % FLAPS.length];
     });
+  }
+
+  // Dialog Game: huruf baru muncul berurutan
+  function typeOut(span, word) {
+    const chars = [...word];
+    while (span.children.length > chars.length) span.lastElementChild.remove();
+    chars.forEach((char, i) => {
+      let letter = span.children[i];
+      if (!letter) {
+        letter = Object.assign(document.createElement('span'), { className: 'ch' });
+        letter.style.animationDelay = `${i * 45}ms`;
+        span.append(letter);
+      }
+      if (letter.textContent !== char) letter.textContent = char;
+    });
+  }
+
+  // Papan Tulis: jalankan ulang animasi penghapus
+  function erase() {
+    if (!theme().wipe) return;
+    box.classList.remove('wipe');
+    void box.offsetWidth;
+    box.classList.add('wipe');
   }
 
   // Halaman yang baru lewat disimpan di atas teks (hanya tema yang punya riwayat)
@@ -294,6 +357,7 @@
       if (next < 0) break;
       previous = start;
       remember(words.slice(start, start + next));
+      erase();
       start += next;
       text.textContent = '';
     }
@@ -319,6 +383,7 @@
     done = done.concat(split(data?.done));
     live = split(data?.live);
     if (!done.length && !live.length) return;
+    box.classList.toggle('live', live.length > 0);
     render();
     box.classList.add('on');
 
@@ -381,6 +446,7 @@
       return setTimeout(tick, 380);
     }
     index = 0;
+    show({ done: sample.join(' ') }); // kalimat selesai
     setTimeout(() => { hide(); setTimeout(tick, 500); }, 2500);
   })();
 })();
