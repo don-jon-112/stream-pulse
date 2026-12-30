@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
+    webview::NewWindowResponse,
     AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder,
 };
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
@@ -88,6 +89,11 @@ fn main() {
                 .shadow(false)
                 .always_on_top(true)
                 .initialization_script(include_str!("bridge.js"))
+                // Tauri memblokir jendela baru; login Twitch/YouTube butuh popup
+                .on_new_window(|url, _| match url.host_str() {
+                    Some("joo-nathan.my.id" | "id.twitch.tv" | "accounts.google.com") => NewWindowResponse::Allow,
+                    _ => NewWindowResponse::Deny,
+                })
                 .build()?;
 
             // Tombol yang dipakai aplikasi lain dilewati, tidak membuat aplikasi gagal jalan

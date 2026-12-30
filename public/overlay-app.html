@@ -10,14 +10,24 @@
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('streampulse_theme') || 'dark');</script>
   <style>
     body { overflow: auto; height: auto; }
-    .oa-main { max-width: 720px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+    .oa-main { max-width: 940px; margin: 0 auto; padding: 22px 16px 56px; display: flex; flex-direction: column; gap: 18px; }
+    .oa-main h1 { margin: 0; font-size: clamp(1.45rem, 4.4vw, 2.2rem); line-height: 1.2; color: var(--ink); }
+    .oa-main h2 { margin: 8px 0 0; font-size: 1.1rem; color: var(--ink); }
+    .oa-lead { margin: 0; font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); }
+    .oa-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.78rem; color: var(--text-tertiary); }
+    .oa-download { display: inline-block; background: #10b981; color: #04241a; font-weight: 800; font-size: 0.9rem; border-radius: 10px; padding: 12px 20px; text-decoration: none; }
+    .oa-shot { margin: 0; }
+    .oa-shot img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--hairline); }
+    .oa-shot figcaption { margin-top: 8px; font-size: 0.78rem; line-height: 1.6; color: var(--text-tertiary); }
+    .oa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .oa-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
     .oa-box { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; font-size: 0.85rem; line-height: 1.7; color: var(--text-secondary); }
-    .oa-box h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--ink); }
+    .oa-box h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--ink); }
     .oa-box p { margin: 8px 0 0; }
+    .oa-box h3 + p { margin-top: 0; }
     .oa-box ol, .oa-box ul { margin: 0; padding-left: 20px; }
     .oa-box ol { list-style: decimal; }
     .oa-box ul { list-style: disc; }
-    .oa-download { display: inline-block; background: #10b981; color: #04241a; font-weight: 800; border-radius: 10px; padding: 11px 18px; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -35,30 +45,66 @@
   </header>
 
   <main class="oa-main">
-    <div class="oa-box">
-      <h3>Aplikasi Overlay untuk Windows</h3>
-      <p>Chat live tampil melayang di atas game, tanpa harus pindah jendela. Ukurannya sekitar 4 MB dan tidak perlu diinstal.</p>
-      <p><a class="oa-download" href="/downloads/StreamPulseOverlay.exe" download>Unduh untuk Windows (.exe)</a></p>
-      <p><a href="https://www.virustotal.com/gui/file/564a0c3f8f63fb0583f15793bb5f0f44cc858fd3da34aa7e50f3f9efea864acd" target="_blank" rel="noopener" style="color:var(--ink); text-decoration:underline;">Lihat hasil pindai VirusTotal</a>. Saat dipindai, 1 dari 66 antivirus (SecureAge) menandainya; yang lain tidak mendeteksi apa pun.</p>
-      <p>Untuk Windows 10 dan 11. Butuh koneksi internet dan Microsoft Edge WebView2, yang umumnya sudah ada di Windows.</p>
+    <h1>Baca chat live tanpa keluar dari game</h1>
+    <p class="oa-lead">Aplikasi Overlay menampilkan chat TikTok, YouTube, dan Twitch dalam satu jendela kecil yang melayang di atas game. Cocok kalau kamu live hanya dengan satu monitor.</p>
+    <div class="oa-cta">
+      <a class="oa-download" href="/downloads/StreamPulseOverlay.exe" download>Unduh untuk Windows (.exe)</a>
+      <span>Sekitar 4 MB · tanpa instalasi · Windows 10 dan 11</span>
     </div>
+
+    <figure class="oa-shot">
+      <img src="/images/overlay-app/game.png" width="1280" height="720" alt="Overlay chat tembus pandang di sisi kiri layar game, berisi chat dan gift dari penonton">
+      <figcaption>Contoh tampilan saat bermain. Jendelanya tembus pandang, dan saat dikunci klik mouse diteruskan ke game. Latar game dan isi chat di gambar ini hanya ilustrasi.</figcaption>
+    </figure>
+
+    <h2>Yang bisa kamu lakukan</h2>
+    <div class="oa-grid">
+      <div class="oa-box"><h3>💬 Semua chat jadi satu</h3><p>Pesan TikTok, YouTube, dan Twitch tampil bersama, dengan ikon asal platformnya.</p></div>
+      <div class="oa-box"><h3>🎁 Gift langsung kelihatan</h3><p>Gift, Super Chat, dan penukaran poin Twitch diberi warna berbeda supaya tidak terlewat.</p></div>
+      <div class="oa-box"><h3>👁️ Jumlah penonton</h3><p>Total penonton tampil di pojok jendela saat overlay dikunci.</p></div>
+      <div class="oa-box"><h3>🔒 Tidak mengganggu aim</h3><p>Tekan F8 untuk mengunci. Klik mouse tembus ke game di belakangnya.</p></div>
+      <div class="oa-box"><h3>🎚️ Diatur sesukamu</h3><p>Geser jendelanya, atur tingkat tembus pandang dan ukuran huruf.</p></div>
+      <div class="oa-box"><h3>🔗 Pakai overlay lain</h3><p>Bisa juga menampilkan URL overlay chat milikmu sendiri lewat tombol Custom URL.</p></div>
+    </div>
+
+    <h2>Bentuk aplikasinya</h2>
+    <div class="oa-duo">
+      <figure class="oa-shot">
+        <img src="/images/overlay-app/unlocked.png" width="1000" height="1120" loading="lazy" alt="Jendela overlay saat belum dikunci, dengan tombol atur channel, kunci, dan penggeser tampilan">
+        <figcaption><b>Mode atur.</b> Geser lewat bagian atas, atur opacity dan huruf, lalu tekan Lock.</figcaption>
+      </figure>
+      <figure class="oa-shot">
+        <img src="/images/overlay-app/settings.png" width="1000" height="1280" loading="lazy" alt="Pengaturan channel Twitch, YouTube, TikTok, dan URL chat kustom">
+        <figcaption><b>Pengaturan channel.</b> Isi akun yang mau dipantau, lalu Simpan dan Hubungkan.</figcaption>
+      </figure>
+    </div>
+
+    <h2>Cara pakai</h2>
     <div class="oa-box">
-      <h3>Cara pakai</h3>
       <ol>
         <li>Unduh, lalu klik dua kali berkasnya.</li>
         <li>Kalau Windows menampilkan "Windows protected your PC", klik <b>More info</b> lalu <b>Run anyway</b>. Ini muncul karena aplikasinya belum memakai tanda tangan digital.</li>
-        <li>Atur saluran di tombol pengaturan pada overlay.</li>
-        <li>Geser jendela lewat bagian atasnya, lalu kunci supaya klik tembus ke game.</li>
+        <li>Klik <b>Atur Channel &amp; URL</b>, lalu isi channel kamu.</li>
+        <li>Geser jendela lewat bagian atasnya ke tempat yang tidak menutupi HUD game.</li>
+        <li>Tekan <b>F8</b> untuk mengunci, lalu mainkan gamenya.</li>
       </ol>
     </div>
-    <div class="oa-box">
-      <h3>Tombol pintas</h3>
-      <ul>
-        <li><b>F8</b> atau <b>Ctrl+Shift+X</b>: kunci / buka kunci</li>
-        <li><b>F9</b> atau <b>Ctrl+Shift+H</b>: sembunyikan / tampilkan</li>
-        <li>Menu keluar ada di ikon tray, di dekat jam Windows.</li>
-      </ul>
-      <p>Game dalam mode fullscreen eksklusif bisa menutupi overlay. Pakai mode borderless atau windowed fullscreen.</p>
+
+    <div class="oa-grid">
+      <div class="oa-box">
+        <h3>Tombol pintas</h3>
+        <ul>
+          <li><b>F8</b> atau <b>Ctrl+Shift+X</b>: kunci / buka kunci</li>
+          <li><b>F9</b> atau <b>Ctrl+Shift+H</b>: sembunyikan / tampilkan</li>
+          <li>Menu keluar ada di ikon tray, di dekat jam Windows.</li>
+        </ul>
+      </div>
+      <div class="oa-box">
+        <h3>Sebelum mengunduh</h3>
+        <p>Butuh koneksi internet dan Microsoft Edge WebView2, yang umumnya sudah ada di Windows.</p>
+        <p>Game dalam mode fullscreen eksklusif bisa menutupi overlay. Pakai mode borderless atau windowed fullscreen.</p>
+        <p><a href="https://www.virustotal.com/gui/file/c9f9aabea4b23beb03d2e58f4397f158c9f2aa250ef57443a832607c79ee539e" target="_blank" rel="noopener" style="color:var(--ink); text-decoration:underline;">Lihat hasil pindai VirusTotal</a>. Saat dipindai, 1 dari 68 antivirus (SecureAge) menandainya; yang lain tidak mendeteksi apa pun.</p>
+      </div>
     </div>
   </main>
 
