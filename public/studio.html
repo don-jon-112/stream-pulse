@@ -1289,6 +1289,7 @@
   </script>
 
   <script src="/js/i18n.js"></script>
+  <script src="/js/theme-packs.js"></script>
 </head>
 <body>
 
@@ -1422,6 +1423,26 @@
         <button type="button" class="theme-nav-item" data-theme="animal">
           <span class="theme-nav-name">Animal</span>
           <span class="theme-nav-sub">avatar hewan kartun</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="hantu">
+          <span class="theme-nav-name">Hantu Gemoy</span>
+          <span class="theme-nav-sub">hantu lokal imut</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="angkasa">
+          <span class="theme-nav-name">Luar Angkasa</span>
+          <span class="theme-nav-sub">astronot & alien</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="jajanan">
+          <span class="theme-nav-name">Jajanan Pasar</span>
+          <span class="theme-nav-sub">klepon & kawan</span>
+        </button>
+
+        <button type="button" class="theme-nav-item" data-theme="dino">
+          <span class="theme-nav-name">Dino</span>
+          <span class="theme-nav-sub">dinosaurus lucu</span>
         </button>
 
         <button type="button" class="theme-nav-item" data-theme="terminal">
@@ -1667,6 +1688,10 @@
               <option value="manga">Manga / Comic</option>
               <option value="sakura">Sakura Glow</option>
               <option value="animal">Animal</option>
+              <option value="hantu">Hantu Gemoy</option>
+              <option value="angkasa">Luar Angkasa</option>
+              <option value="jajanan">Jajanan Pasar</option>
+              <option value="dino">Dino</option>
               <option value="terminal">Terminal</option>
               <option value="sticky">Sticky Note</option>
               <option value="esports">Esports</option>
@@ -2078,6 +2103,14 @@
               <input type="checkbox" id="settingShowAvatars" checked>
               <span class="toggle-slider"></span>
             </label>
+          </div>
+
+          <div class="toggle-row" id="rowPhotoSource" style="display:none;">
+            <span style="font-size:0.85rem;">Gambar di tema bermaskot</span>
+            <select id="settingPhotoSource">
+              <option value="theme">Gambar dari tema</option>
+              <option value="platform">Foto profil platform</option>
+            </select>
           </div>
 
           <div class="toggle-row">
@@ -2735,6 +2768,7 @@
       const settingShowBadges = settingShowTwitchBadges;
       const settingShowPlatformIcons = document.getElementById('settingShowPlatformIcons');
       const settingShowAvatars = document.getElementById('settingShowAvatars');
+      const settingPhotoSource = document.getElementById('settingPhotoSource');
       const settingShowEmotes = document.getElementById('settingShowEmotes');
       const settingShowAlerts = document.getElementById('settingShowAlerts');
       const settingShowTikTokLikes = document.getElementById('settingShowTikTokLikes');
@@ -2985,6 +3019,9 @@
         }
         if (settingShowAvatars && !settingShowAvatars.checked) {
           url += '&avatars=0';
+        }
+        if (settingPhotoSource.value === 'platform') {
+          url += '&foto=platform';
         }
         return url;
       }
@@ -3740,6 +3777,7 @@
             }
             if (data.showPlatformIcons !== undefined) settingShowPlatformIcons.checked = data.showPlatformIcons;
             if (data.showAvatars !== undefined) settingShowAvatars.checked = data.showAvatars;
+            settingPhotoSource.value = data.photoSource === 'platform' ? 'platform' : 'theme';
             if (data.showEmotes !== undefined) settingShowEmotes.checked = data.showEmotes;
             if (data.showAlerts !== undefined) settingShowAlerts.checked = data.showAlerts;
             if (data.showTikTokLikes !== undefined) settingShowTikTokLikes.checked = data.showTikTokLikes;
@@ -3884,6 +3922,7 @@
           showYtBadges: settingShowYtBadges.checked,
           showPlatformIcons: settingShowPlatformIcons ? settingShowPlatformIcons.checked : true,
           showAvatars: settingShowAvatars.checked,
+          photoSource: settingPhotoSource.value,
           showEmotes: settingShowEmotes.checked,
           showAlerts: settingShowAlerts.checked,
           showTikTokLikes: settingShowTikTokLikes.checked,
@@ -4149,7 +4188,7 @@
       settingHideDelay.addEventListener('input', updateLabels);
       settingMaxMessages.addEventListener('input', updateLabels);
 
-      [settingTheme, settingFontFamily, settingChatAlign, settingFontSize, settingChatRounded, settingAvatarSize, settingHideDelay, settingMaxMessages, settingMaskLinks, settingShowPlatformIcons, settingShowTwitchBadges, settingShowYtBadges, settingShowAvatars, settingShowEmotes, settingShowAlerts, settingShowTikTokLikes, settingShowTikTokGifts, settingShowTikTokFollow].forEach(el => {
+      [settingTheme, settingFontFamily, settingChatAlign, settingFontSize, settingChatRounded, settingAvatarSize, settingHideDelay, settingMaxMessages, settingMaskLinks, settingShowPlatformIcons, settingShowTwitchBadges, settingShowYtBadges, settingShowAvatars, settingPhotoSource, settingShowEmotes, settingShowAlerts, settingShowTikTokLikes, settingShowTikTokGifts, settingShowTikTokFollow].forEach(el => {
         if (el) {
           el.addEventListener('change', () => {
             updateLabels();
@@ -4734,6 +4773,34 @@
           authorColor: '#9a4f12',
           showAvatars: true
         },
+        'hantu': {
+          bgColor: '#eeedfe',
+          bgOpacity: 100,
+          textColor: '#26215c',
+          authorColor: '#3c3489',
+          showAvatars: true
+        },
+        'angkasa': {
+          bgColor: '#0b1b3a',
+          bgOpacity: 100,
+          textColor: '#ffffff',
+          authorColor: '#85b7eb',
+          showAvatars: true
+        },
+        'jajanan': {
+          bgColor: '#fff8ee',
+          bgOpacity: 100,
+          textColor: '#3b2314',
+          authorColor: '#3b6d11',
+          showAvatars: true
+        },
+        'dino': {
+          bgColor: '#f3f8e9',
+          bgOpacity: 100,
+          textColor: '#173404',
+          authorColor: '#3b6d11',
+          showAvatars: true
+        },
         'bubbles': {
           bgColor: '#0f172a',
           bgOpacity: 88,
@@ -4806,7 +4873,7 @@
         }
 
         // Tema berbentuk khusus memakai sudutnya sendiri (overlay mengabaikan slider)
-        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade', 'papan', 'struk', 'kafe', 'akuarium', 'senja', 'vaporwave', 'brutalist', 'koran', 'blueprint', 'clay', 'animal'].includes(normKey);
+        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade', 'papan', 'struk', 'kafe', 'akuarium', 'senja', 'vaporwave', 'brutalist', 'koran', 'blueprint', 'clay', 'animal', 'hantu', 'angkasa', 'jajanan', 'dino'].includes(normKey);
         const roundedBox = document.getElementById('wrapperChatRounded');
         if (roundedBox) {
           roundedBox.querySelectorAll('input, button').forEach(el => {
@@ -4830,6 +4897,8 @@
             if (settingAuthorColor.parentElement) settingAuthorColor.parentElement.style.opacity = '1';
           }
         }
+
+        document.getElementById('rowPhotoSource').style.display = window.ThemePacks.has(normKey) ? '' : 'none';
 
         const themesWithoutAvatars = ['glitch', 'glass-v2', 'bubbles-v2', 'paper-v2'];
         const noAvatar = themesWithoutAvatars.includes(normKey);
@@ -4896,7 +4965,8 @@
       const THEME_GROUPS = [
         ['Dasar', ['simple', 'classic', 'compact', 'high-contrast', 'minimal-outline']],
         ['Modern', ['glass', 'glass-v2', 'bubbles', 'bubbles-v2', 'paper', 'paper-v2', 'neon']],
-        ['Gaya', ['glitch', 'manga', 'sakura', 'animal', 'terminal', 'sticky']],
+        ['Gaya', ['glitch', 'manga', 'sakura', 'terminal', 'sticky']],
+        ['Maskot', ['animal', 'hantu', 'angkasa', 'jajanan', 'dino']],
         ['Game', ['retro-8bit', 'rpg', 'esports', 'kristal', 'hud', 'balok', 'kartu', 'arcade']],
         ['Santai', ['papan', 'struk', 'kafe', 'akuarium', 'senja']],
         ['Desain', ['vaporwave', 'brutalist', 'koran', 'blueprint', 'clay']],

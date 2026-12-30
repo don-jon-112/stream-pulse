@@ -94,17 +94,6 @@
     .theme-arcade .podium-block { border: 2px solid #000 !important; border-radius: 0 !important; }
     .theme-arcade .widget-badge { background: #f59e0b !important; color: #000 !important; font-weight: 900 !important; border: 2px solid #000 !important; border-radius: 2px !important; }
 
-    /* THEME: ANIMAL */
-    .theme-animal:not(.tt-alert-card), .tt-alert-card.theme-animal, .widget-goals-wrap.theme-animal { background: #fff8ee !important; border: 3px solid #f2994a !important; border-radius: 24px !important; color: #3b2314 !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3) !important; }
-    .theme-animal .widget-title, .theme-animal .podium-name, .theme-animal .gifter-item-name, .theme-animal .gifter-item-rank, .theme-animal .alert-title, .theme-animal .alert-user, .theme-animal .alert-detail, .theme-animal .goal-title-text, .theme-animal .goal-footer, .theme-animal .goal-count-display, .theme-animal .empty-state div { color: #3b2314 !important; text-shadow: none !important; }
-    .theme-animal .podium-score, .theme-animal .gifter-item-score, .theme-animal .like-item-score { color: #9a4f12 !important; }
-    .theme-animal .widget-badge, .theme-animal .goal-badge { background: #f2994a !important; color: #3b2314 !important; border-color: #f2994a !important; }
-    .theme-animal .gifter-item, .theme-animal .like-item { background: #ffe9cc !important; border-color: #f6c794 !important; }
-    .theme-animal .podium-block { background: #ffe9cc !important; color: #9a4f12 !important; border-color: #f2994a !important; }
-    .theme-animal .goal-bar-bg { background: #ffe9cc !important; }
-    .theme-animal .goal-bar-fill { background: #f2994a !important; }
-    .theme-animal .gifter-item-avatar, .theme-animal .podium-avatar, .theme-animal .alert-avatar { background: none; box-shadow: none; }
-
     /* THEME: COMPACT STREAMER SLIM HUD */
     .theme-compact {
       background: rgba(15, 17, 26, 0.92) !important;
@@ -987,12 +976,13 @@
     }
   </style>
   <script src="/js/i18n.js"></script>
+  <link rel="stylesheet" href="/css/theme-packs.css">
 </head>
 <body>
   <div id="overlay-root"></div>
 
   <script src="/js/socket.io.min.js"></script>
-  <script src="/js/animal-theme.js"></script>
+  <script src="/js/theme-packs.js"></script>
   <script>
     (function () {
       // Parse Query Parameters
@@ -1039,6 +1029,7 @@
         widget: activeWidget,
         channel: urlParams.get('channel') || urlParams.get('tiktok') || '',
         token: urlParams.get('token') || '',
+        photoSource: urlParams.get('foto') || 'theme',
         theme: urlParams.get('theme') || 'neon', // 'neon', 'luxury', 'glass', 'arcade', 'compact'
         limit: parseInt(urlParams.get('limit') || '5', 10),
         goal: parseInt(urlParams.get('goal') || '50', 10),
@@ -1190,9 +1181,11 @@
         return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       }
 
-      // Tema Animal: foto asli tidak dipakai
+      // Paket tema bermaskot: maskot, kecuali pengguna memilih foto profil (dicebear = tidak punya foto)
       function face(name, url) {
-        return config.theme === 'animal' ? window.AnimalTheme.src(name) : url;
+        if (!window.ThemePacks.has(config.theme)) return url;
+        const usePhoto = config.photoSource === 'platform' && url && url.startsWith('http') && !url.includes('api.dicebear.com');
+        return usePhoto ? url : window.ThemePacks.src(config.theme, name);
       }
 
       function getAvatar(author, avatarUrl) {

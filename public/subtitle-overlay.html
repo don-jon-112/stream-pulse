@@ -84,11 +84,6 @@
     .theme-sakura #text::after { right: -0.45em; bottom: -0.55em; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .theme-animal #subtitle { font-family: 'Fredoka', sans-serif; font-weight: 600; }
-    .theme-animal #text { display: inline-block; position: relative; margin-left: 1.2em; background: var(--fill); border: 0.1em solid #f2994a; border-radius: 1.2em; padding: 0.35em 1em 0.35em 1.7em; box-shadow: 0 0.15em 0.5em rgba(0, 0, 0, 0.35); }
-    .theme-animal #text::before { content: ''; position: absolute; left: -1em; top: 50%; translate: 0 -50%; width: 2.3em; height: 2.3em; background: url('/images/animals/cat.svg') center / contain no-repeat; }
-    .theme-animal .w.now { color: #c2410c; }
-
     .theme-terminal #subtitle { font-family: 'VT323', monospace; font-weight: 400; font-size: calc(clamp(26px, 3.2vw, 80px) * var(--scale)); line-height: 1.35; }
     .theme-terminal #text { background: var(--fill); border: 2px solid var(--c); border-radius: 0.2em; padding: 0.25em 0.7em; text-shadow: 0 0 0.3em var(--c); }
     .theme-terminal #text::before { content: '> '; }
@@ -157,6 +152,7 @@
     /* Pratinjau di panel admin: latar gelap bergaris agar teks terang maupun gelap terlihat */
     body.demo { background: linear-gradient(135deg, #1e3a5f, #3b2352 55%, #14322b); }
   </style>
+  <link rel="stylesheet" href="/css/theme-packs.css">
 </head>
 <body class="theme-cinema">
   <div id="subtitle"><span id="text"></span><div id="trans"></div></div>

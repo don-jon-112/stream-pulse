@@ -97,6 +97,7 @@
   const spotlightSettingDuration = document.getElementById('spotlight-setting-duration');
   const spotlightSettingAnimation = document.getElementById('spotlight-setting-animation');
   const spotlightSettingAvatar = document.getElementById('spotlight-setting-avatar');
+  const spotlightSettingPhoto = document.getElementById('spotlight-setting-photo');
   const spotlightSettingPlatform = document.getElementById('spotlight-setting-platform');
 
   const btnTestSpotlightDemo = document.getElementById('btn-test-spotlight-demo');
@@ -1473,6 +1474,7 @@
       duration: 12,
       animation: 'bounce',
       showAvatar: true,
+      photoSource: 'theme',
       showPlatform: true
     };
     try {
@@ -1495,6 +1497,7 @@
     if (spotlightSettingAnimation) spotlightSettingAnimation.value = s.animation || 'bounce';
     if (spotlightSettingAvatar) spotlightSettingAvatar.checked = s.showAvatar !== false;
     if (spotlightSettingPlatform) spotlightSettingPlatform.checked = s.showPlatform !== false;
+    if (spotlightSettingPhoto) spotlightSettingPhoto.value = s.photoSource || 'theme';
 
     if (spotlightUrlInput) {
       spotlightUrlInput.value = spotlightId ? `${window.location.origin}/spotlight-overlay?id=${spotlightId}` : '';
@@ -1508,6 +1511,7 @@
       duration: spotlightSettingDuration ? parseInt(spotlightSettingDuration.value, 10) : 12,
       animation: spotlightSettingAnimation ? spotlightSettingAnimation.value : 'bounce',
       showAvatar: spotlightSettingAvatar ? spotlightSettingAvatar.checked : true,
+      photoSource: spotlightSettingPhoto ? spotlightSettingPhoto.value : 'theme',
       showPlatform: spotlightSettingPlatform ? spotlightSettingPlatform.checked : true
     };
   }
@@ -1587,6 +1591,7 @@
       duration: parseInt(settings.duration, 10),
       animation: settings.animation,
       showAvatar: settings.showAvatar,
+      photoSource: settings.photoSource,
       showPlatform: settings.showPlatform
     };
 
@@ -1623,6 +1628,7 @@
       duration: settings.duration,
       animation: settings.animation,
       showAvatar: settings.showAvatar,
+      photoSource: settings.photoSource,
       showPlatform: settings.showPlatform
     };
 
@@ -1666,7 +1672,7 @@
       });
     }
 
-    [spotlightSettingTheme, spotlightSettingDuration, spotlightSettingAnimation, spotlightSettingAvatar, spotlightSettingPlatform].forEach(el => {
+    [spotlightSettingTheme, spotlightSettingDuration, spotlightSettingAnimation, spotlightSettingAvatar, spotlightSettingPlatform, spotlightSettingPhoto].forEach(el => {
       if (el) {
         el.addEventListener('change', () => {
           saveSpotlightSettings(readSpotlightSettingsFromUI());

@@ -1,0 +1,28 @@
+/* Dibuat oleh scripts/build-theme-packs.cjs - jangan disunting langsung */
+/* Warna teks bawaan paket; warna pilihan pengguna (inline di <html>) tetap menang */
+html:not([style*="--text-custom"]) body.theme-hantu { --text-custom: #26215c; }
+body.theme-hantu .overlay-item {
+  --card: var(--bg-custom, #eeedfe);
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-custom, #26215c);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: 'Fredoka', sans-serif;
+  overflow: visible;
+}
+body.theme-hantu .overlay-item.overlay-event,
+body.theme-hantu .overlay-item.highlighted,
+body.theme-hantu .overlay-item.is-redeem { --card: #dcd9fb; }
+body.theme-hantu .overlay-body { position: static; overflow: visible; min-width: 0; }
+body.theme-hantu .overlay-text,
+body.theme-hantu .overlay-message-content,
+body.theme-hantu .overlay-event-title { color: var(--text-custom, #26215c) !important; text-shadow: none; }
+body.theme-hantu .overlay-author-name { color: var(--author-custom, #3c3489) !important; text-shadow: none; }
+body.theme-hantu .overlay-avatar { border: 0; border-radius: 50%; box-shadow: none; flex-shrink: 0; }
+/* Kain hantu: kubah di atas, ujung bawah bergelombang */
+body.theme-hantu #overlayChatContainer { gap: 22px; }
+body.theme-hantu .overlay-item { margin-bottom: 14px; padding: 14px 26px 6px 18px; border: 0; border-radius: 44px 44px 0 0; background: var(--card); filter: drop-shadow(0 0 7px rgba(175, 169, 236, 0.9)); }
+body.theme-hantu .overlay-item::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 14px; background: var(--card); -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2014%27%20%3E%3Cpath%20d%3D%27M0%200h32v2q-8%2022-16%206Q8%2024%200%202z%27%2F%3E%3C%2Fsvg%3E") left top / 32px 14px repeat-x; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2014%27%20%3E%3Cpath%20d%3D%27M0%200h32v2q-8%2022-16%206Q8%2024%200%202z%27%2F%3E%3C%2Fsvg%3E") left top / 32px 14px repeat-x; }

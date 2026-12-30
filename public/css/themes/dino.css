@@ -1,0 +1,31 @@
+/* Dibuat oleh scripts/build-theme-packs.cjs - jangan disunting langsung */
+/* Warna teks bawaan paket; warna pilihan pengguna (inline di <html>) tetap menang */
+html:not([style*="--text-custom"]) body.theme-dino { --text-custom: #173404; }
+body.theme-dino .overlay-item {
+  --card: var(--bg-custom, #f3f8e9);
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-custom, #173404);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: 'Fredoka', sans-serif;
+  overflow: visible;
+}
+body.theme-dino .overlay-item.overlay-event,
+body.theme-dino .overlay-item.highlighted,
+body.theme-dino .overlay-item.is-redeem { --card: #dfeeca; }
+body.theme-dino .overlay-body { position: static; overflow: visible; min-width: 0; }
+body.theme-dino .overlay-text,
+body.theme-dino .overlay-message-content,
+body.theme-dino .overlay-event-title { color: var(--text-custom, #173404) !important; text-shadow: none; }
+body.theme-dino .overlay-author-name { color: var(--author-custom, #3b6d11) !important; text-shadow: none; }
+body.theme-dino .overlay-avatar { border: 0; border-radius: 50%; box-shadow: none; flex-shrink: 0; }
+/* Badan dino: kepala di kanan, duri di punggung, kaki dan ekor */
+body.theme-dino #overlayChatContainer { gap: 30px; }
+body.theme-dino .overlay-item { margin: 16px 44px 12px 28px; padding: 9px 22px 9px 12px; border: 3px solid #3b6d11; border-radius: 28px 10px 28px 28px; background: var(--card); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3)); }
+body.theme-dino .overlay-item::before { content: ''; position: absolute; left: 22px; right: 26px; top: -17px; height: 15px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2016%27%20%3E%3Cpath%20d%3D%27M0%2016L12%200l12%2016z%27%20fill%3D%27%23d85a30%27%2F%3E%3C%2Fsvg%3E") left bottom / 24px 16px round no-repeat; background-repeat: round no-repeat; }
+body.theme-dino .overlay-item::after { content: ''; position: absolute; left: calc(100% - 12px); top: -20px; width: 46px; height: 48px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2046%2048%27%20%3E%3Cpath%20d%3D%27M0%2048V20Q4%202%2024%202t21%2015q0%2012-16%2012h-7v19z%27%20fill%3D%27%23c0dd97%27%20stroke%3D%27%233b6d11%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2727%27%20cy%3D%2713%27%20r%3D%274%27%20fill%3D%27%23173404%27%2F%3E%3Cpath%20d%3D%27M30%2023h13%27%20stroke%3D%27%233b6d11%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
+body.theme-dino .overlay-body::before { content: ''; position: absolute; left: 30px; right: 22px; top: 100%; height: 13px; margin-top: 2px; background: linear-gradient(#3b6d11, #3b6d11) left top / 16px 100% no-repeat, linear-gradient(#3b6d11, #3b6d11) right top / 16px 100% no-repeat; border-radius: 0 0 6px 6px; }
+body.theme-dino .overlay-body::after { content: ''; position: absolute; right: calc(100% - 2px); bottom: 2px; width: 30px; height: 24px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2030%2024%27%20%3E%3Cpath%20d%3D%27M30%202Q18%2020%200%2022q18%204%2030-2z%27%20fill%3D%27%23c0dd97%27%20stroke%3D%27%233b6d11%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }

@@ -192,14 +192,6 @@
       flex: 1;
     }
 
-    /* THEME: ANIMAL */
-    .theme-animal { background: #fff8ee; border: 3px solid #f2994a; border-radius: 24px; color: #3b2314; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
-    .theme-animal .spotlight-tag { background: #f2994a; color: #3b2314; }
-    .theme-animal .author-name { color: #9a4f12 !important; }
-    .theme-animal .author-handle, .theme-animal .spotlight-text { color: #3b2314; text-shadow: none; }
-    .theme-animal .timer-fill { background: #f2994a; }
-    .theme-animal .spotlight-avatar { width: 56px; height: 56px; border: 0; background: none; }
-
     .spotlight-avatar {
       width: 44px;
       height: 44px;
@@ -374,6 +366,7 @@
     }
   </style>
   <script src="/js/i18n.js"></script>
+  <link rel="stylesheet" href="/css/theme-packs.css">
 </head>
 <body>
 
@@ -409,7 +402,7 @@
   </div>
 
   <script src="/js/socket.io.min.js"></script>
-  <script src="/js/animal-theme.js"></script>
+  <script src="/js/theme-packs.js"></script>
   <script>
     (function() {
       const card = document.getElementById('spotlight-card');
@@ -529,8 +522,9 @@
         if (data.showAvatar !== false) {
           avatarEl.style.display = 'flex';
           const avatarUrl = data.author?.avatar;
-          if (theme === 'animal') {
-            avatarEl.innerHTML = `<img src="${window.AnimalTheme.src(authorName)}" alt="" style="width:100%;height:100%;">`;
+          const usePhoto = data.photoSource === 'platform' && avatarUrl && avatarUrl.startsWith('http');
+          if (window.ThemePacks.has(theme) && !usePhoto) {
+            avatarEl.innerHTML = `<img src="${window.ThemePacks.src(theme, authorName)}" alt="" style="width:100%;height:100%;">`;
           } else if (avatarUrl && avatarUrl.startsWith('http')) {
             avatarEl.innerHTML = `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(authorName)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" onerror="this.parentElement.textContent='👤'">`;
           } else {

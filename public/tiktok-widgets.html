@@ -890,6 +890,14 @@
               <span style="color:var(--body); font-size:0.72rem;">URL Khusus OBS (Bukan Preview)</span>
             </div>
 
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:0.75rem;">
+              <label for="photoSourceSelect">Gambar penonton di tema bermaskot:</label>
+              <select id="photoSourceSelect">
+                <option value="theme">Gambar dari tema</option>
+                <option value="platform">Foto profil TikTok</option>
+              </select>
+            </div>
+
             <div class="obs-url-box">
               <input type="text" readonly class="obs-url-text" id="obsUrlDisplay" value="http://localhost:3000/tiktok-overlay?widget=top-gifter" style="background:transparent; border:none; outline:none; width:100%; cursor:text;">
               <button class="btn-copy-url" id="btnCopyObsUrl">
@@ -922,6 +930,14 @@
       const previewLabel = document.getElementById('previewLabel');
       const obsResBadge = document.getElementById('obsResBadge');
       const obsUrlDisplay = document.getElementById('obsUrlDisplay');
+      const photoSourceSelect = document.getElementById('photoSourceSelect');
+      photoSourceSelect.value = localStorage.getItem('tt_photo_source') === 'platform' ? 'platform' : 'theme';
+      photoSourceSelect.addEventListener('change', () => {
+        localStorage.setItem('tt_photo_source', photoSourceSelect.value);
+        updateObsUrl();
+        reloadPreviewIframe();
+      });
+      const photoQuery = () => photoSourceSelect.value === 'platform' ? '&foto=platform' : '';
       const btnCopyObsUrl = document.getElementById('btnCopyObsUrl');
       const ttToast = document.getElementById('ttToast');
       const simControls = document.getElementById('simControlsContainer');
@@ -1091,7 +1107,7 @@
           url += `like-waterfall&direction=${wfDirection}`;
         }
 
-        url += auth;
+        url += photoQuery() + auth;
         if (obsUrlDisplay.tagName === 'INPUT') {
           obsUrlDisplay.value = url;
         } else {
@@ -1141,7 +1157,7 @@
           url += `like-waterfall&direction=${wfDirection}`;
         }
         // Always append &preview=1 to preview iframe so it knows it is running in simulator mode
-        url += `&preview=1&_t=${Date.now()}`;
+        url += `${photoQuery()}&preview=1&_t=${Date.now()}`;
         previewFrame.src = url;
         updateObsUrl();
       }
@@ -1533,9 +1549,25 @@
         if (currentWidget === 'top-gifter') {
           settingsControls.innerHTML = `
             <div class="form-group">
-              <label class="form-label">Pilihan Gaya Desain & Tema (6 Tema)</label>
+              <label class="form-label">Pilihan Gaya Desain & Tema (10 Tema)</label>
               <div class="form-desc">Pilih gaya visual papan peringkat sultan yang cocok dengan overlay livestream Anda</div>
               <div class="selector-grid" id="gifterThemeSelector">
+                <div class="choice-card ${widgetThemes['top-gifter'] === 'hantu' ? 'active' : ''}" data-val="hantu">
+                  <span class="choice-card-name">Hantu Gemoy</span>
+                  <span class="choice-card-desc">Maskot hantu gemoy</span>
+                </div>
+                <div class="choice-card ${widgetThemes['top-gifter'] === 'angkasa' ? 'active' : ''}" data-val="angkasa">
+                  <span class="choice-card-name">Luar Angkasa</span>
+                  <span class="choice-card-desc">Maskot luar angkasa</span>
+                </div>
+                <div class="choice-card ${widgetThemes['top-gifter'] === 'jajanan' ? 'active' : ''}" data-val="jajanan">
+                  <span class="choice-card-name">Jajanan Pasar</span>
+                  <span class="choice-card-desc">Maskot jajanan pasar</span>
+                </div>
+                <div class="choice-card ${widgetThemes['top-gifter'] === 'dino' ? 'active' : ''}" data-val="dino">
+                  <span class="choice-card-name">Dino</span>
+                  <span class="choice-card-desc">Maskot dino</span>
+                </div>
                 <div class="choice-card ${widgetThemes['top-gifter'] === 'animal' ? 'active' : ''}" data-val="animal">
                   <span class="choice-card-name">🐱 Animal</span>
                   <span class="choice-card-desc">Avatar hewan kartun</span>
@@ -1606,9 +1638,25 @@
         } else if (currentWidget === 'top-likes') {
           settingsControls.innerHTML = `
             <div class="form-group">
-              <label class="form-label">Pilihan Gaya Desain & Tema (6 Tema)</label>
+              <label class="form-label">Pilihan Gaya Desain & Tema (10 Tema)</label>
               <div class="form-desc">Gaya tampilan visual papan peringkat penonton yang tap layar</div>
               <div class="selector-grid" id="likesThemeSelector">
+                <div class="choice-card ${widgetThemes['top-likes'] === 'hantu' ? 'active' : ''}" data-val="hantu">
+                  <span class="choice-card-name">Hantu Gemoy</span>
+                  <span class="choice-card-desc">Maskot hantu gemoy</span>
+                </div>
+                <div class="choice-card ${widgetThemes['top-likes'] === 'angkasa' ? 'active' : ''}" data-val="angkasa">
+                  <span class="choice-card-name">Luar Angkasa</span>
+                  <span class="choice-card-desc">Maskot luar angkasa</span>
+                </div>
+                <div class="choice-card ${widgetThemes['top-likes'] === 'jajanan' ? 'active' : ''}" data-val="jajanan">
+                  <span class="choice-card-name">Jajanan Pasar</span>
+                  <span class="choice-card-desc">Maskot jajanan pasar</span>
+                </div>
+                <div class="choice-card ${widgetThemes['top-likes'] === 'dino' ? 'active' : ''}" data-val="dino">
+                  <span class="choice-card-name">Dino</span>
+                  <span class="choice-card-desc">Maskot dino</span>
+                </div>
                 <div class="choice-card ${widgetThemes['top-likes'] === 'animal' ? 'active' : ''}" data-val="animal">
                   <span class="choice-card-name">🐱 Animal</span>
                   <span class="choice-card-desc">Avatar hewan kartun</span>
@@ -1749,6 +1797,22 @@
               <label class="form-label">Pilihan Gaya Desain Alert (4 Tema)</label>
               <div class="form-desc">Gaya tampilan kartu pop-up saat gift streak, follower baru, atau share siaran masuk</div>
               <div class="selector-grid" id="alertThemeSelector">
+                <div class="choice-card ${widgetThemes['alerts'] === 'hantu' ? 'active' : ''}" data-val="hantu">
+                  <span class="choice-card-name">Hantu Gemoy</span>
+                  <span class="choice-card-desc">Maskot hantu gemoy</span>
+                </div>
+                <div class="choice-card ${widgetThemes['alerts'] === 'angkasa' ? 'active' : ''}" data-val="angkasa">
+                  <span class="choice-card-name">Luar Angkasa</span>
+                  <span class="choice-card-desc">Maskot luar angkasa</span>
+                </div>
+                <div class="choice-card ${widgetThemes['alerts'] === 'jajanan' ? 'active' : ''}" data-val="jajanan">
+                  <span class="choice-card-name">Jajanan Pasar</span>
+                  <span class="choice-card-desc">Maskot jajanan pasar</span>
+                </div>
+                <div class="choice-card ${widgetThemes['alerts'] === 'dino' ? 'active' : ''}" data-val="dino">
+                  <span class="choice-card-name">Dino</span>
+                  <span class="choice-card-desc">Maskot dino</span>
+                </div>
                 <div class="choice-card ${widgetThemes['alerts'] === 'animal' ? 'active' : ''}" data-val="animal">
                   <span class="choice-card-name">🐱 Animal</span>
                   <span class="choice-card-desc">Avatar hewan kartun</span>
@@ -1816,9 +1880,25 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label">Pilihan Gaya Desain Tema Bar (6 Tema)</label>
+              <label class="form-label">Pilihan Gaya Desain Tema Bar (10 Tema)</label>
               <div class="form-desc">Pilih gaya progress bar yang paling sesuai dengan layout siaran Anda</div>
               <div class="selector-grid" id="goalThemeSelector">
+                <div class="choice-card ${g.theme === 'hantu' ? 'active' : ''}" data-val="hantu">
+                  <span class="choice-card-name">Hantu Gemoy</span>
+                  <span class="choice-card-desc">Maskot hantu gemoy</span>
+                </div>
+                <div class="choice-card ${g.theme === 'angkasa' ? 'active' : ''}" data-val="angkasa">
+                  <span class="choice-card-name">Luar Angkasa</span>
+                  <span class="choice-card-desc">Maskot luar angkasa</span>
+                </div>
+                <div class="choice-card ${g.theme === 'jajanan' ? 'active' : ''}" data-val="jajanan">
+                  <span class="choice-card-name">Jajanan Pasar</span>
+                  <span class="choice-card-desc">Maskot jajanan pasar</span>
+                </div>
+                <div class="choice-card ${g.theme === 'dino' ? 'active' : ''}" data-val="dino">
+                  <span class="choice-card-name">Dino</span>
+                  <span class="choice-card-desc">Maskot dino</span>
+                </div>
                 <div class="choice-card ${g.theme === 'animal' ? 'active' : ''}" data-val="animal">
                   <span class="choice-card-name">🐱 Animal</span>
                   <span class="choice-card-desc">Avatar hewan kartun</span>
