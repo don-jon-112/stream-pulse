@@ -1419,6 +1419,11 @@
           <span class="theme-nav-sub">pastel aesthetic</span>
         </button>
 
+        <button type="button" class="theme-nav-item" data-theme="animal">
+          <span class="theme-nav-name">Animal</span>
+          <span class="theme-nav-sub">avatar hewan kartun</span>
+        </button>
+
         <button type="button" class="theme-nav-item" data-theme="terminal">
           <span class="theme-nav-name">Terminal</span>
           <span class="theme-nav-sub">hacker console</span>
@@ -1661,6 +1666,7 @@
               <option value="retro-8bit">Retro 8-bit</option>
               <option value="manga">Manga / Comic</option>
               <option value="sakura">Sakura Glow</option>
+              <option value="animal">Animal</option>
               <option value="terminal">Terminal</option>
               <option value="sticky">Sticky Note</option>
               <option value="esports">Esports</option>
@@ -4721,6 +4727,13 @@
           authorColor: '#c2185b',
           showAvatars: true
         },
+        'animal': {
+          bgColor: '#fff8ee',
+          bgOpacity: 100,
+          textColor: '#3b2314',
+          authorColor: '#9a4f12',
+          showAvatars: true
+        },
         'bubbles': {
           bgColor: '#0f172a',
           bgOpacity: 88,
@@ -4793,7 +4806,7 @@
         }
 
         // Tema berbentuk khusus memakai sudutnya sendiri (overlay mengabaikan slider)
-        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade', 'papan', 'struk', 'kafe', 'akuarium', 'senja', 'vaporwave', 'brutalist', 'koran', 'blueprint', 'clay'].includes(normKey);
+        const fixedShape = ['glitch', 'compact', 'bubbles-v2', 'paper-v2', 'retro-8bit', 'manga', 'sakura', 'terminal', 'sticky', 'esports', 'rpg', 'batik', 'wayang', 'songket', 'angkringan', 'becak', 'janur', 'kristal', 'hud', 'balok', 'kartu', 'arcade', 'papan', 'struk', 'kafe', 'akuarium', 'senja', 'vaporwave', 'brutalist', 'koran', 'blueprint', 'clay', 'animal'].includes(normKey);
         const roundedBox = document.getElementById('wrapperChatRounded');
         if (roundedBox) {
           roundedBox.querySelectorAll('input, button').forEach(el => {
@@ -4883,7 +4896,7 @@
       const THEME_GROUPS = [
         ['Dasar', ['simple', 'classic', 'compact', 'high-contrast', 'minimal-outline']],
         ['Modern', ['glass', 'glass-v2', 'bubbles', 'bubbles-v2', 'paper', 'paper-v2', 'neon']],
-        ['Gaya', ['glitch', 'manga', 'sakura', 'terminal', 'sticky']],
+        ['Gaya', ['glitch', 'manga', 'sakura', 'animal', 'terminal', 'sticky']],
         ['Game', ['retro-8bit', 'rpg', 'esports', 'kristal', 'hud', 'balok', 'kartu', 'arcade']],
         ['Santai', ['papan', 'struk', 'kafe', 'akuarium', 'senja']],
         ['Desain', ['vaporwave', 'brutalist', 'koran', 'blueprint', 'clay']],
