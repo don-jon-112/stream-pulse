@@ -265,8 +265,12 @@
     recognition.start();
   }
 
+  // Dipakai fitur lain di halaman yang sama (PNGTuber)
+  const announce = running => window.dispatchEvent(new CustomEvent('subtitle-running', { detail: running }));
+
   function stop(keepStatus) {
     wanted = false;
+    announce(false);
     if (recognition) recognition.abort();
     if (socket?.connected) socket.emit('subtitle_stop');
     stopMeter();
@@ -288,6 +292,7 @@
     prepareTranslator();
     startMeter();
     start();
+    announce(true);
   });
   document.querySelector('.nav-item[data-tab="tabSubtitle"]')?.addEventListener('click', loadUrl);
   if (userPage) {

@@ -50,6 +50,10 @@
     </div>
     <div class="row"><div class="bar"><div id="subMicBar" style="height:100%; width:0%; background:#22c55e;"></div></div></div>
     <div id="subMicHint" class="note" style="font-weight:700; min-height:1.2em;"></div>
+    <div id="pngRow" hidden>
+      <label class="row"><input type="checkbox" id="pngOn"> <span>Gerakkan PNGTuber (tanpa mini app)</span></label>
+      <div id="pngNote" class="note" style="min-height:1.2em;"></div>
+    </div>
     <div id="subStage"><div data-no-i18n><span id="subFinal" style="color:#fff;"></span> <span id="subInterim" style="color:#fbbf24;"></span></div></div>
     <div class="row">
       <select id="subLang">
@@ -73,6 +77,7 @@
 </main>
 
 <script src="/socket.io/socket.io.js"></script>
+<script src="/js/subtitle-pngtuber.js"></script>
 <script src="/js/subtitle-lab.js"></script>
 <script>
 (function () {
@@ -96,6 +101,7 @@
     localStorage.setItem(KEY, data.key);
     localStorage.setItem(NAME, data.username);
     localStorage.removeItem(OUT);
+    window.dispatchEvent(new Event('subtitle-key'));
     return true;
   }
 

@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { readJsonFile, writeJsonFile, USERS_FILE } from '../lib/db.js';
 import { getUserFromReq } from '../lib/security.js';
+import { subtitleKeyOwner } from '../lib/subtitle.js';
 
 // PNGTuber: avatar gambar yang bergerak saat mic berbunyi. Suara diolah di browser pemilik akun;
 // server hanya meneruskan status "bicara/diam" ke overlay miliknya.
@@ -102,20 +103,42 @@ const removeImage = (url) => {
   if (name) fs.rmSync(path.join(IMAGE_DIR, path.basename(name)), { force: true });
 };
 
-// Status bicara dikirim dari mini app (kunci mic) atau halaman /pngtuber (login). Selama mini app
-// tersambung, kiriman dari halaman diabaikan supaya dua mic tidak saling menimpa.
+// Status bicara dikirim dari mini app (kunci mic), jendela Subtitle Live (kunci subtitle), atau
+// halaman /pngtuber (login). Selama mini app atau jendela subtitle aktif, kiriman dari halaman
+// /pngtuber diabaikan supaya dua mic tidak saling menimpa.
 export function attachPngtuberSocket(io, socket) {
   socket.on('watch_pngtuber', (key) => {
     if (typeof key === 'string' && /^png_[a-f0-9]{32}$/.test(key)) socket.join(room(key));
   });
   socket.on('png_talk', (data, ack) => {
     const reply = typeof ack === 'function' ? ack : () => {};
-    const fromApp = Boolean(data?.micKey);
+    const fromSubtitle = Boolean(data?.subKey);
+    const fromApp = Boolean(data?.micKey) || fromSubtitle;
     let username = null;
-    if (fromApp) username = ownerOfMicKey(data.micKey);
+    if (fromSubtitle) username = subtitleKeyOwner(data.subKey);
+    else if (fromApp) username = ownerOfMicKey(data.micKey);
     else if (data?.userToken) username = Object.values(readJsonFile(USERS_FILE, {})).find((u) => u.token === data.userToken)?.username;
-    const key = username && PNGTUBER_USERS.includes(username) ? entryFor(username)?.key : null;
+    const allowed = username && PNGTUBER_USERS.includes(username);
+    // Akun yang belum pernah membuka PNGTuber Manager belum punya data; dibuatkan saat pertama dipakai
+    const entry = allowed ? (fromSubtitle ? getOrCreate(username) : entryFor(username)) : null;
+    const key = entry?.key;
     if (!key) return reply(false);
+    if (fromSubtitle) {
+      // Ikut menerima perubahan sensitivitas dari PNGTuber Manager
+      socket.join(room(key));
+      const ok = { ok: true, settings: entry.settings };
+      if (data.probe === true) return reply(ok);
+      if (data.stop === true) {
+        socket.leave(`pngapp:${key}`);
+        delete socket.data.pngKey;
+        io.to(room(key)).emit('png_talk', false);
+        return reply(ok);
+      }
+      socket.join(`pngapp:${key}`);
+      socket.data.pngKey = key;
+      io.to(room(key)).emit('png_talk', data.talking === true);
+      return reply(ok);
+    }
     if (fromApp) socket.join(`pngapp:${key}`);
     else if (io.sockets.adapter.rooms.get(`pngapp:${key}`)?.size) return reply(true);
     socket.data.pngKey = key;
