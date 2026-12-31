@@ -22,6 +22,8 @@
     .rk-row button { justify-content: center; }
     .rk-big { font: inherit; font-size: 1.3rem; font-weight: 800; color: #fff; border: 0; border-radius: 12px; padding: 18px; cursor: pointer; }
     .rk-big:active { transform: scale(0.97); }
+    .rk-tabs { grid-column: 1 / -1; display: flex; gap: 8px; }
+    .rk-tabs button[aria-selected="true"] { background: #6366f1; border-color: #6366f1; color: #fff; }
     .rk-check { flex-direction: row !important; align-items: center; gap: 8px !important; }
     #frameBox { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--hairline); background: repeating-conic-gradient(#3a3a46 0 25%, #2c2c36 0 50%) 0 0 / 24px 24px; }
     #preview { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -42,8 +44,12 @@
   </header>
 
   <main class="rk-main" id="main" hidden>
+    <div class="rk-tabs" role="tablist">
+      <button type="button" class="btn-icon" role="tab" id="tabRank">Rank</button>
+      <button type="button" class="btn-icon" role="tab" id="tabMati">Death Counter</button>
+    </div>
     <div class="rk-col">
-      <div class="rk-box">
+      <div class="rk-box" data-tab="rank">
         <h3>Catat hasil pertandingan</h3>
         <div class="rk-row">
           <label><span><span class="unitName">RR</span> kalau menang</span><input class="rk-input" type="number" id="gain" min="0" max="1000"></label>
@@ -60,7 +66,7 @@
         <span id="status" role="status" style="font-weight:700; color:var(--ink);"></span>
       </div>
 
-      <div class="rk-box">
+      <div class="rk-box" data-tab="mati">
         <h3>Death counter</h3>
         <div style="font-size:2.4rem; font-weight:800; color:var(--ink); text-align:center;" id="deathCount">0</div>
         <button type="button" class="rk-big" id="btnDeath" style="background:#7c3aed">+1 Mati</button>
@@ -68,9 +74,22 @@
           <button type="button" class="btn-icon" id="btnDeathMinus">Kurangi 1</button>
           <button type="button" class="btn-icon" id="btnDeathReset">Ulang dari nol</button>
         </div>
+        <div class="rk-row">
+          <label>Jumlah mati<input class="rk-input" type="number" name="deaths" min="0" max="99999" form="form"></label>
+          <label>Tulisan di overlay<input class="rk-input" name="deathLabel" maxlength="30" form="form"></label>
+        </div>
+        <label>Tema death counter
+          <select class="rk-input" name="deathTheme" form="form">
+            <option value="gelap">Gelap</option>
+            <option value="neon">Neon</option>
+            <option value="terang">Terang</option>
+            <option value="polos">Polos (tembus pandang)</option>
+          </select>
+        </label>
+        <span id="deathStatus" role="status" style="font-weight:700; color:var(--ink);"></span>
       </div>
 
-      <form class="rk-box" id="form">
+      <form class="rk-box" id="form" data-tab="rank">
         <h3>Rank dan skor sekarang</h3>
         <div class="rk-row">
           <label>Game
@@ -93,10 +112,6 @@
           <label>Menang<input class="rk-input" type="number" name="win" min="0" max="9999"></label>
           <label>Kalah<input class="rk-input" type="number" name="lose" min="0" max="9999"></label>
         </div>
-        <div class="rk-row">
-          <label>Jumlah mati<input class="rk-input" type="number" name="deaths" min="0" max="99999"></label>
-          <label>Tulisan death counter<input class="rk-input" name="deathLabel" maxlength="30"></label>
-        </div>
         <h3>Tampilan</h3>
         <div class="rk-row">
           <label>Tema
@@ -118,7 +133,6 @@
         <label class="rk-check"><input type="checkbox" name="showWinrate"> Win rate</label>
         <label class="rk-check"><input type="checkbox" name="showStreak"> Streak</label>
         <label class="rk-check"><input type="checkbox" name="showDelta"> Naik/turun sejak sesi dimulai</label>
-        <label class="rk-check"><input type="checkbox" name="showDeaths"> Death counter di kartu rank</label>
       </form>
     </div>
 
@@ -131,13 +145,12 @@
         <h3>Pasang di OBS</h3>
         <input class="rk-input" id="url" readonly aria-label="URL overlay">
         <button type="button" class="btn-icon" id="copy">Salin URL</button>
-        <label>Death counter saja (kalau mau ditaruh terpisah, ukuran 300 × 200)<input class="rk-input" id="urlDeath" readonly></label>
-        <button type="button" class="btn-icon" id="copyDeath">Salin URL death counter</button>
         <ol style="margin:0; padding-left:20px; list-style:decimal;">
-          <li>Di OBS, tambah sumber <b>Browser</b>, tempel URL, ukuran <b>500 × 320</b> (susunan baris: <b>900 × 140</b>).</li>
+          <li data-tab="rank">Di OBS, tambah sumber <b>Browser</b>, tempel URL, ukuran <b>500 × 320</b> (susunan baris: <b>900 × 140</b>).</li>
+          <li data-tab="mati">Di OBS, tambah sumber <b>Browser</b> baru, tempel URL, ukuran <b>300 × 200</b>.</li>
           <li>URL-nya tetap. Semua perubahan di halaman ini langsung muncul tanpa ganti URL.</li>
           <li>Biar gampang dipencet saat live, pasang halaman ini sebagai <b>Docks → Custom Browser Docks</b> di OBS, atau buka dari HP.</li>
-          <li>Valorant naik/turun rank otomatis tiap 100 RR. Untuk game lain, ganti nama rank sendiri saat naik.</li>
+          <li data-tab="rank">Valorant naik/turun rank otomatis tiap 100 RR. Untuk game lain, ganti nama rank sendiri saat naik.</li>
         </ol>
       </div>
     </div>
@@ -182,6 +195,7 @@
 
     function show(data) {
       state = data.state;
+      $('deathStatus').textContent = '';
       for (const field of form.elements) {
         if (!field.name || field === document.activeElement) continue;
         if (field.type === 'checkbox') field.checked = state[field.name];
@@ -201,8 +215,8 @@
     const send = (path, method, body) => {
       chain = chain.then(() => api(path, method, body)).then(data => {
         show(data);
-        $('status').textContent = `${state.rank} · ${state.points} ${UNITS[state.game]} · ${state.win}W ${state.lose}L · mati ${state.deaths}`;
-      }).catch(error => { $('status').textContent = error.message; });
+        $('status').textContent = `${state.rank} · ${state.points} ${UNITS[state.game]} · ${state.win}W ${state.lose}L`;
+      }).catch(error => { $(tab === 'mati' ? 'deathStatus' : 'status').textContent = error.message; });
     };
 
     const record = result => send('/api/rank/result', 'POST', { result, amount: $(result === 'win' ? 'gain' : 'loss').value });
@@ -218,21 +232,35 @@
       $(id).onchange = () => localStorage.setItem('streampulse_rank_amounts', JSON.stringify({ ...amounts(), [state.game]: [$('gain').value, $('loss').value] }));
     }
 
-    form.addEventListener('change', event => {
+    // Isian tab Death Counter ada di luar <form> (lewat atribut form=), jadi didengarkan dari document
+    document.addEventListener('change', event => {
       const field = event.target;
+      if (field.form !== form) return;
       send('/api/rank', 'PUT', { [field.name]: field.type === 'checkbox' ? field.checked : field.value });
     });
     form.addEventListener('submit', event => event.preventDefault());
 
-    for (const [buttonId, inputId] of [['copy', 'url'], ['copyDeath', 'urlDeath']]) {
-      const button = $(buttonId);
-      const label = button.textContent;
-      button.onclick = async () => {
-        try { await navigator.clipboard.writeText($(inputId).value); button.textContent = 'Tersalin'; }
-        catch (_) { $(inputId).select(); button.textContent = 'Tekan Ctrl+C untuk menyalin'; }
-        setTimeout(() => { button.textContent = label; }, 2000);
-      };
+    $('copy').onclick = async () => {
+      try { await navigator.clipboard.writeText($('url').value); $('copy').textContent = 'Tersalin'; }
+      catch (_) { $('url').select(); $('copy').textContent = 'Tekan Ctrl+C untuk menyalin'; }
+      setTimeout(() => { $('copy').textContent = 'Salin URL'; }, 2000);
+    };
+
+    // Tab disimpan di alamat (#mati), jadi tiap tab bisa dijadikan dock OBS sendiri
+    let tab = location.hash === '#mati' ? 'mati' : 'rank';
+    let rankUrl = '';
+    function showTab() {
+      for (const node of document.querySelectorAll('[data-tab]')) node.hidden = node.dataset.tab !== tab;
+      $('tabRank').setAttribute('aria-selected', String(tab === 'rank'));
+      $('tabMati').setAttribute('aria-selected', String(tab === 'mati'));
+      if (!rankUrl) return;
+      $('url').value = tab === 'mati' ? `${rankUrl}&hanya=mati` : rankUrl;
+      $('preview').src = $('url').value;
     }
+    for (const [id, name] of [['tabRank', 'rank'], ['tabMati', 'mati']]) {
+      $(id).onclick = () => { tab = name; history.replaceState(null, '', `#${name}`); showTab(); };
+    }
+    showTab();
 
     const block = message => {
       $('gate').textContent = message;
@@ -242,9 +270,8 @@
     api('/api/rank').then(data => {
       $('main').hidden = false;
       show(data);
-      $('url').value = `${location.origin}/rank-overlay?id=${data.id}`;
-      $('urlDeath').value = `${$('url').value}&hanya=mati`;
-      $('preview').src = $('url').value;
+      rankUrl = `${location.origin}/rank-overlay?id=${data.id}`;
+      showTab();
     }).catch(error => block(error.message));
   })();
   </script>

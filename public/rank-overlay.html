@@ -35,7 +35,7 @@
     .stats b.up { color: #22c55e; }
     .stats b.down { color: #f43f5e; }
 
-    /* URL khusus death counter (?hanya=mati) */
+    /* Overlay death counter (?hanya=mati) */
     #card.mati { width: max-content; min-width: 180px; text-align: center; padding: 12px 28px; }
     .mati .head, .mati #track, .mati #boxWin, .mati #boxLose, .mati #boxRate, .mati #boxStreak { display: none; }
     .mati .stats { margin-top: 0; justify-content: center; }
@@ -132,7 +132,7 @@
     function render(state) {
       card.hidden = false;
       card.classList.remove('t-gelap', 't-neon', 't-terang', 't-polos', 'baris');
-      card.classList.add(`t-${state.theme}`);
+      card.classList.add(`t-${(deathOnly && state.deathTheme) || state.theme}`);
       card.classList.toggle('baris', state.layout === 'baris' && !deathOnly);
       card.classList.toggle('mati', deathOnly);
       card.style.setProperty('--tier', colorOf(state.rank));
@@ -162,12 +162,12 @@
       $('boxStreak').hidden = !state.showStreak;
       $('deathLabel').textContent = state.deathLabel;
       $('deaths').textContent = state.deaths;
-      $('boxDeath').hidden = !deathOnly && !state.showDeaths;
-      $('stats').hidden = !deathOnly && !state.showRecord && !state.showWinrate && !state.showStreak && !state.showDeaths;
+      $('boxDeath').hidden = !deathOnly;
+      $('stats').hidden = !deathOnly && !state.showRecord && !state.showWinrate && !state.showStreak;
       fit();
 
-      const died = previous && state.deaths > previous.deaths && (deathOnly || state.showDeaths);
-      const flash = !previous || state.game !== previous.game ? '' : died ? 'flash-lose' : deathOnly ? '' : state.win > previous.win ? 'flash-win' : state.lose > previous.lose ? 'flash-lose' : '';
+      const died = previous && deathOnly && state.deaths > previous.deaths;
+      const flash = !previous ? '' : deathOnly ? (died ? 'flash-lose' : '') : state.game !== previous.game ? '' : state.win > previous.win ? 'flash-win' : state.lose > previous.lose ? 'flash-lose' : '';
       previous = state;
       if (!flash) return;
       card.classList.remove('flash-win', 'flash-lose');

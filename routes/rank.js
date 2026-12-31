@@ -1,5 +1,5 @@
 // Overlay Rank: rank, RR/bintang/poin, menang-kalah, streak, dan death counter yang diisi streamer sendiri.
-// Angkanya disimpan terpisah per game.
+// Angka rank disimpan terpisah per game; death counter berdiri sendiri.
 // Tiap akun punya satu data dan satu ID overlay acak; URL overlay cuma bisa membaca.
 import express from 'express';
 import crypto from 'crypto';
@@ -11,7 +11,7 @@ const FILE = path.join(path.dirname(USERS_FILE), 'rank.json');
 const MAX_UNDO = 20;
 // Rank awal tiap game saat pertama kali dipilih
 const GAMES = { valorant: 'Gold 1', mlbb: 'Epic V', hok: 'Gold', pubgm: 'Gold V', lain: '' };
-const PER_GAME = ['rank', 'points', 'win', 'lose', 'streak', 'delta', 'deaths'];
+const PER_GAME = ['rank', 'points', 'win', 'lose', 'streak', 'delta'];
 const THEMES = ['gelap', 'neon', 'terang', 'polos'];
 
 // Urutan rank Valorant untuk naik/turun otomatis tiap 100 RR. Immortal ke atas RR-nya tidak dibatasi.
@@ -26,7 +26,7 @@ const pick = (value, list, fallback) => list.includes(value) ? value : fallback;
 const flag = (value, fallback) => typeof value === 'boolean' ? value : fallback;
 
 const DEFAULT = {
-  game: 'valorant', rank: 'Gold 1', nickname: '', points: 0, win: 0, lose: 0, streak: 0, delta: 0, deaths: 0, deathLabel: 'MATI', showDeaths: false,
+  game: 'valorant', rank: 'Gold 1', nickname: '', points: 0, win: 0, lose: 0, streak: 0, delta: 0, deaths: 0, deathLabel: 'MATI', deathTheme: 'gelap',
   theme: 'gelap', layout: 'kartu', showRecord: true, showWinrate: true, showStreak: true, showDelta: true
 };
 
@@ -35,7 +35,7 @@ function clean(input = {}, old = DEFAULT) {
     game: pick(input.game, Object.keys(GAMES), old.game),
     deaths: int(input.deaths, 0, 99999, old.deaths),
     deathLabel: text(input.deathLabel, old.deathLabel),
-    showDeaths: flag(input.showDeaths, old.showDeaths),
+    deathTheme: pick(input.deathTheme, THEMES, old.deathTheme),
     rank: text(input.rank, old.rank),
     nickname: text(input.nickname, old.nickname),
     points: int(input.points, 0, 100000, old.points),
@@ -79,7 +79,7 @@ export function applyResult(state, won, amount) {
 function switchGame(entry, game) {
   const { state } = entry;
   entry.games = { ...entry.games, [state.game]: Object.fromEntries(PER_GAME.map(key => [key, state[key]])) };
-  const fresh = { rank: GAMES[game], points: 0, win: 0, lose: 0, streak: 0, delta: 0, deaths: 0 };
+  const fresh = { rank: GAMES[game], points: 0, win: 0, lose: 0, streak: 0, delta: 0 };
   entry.state = { ...state, game, ...(entry.games[game] || fresh) };
   entry.history = []; // "Batalkan" tidak boleh menarik angka dari game lain
 }
@@ -165,9 +165,9 @@ export function createRankRouter(io) {
     publish(req, res);
   });
 
-  // Sesi baru: skor, streak, kematian, dan perubahan poin dinolkan; rank dan poin tetap
+  // Sesi baru: skor, streak, dan perubahan poin dinolkan; rank dan poin tetap
   router.post('/rank/reset', requireUser, (req, res) => {
-    commit(req, res, { ...req.entry.state, win: 0, lose: 0, streak: 0, delta: 0, deaths: 0 });
+    commit(req, res, { ...req.entry.state, win: 0, lose: 0, streak: 0, delta: 0 });
   });
 
   router.post('/rank/undo', requireUser, (req, res) => {
