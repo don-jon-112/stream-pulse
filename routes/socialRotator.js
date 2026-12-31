@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import { readJsonFile, writeJsonFile, SOCIAL_ROTATOR_FILE, USERS_FILE } from '../lib/db.js';
 import { getUserFromReq } from '../lib/security.js';
 
@@ -54,15 +55,9 @@ router.post('/social-rotator/config', (req, res) => {
   const rotators = readJsonFile(SOCIAL_ROTATOR_FILE, {});
   const users = readJsonFile(USERS_FILE, {});
   const user = getUserFromReq(req, users);
-  let id = (req.body.id || '').trim();
-
-  if (!id || id === 'default') {
-    if (user && user.socialRotatorId) {
-      id = user.socialRotatorId;
-    } else {
-      id = `soc_${Math.random().toString(36).substr(2, 8)}`;
-    }
-  }
+  if (!user) return res.status(401).json({ error: 'Login diperlukan' });
+  // ID selalu diambil dari akun, bukan dari kiriman: ID terlihat di URL overlay, jadi bukan bukti pemilik
+  const id = user.socialRotatorId || `soc_${crypto.randomBytes(8).toString('hex')}`;
 
   const config = {
     id,
@@ -81,12 +76,8 @@ router.post('/social-rotator/config', (req, res) => {
   rotators[id] = config;
   writeJsonFile(SOCIAL_ROTATOR_FILE, rotators);
 
-  if (user) {
-    const currentUser = users[user.username] || user;
-    currentUser.socialRotatorId = id;
-    users[user.username] = currentUser;
-    writeJsonFile(USERS_FILE, users);
-  }
+  user.socialRotatorId = id;
+  writeJsonFile(USERS_FILE, users);
 
   res.json({ success: true, id, config });
 });
