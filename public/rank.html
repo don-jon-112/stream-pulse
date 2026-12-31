@@ -79,7 +79,6 @@
               <option value="mlbb">Mobile Legends</option>
               <option value="hok">Honor of Kings</option>
               <option value="pubgm">PUBG Mobile</option>
-              <option value="ff">Free Fire</option>
               <option value="lain">Game lain</option>
             </select>
           </label>
@@ -150,8 +149,8 @@
     const $ = id => document.getElementById(id);
     const form = $('form');
     const token = localStorage.getItem('streampulse_user_token') || '';
-    const UNITS = { valorant: 'RR', mlbb: 'bintang', hok: 'bintang', pubgm: 'poin', ff: 'poin', lain: 'poin' };
-    const AMOUNTS = { valorant: [20, 18], mlbb: [1, 1], hok: [1, 1], pubgm: [25, 20], ff: [25, 20], lain: [25, 20] };
+    const UNITS = { valorant: 'RR', mlbb: 'bintang', hok: 'bintang', pubgm: 'poin', lain: 'poin' };
+    const AMOUNTS = { valorant: [20, 18], mlbb: [1, 1], hok: [1, 1], pubgm: [25, 20], lain: [25, 20] };
     const steps = (names, marks) => names.flatMap(name => marks.map(mark => `${name} ${mark}`));
     const RANKS = {
       valorant: [...steps(['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ascendant', 'Immortal'], [1, 2, 3]), 'Radiant'],
@@ -159,7 +158,6 @@
         ...steps(['Grandmaster', 'Epic', 'Legend'], ['V', 'IV', 'III', 'II', 'I']), 'Mythic', 'Mythical Honor', 'Mythical Glory', 'Mythical Immortal'],
       hok: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master', 'Grandmaster'],
       pubgm: [...steps(['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Crown'], ['V', 'IV', 'III', 'II', 'I']), 'Ace', 'Ace Master', 'Ace Dominator', 'Conqueror'],
-      ff: [...steps(['Bronze', 'Silver'], ['I', 'II', 'III']), ...steps(['Gold', 'Platinum', 'Diamond'], ['I', 'II', 'III', 'IV']), 'Heroic', 'Master', 'Grandmaster'],
       lain: []
     };
     let state = null;

@@ -90,10 +90,10 @@
     const deathOnly = params.get('hanya') === 'mati';
     const $ = name => document.getElementById(name);
     const card = $('card');
-    const UNITS = { valorant: 'RR', mlbb: '★', hok: '★', pubgm: 'poin', ff: 'poin', lain: 'poin' };
+    const UNITS = { valorant: 'RR', mlbb: '★', hok: '★', pubgm: 'poin', lain: 'poin' };
     // Warna lencana dicari dari nama rank, jadi nama yang diketik bebas tetap dapat warna
     const TIERS = [[/iron|warrior/i, '#7b7f8a'], [/bronze|elite/i, '#a86b3c'], [/silver|grandmaster/i, '#9fb0bf'], [/gold|master/i, '#d9a520'],
-      [/platinum|epic|crown/i, '#2fb5ad'], [/diamond|legend|ace/i, '#8b5cf6'], [/ascendant/i, '#1f9d62'], [/immortal|myth|glory|heroic/i, '#c02650'], [/radiant|king|conqueror/i, '#f2b01e']];
+      [/platinum|epic|crown/i, '#2fb5ad'], [/diamond|legend|ace/i, '#8b5cf6'], [/ascendant/i, '#1f9d62'], [/immortal|myth|glory/i, '#c02650'], [/radiant|king|conqueror/i, '#f2b01e']];
     // Urutan penting: nama yang lebih khusus dicek dulu
     const colorOf = rank => [8, 7, 6, 5, 4, 2, 3, 1, 0].map(i => TIERS[i]).find(([pattern]) => pattern.test(rank))?.[1] || '#6366f1';
 

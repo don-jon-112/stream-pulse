@@ -10,7 +10,7 @@ import { getUserFromReq } from '../lib/security.js';
 const FILE = path.join(path.dirname(USERS_FILE), 'rank.json');
 const MAX_UNDO = 20;
 // Rank awal tiap game saat pertama kali dipilih
-const GAMES = { valorant: 'Gold 1', mlbb: 'Epic V', hok: 'Gold', pubgm: 'Gold V', ff: 'Gold I', lain: '' };
+const GAMES = { valorant: 'Gold 1', mlbb: 'Epic V', hok: 'Gold', pubgm: 'Gold V', lain: '' };
 const PER_GAME = ['rank', 'points', 'win', 'lose', 'streak', 'delta', 'deaths'];
 const THEMES = ['gelap', 'neon', 'terang', 'polos'];
 
