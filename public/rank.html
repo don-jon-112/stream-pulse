@@ -60,6 +60,16 @@
         <span id="status" role="status" style="font-weight:700; color:var(--ink);"></span>
       </div>
 
+      <div class="rk-box">
+        <h3>Death counter</h3>
+        <div style="font-size:2.4rem; font-weight:800; color:var(--ink); text-align:center;" id="deathCount">0</div>
+        <button type="button" class="rk-big" id="btnDeath" style="background:#7c3aed">+1 Mati</button>
+        <div class="rk-row">
+          <button type="button" class="btn-icon" id="btnDeathMinus">Kurangi 1</button>
+          <button type="button" class="btn-icon" id="btnDeathReset">Ulang dari nol</button>
+        </div>
+      </div>
+
       <form class="rk-box" id="form">
         <h3>Rank dan skor sekarang</h3>
         <div class="rk-row">
@@ -68,6 +78,8 @@
               <option value="valorant">Valorant</option>
               <option value="mlbb">Mobile Legends</option>
               <option value="hok">Honor of Kings</option>
+              <option value="pubgm">PUBG Mobile</option>
+              <option value="ff">Free Fire</option>
               <option value="lain">Game lain</option>
             </select>
           </label>
@@ -81,6 +93,10 @@
         <div class="rk-row">
           <label>Menang<input class="rk-input" type="number" name="win" min="0" max="9999"></label>
           <label>Kalah<input class="rk-input" type="number" name="lose" min="0" max="9999"></label>
+        </div>
+        <div class="rk-row">
+          <label>Jumlah mati<input class="rk-input" type="number" name="deaths" min="0" max="99999"></label>
+          <label>Tulisan death counter<input class="rk-input" name="deathLabel" maxlength="30"></label>
         </div>
         <h3>Tampilan</h3>
         <div class="rk-row">
@@ -103,6 +119,7 @@
         <label class="rk-check"><input type="checkbox" name="showWinrate"> Win rate</label>
         <label class="rk-check"><input type="checkbox" name="showStreak"> Streak</label>
         <label class="rk-check"><input type="checkbox" name="showDelta"> Naik/turun sejak sesi dimulai</label>
+        <label class="rk-check"><input type="checkbox" name="showDeaths"> Death counter di kartu rank</label>
       </form>
     </div>
 
@@ -115,6 +132,8 @@
         <h3>Pasang di OBS</h3>
         <input class="rk-input" id="url" readonly aria-label="URL overlay">
         <button type="button" class="btn-icon" id="copy">Salin URL</button>
+        <label>Death counter saja (kalau mau ditaruh terpisah, ukuran 300 × 200)<input class="rk-input" id="urlDeath" readonly></label>
+        <button type="button" class="btn-icon" id="copyDeath">Salin URL death counter</button>
         <ol style="margin:0; padding-left:20px; list-style:decimal;">
           <li>Di OBS, tambah sumber <b>Browser</b>, tempel URL, ukuran <b>500 × 320</b> (susunan baris: <b>900 × 140</b>).</li>
           <li>URL-nya tetap. Semua perubahan di halaman ini langsung muncul tanpa ganti URL.</li>
@@ -131,14 +150,16 @@
     const $ = id => document.getElementById(id);
     const form = $('form');
     const token = localStorage.getItem('streampulse_user_token') || '';
-    const UNITS = { valorant: 'RR', mlbb: 'bintang', hok: 'bintang', lain: 'poin' };
-    const AMOUNTS = { valorant: [20, 18], mlbb: [1, 1], hok: [1, 1], lain: [25, 20] };
+    const UNITS = { valorant: 'RR', mlbb: 'bintang', hok: 'bintang', pubgm: 'poin', ff: 'poin', lain: 'poin' };
+    const AMOUNTS = { valorant: [20, 18], mlbb: [1, 1], hok: [1, 1], pubgm: [25, 20], ff: [25, 20], lain: [25, 20] };
     const steps = (names, marks) => names.flatMap(name => marks.map(mark => `${name} ${mark}`));
     const RANKS = {
       valorant: [...steps(['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ascendant', 'Immortal'], [1, 2, 3]), 'Radiant'],
       mlbb: [...steps(['Warrior', 'Elite'], ['III', 'II', 'I']), ...steps(['Master'], ['IV', 'III', 'II', 'I']),
         ...steps(['Grandmaster', 'Epic', 'Legend'], ['V', 'IV', 'III', 'II', 'I']), 'Mythic', 'Mythical Honor', 'Mythical Glory', 'Mythical Immortal'],
       hok: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master', 'Grandmaster'],
+      pubgm: [...steps(['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Crown'], ['V', 'IV', 'III', 'II', 'I']), 'Ace', 'Ace Master', 'Ace Dominator', 'Conqueror'],
+      ff: [...steps(['Bronze', 'Silver'], ['I', 'II', 'III']), ...steps(['Gold', 'Platinum', 'Diamond'], ['I', 'II', 'III', 'IV']), 'Heroic', 'Master', 'Grandmaster'],
       lain: []
     };
     let state = null;
@@ -169,6 +190,7 @@
         else field.value = state[field.name];
       }
       $('btnUndo').disabled = !data.canUndo;
+      $('deathCount').textContent = state.deaths;
       for (const node of document.querySelectorAll('.unitName')) node.textContent = UNITS[state.game];
       if (shownGame !== state.game) {
         shownGame = state.game;
@@ -181,7 +203,7 @@
     const send = (path, method, body) => {
       chain = chain.then(() => api(path, method, body)).then(data => {
         show(data);
-        $('status').textContent = `${state.rank} · ${state.points} ${UNITS[state.game]} · ${state.win}W ${state.lose}L`;
+        $('status').textContent = `${state.rank} · ${state.points} ${UNITS[state.game]} · ${state.win}W ${state.lose}L · mati ${state.deaths}`;
       }).catch(error => { $('status').textContent = error.message; });
     };
 
@@ -190,6 +212,10 @@
     $('btnLose').onclick = () => record('lose');
     $('btnUndo').onclick = () => send('/api/rank/undo', 'POST');
     $('btnReset').onclick = () => send('/api/rank/reset', 'POST');
+    const death = change => send('/api/rank/death', 'POST', { change });
+    $('btnDeath').onclick = () => death(1);
+    $('btnDeathMinus').onclick = () => death(-1);
+    $('btnDeathReset').onclick = () => death(0);
     for (const id of ['gain', 'loss']) {
       $(id).onchange = () => localStorage.setItem('streampulse_rank_amounts', JSON.stringify({ ...amounts(), [state.game]: [$('gain').value, $('loss').value] }));
     }
@@ -200,11 +226,15 @@
     });
     form.addEventListener('submit', event => event.preventDefault());
 
-    $('copy').onclick = async () => {
-      try { await navigator.clipboard.writeText($('url').value); $('copy').textContent = 'Tersalin'; }
-      catch (_) { $('url').select(); $('copy').textContent = 'Tekan Ctrl+C untuk menyalin'; }
-      setTimeout(() => { $('copy').textContent = 'Salin URL'; }, 2000);
-    };
+    for (const [buttonId, inputId] of [['copy', 'url'], ['copyDeath', 'urlDeath']]) {
+      const button = $(buttonId);
+      const label = button.textContent;
+      button.onclick = async () => {
+        try { await navigator.clipboard.writeText($(inputId).value); button.textContent = 'Tersalin'; }
+        catch (_) { $(inputId).select(); button.textContent = 'Tekan Ctrl+C untuk menyalin'; }
+        setTimeout(() => { button.textContent = label; }, 2000);
+      };
+    }
 
     const block = message => {
       $('gate').textContent = message;
@@ -215,6 +245,7 @@
       $('main').hidden = false;
       show(data);
       $('url').value = `${location.origin}/rank-overlay?id=${data.id}`;
+      $('urlDeath').value = `${$('url').value}&hanya=mati`;
       $('preview').src = $('url').value;
     }).catch(error => block(error.message));
   })();

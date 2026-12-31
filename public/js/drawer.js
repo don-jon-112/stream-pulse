@@ -171,7 +171,7 @@
           </div>
           <div class="drawer-nav-text">
             <span class="drawer-nav-label">Overlay Rank</span>
-            <span class="drawer-nav-desc">Rank, RR, menang &amp; kalah</span>
+            <span class="drawer-nav-desc">Rank, menang-kalah &amp; death counter</span>
           </div>
         </a>
 

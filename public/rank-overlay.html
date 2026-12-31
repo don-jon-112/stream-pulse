@@ -18,6 +18,8 @@
 
     .head { display: flex; align-items: center; gap: 14px; min-width: 0; }
     #badge { flex: none; width: 64px; height: 72px; }
+    #logo { flex: none; width: 76px; height: 76px; object-fit: contain; }
+    .baris #logo { width: 52px; height: 52px; }
     .who { flex: 1; min-width: 0; }
     #nickname { font-size: 18px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #rank { font-size: 34px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -32,6 +34,13 @@
     .stats b { display: block; font-size: 28px; color: var(--ink); }
     .stats b.up { color: #22c55e; }
     .stats b.down { color: #f43f5e; }
+
+    /* URL khusus death counter (?hanya=mati) */
+    #card.mati { width: max-content; min-width: 180px; text-align: center; padding: 12px 28px; }
+    .mati .head, .mati #track, .mati #boxWin, .mati #boxLose, .mati #boxRate, .mati #boxStreak { display: none; }
+    .mati .stats { margin-top: 0; justify-content: center; }
+    .mati .stats > div { font-size: 22px; }
+    .mati .stats b { font-size: 72px; }
 
     #card.baris { width: max-content; display: flex; align-items: center; gap: 22px; padding: 10px 20px; }
     .baris #badge { width: 44px; height: 50px; }
@@ -57,6 +66,7 @@
         <path d="M32 3 60 14v24c0 15-12 25-28 31C16 63 4 53 4 38V14z" fill="var(--tier)" stroke="#fff" stroke-opacity="0.55" stroke-width="3"/>
         <path d="m32 19 5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#fff" fill-opacity="0.92"/>
       </svg>
+      <img id="logo" alt="" hidden>
       <div class="who">
         <div id="nickname"></div>
         <div id="rank"></div>
@@ -69,20 +79,48 @@
       <div id="boxLose">KALAH<b id="lose" class="down"></b></div>
       <div id="boxRate">WIN RATE<b id="rate"></b></div>
       <div id="boxStreak">STREAK<b id="streak"></b></div>
+      <div id="boxDeath"><span id="deathLabel"></span><b id="deaths"></b></div>
     </div>
   </div>
   <script src="/js/socket.io.min.js"></script>
   <script>
   (function () {
-    const id = new URLSearchParams(location.search).get('id') || '';
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id') || '';
+    const deathOnly = params.get('hanya') === 'mati';
     const $ = name => document.getElementById(name);
     const card = $('card');
-    const UNITS = { valorant: 'RR', mlbb: '★', hok: '★', lain: 'poin' };
+    const UNITS = { valorant: 'RR', mlbb: '★', hok: '★', pubgm: 'poin', ff: 'poin', lain: 'poin' };
     // Warna lencana dicari dari nama rank, jadi nama yang diketik bebas tetap dapat warna
     const TIERS = [[/iron|warrior/i, '#7b7f8a'], [/bronze|elite/i, '#a86b3c'], [/silver|grandmaster/i, '#9fb0bf'], [/gold|master/i, '#d9a520'],
-      [/platinum|epic/i, '#2fb5ad'], [/diamond|legend/i, '#8b5cf6'], [/ascendant/i, '#1f9d62'], [/immortal|myth|glory/i, '#c02650'], [/radiant|king/i, '#f2b01e']];
+      [/platinum|epic|crown/i, '#2fb5ad'], [/diamond|legend|ace/i, '#8b5cf6'], [/ascendant/i, '#1f9d62'], [/immortal|myth|glory|heroic/i, '#c02650'], [/radiant|king|conqueror/i, '#f2b01e']];
     // Urutan penting: nama yang lebih khusus dicek dulu
     const colorOf = rank => [8, 7, 6, 5, 4, 2, 3, 1, 0].map(i => TIERS[i]).find(([pattern]) => pattern.test(rank))?.[1] || '#6366f1';
+
+    // Logo asli per game di /images/ranks/<game>/: coba "gold-1.png", lalu "gold.png"; kalau tidak ada, pakai perisai
+    let logoKey = '';
+    function showLogo(game, rank) {
+      const slug = (rank || 'unranked').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const key = `${game}/${slug}`;
+      if (key === logoKey) return;
+      logoKey = key;
+      const names = [...new Set([slug, slug.replace(/-([0-9]+|[ivx]+)$/, '')])];
+      const attempt = () => {
+        const name = names.shift();
+        const use = src => {
+          $('logo').hidden = !src;
+          $('badge').style.display = src ? 'none' : '';
+          if (src) $('logo').src = src;
+          fit();
+        };
+        if (!name) return use('');
+        const probe = new Image();
+        probe.onload = () => { if (key === logoKey) use(probe.src); };
+        probe.onerror = () => { if (key === logoKey) attempt(); };
+        probe.src = `/images/ranks/${game}/${name}.png`;
+      };
+      attempt();
+    }
 
     let previous = null;
     let scale = 1;
@@ -95,12 +133,14 @@
       card.hidden = false;
       card.classList.remove('t-gelap', 't-neon', 't-terang', 't-polos', 'baris');
       card.classList.add(`t-${state.theme}`);
-      card.classList.toggle('baris', state.layout === 'baris');
+      card.classList.toggle('baris', state.layout === 'baris' && !deathOnly);
+      card.classList.toggle('mati', deathOnly);
       card.style.setProperty('--tier', colorOf(state.rank));
 
       $('nickname').textContent = state.nickname;
       $('nickname').hidden = !state.nickname;
       $('rank').textContent = state.rank || 'Unranked';
+      showLogo(state.game, state.rank);
       const unit = UNITS[state.game];
       $('value').textContent = `${state.points} ${unit}`;
       $('delta').textContent = state.delta ? `${state.delta > 0 ? '▲' : '▼'} ${Math.abs(state.delta)}` : '';
@@ -120,10 +160,14 @@
       $('boxWin').hidden = $('boxLose').hidden = !state.showRecord;
       $('boxRate').hidden = !state.showWinrate;
       $('boxStreak').hidden = !state.showStreak;
-      $('stats').hidden = !state.showRecord && !state.showWinrate && !state.showStreak;
+      $('deathLabel').textContent = state.deathLabel;
+      $('deaths').textContent = state.deaths;
+      $('boxDeath').hidden = !deathOnly && !state.showDeaths;
+      $('stats').hidden = !deathOnly && !state.showRecord && !state.showWinrate && !state.showStreak && !state.showDeaths;
       fit();
 
-      const flash = !previous ? '' : state.win > previous.win ? 'flash-win' : state.lose > previous.lose ? 'flash-lose' : '';
+      const died = previous && state.deaths > previous.deaths && (deathOnly || state.showDeaths);
+      const flash = !previous || state.game !== previous.game ? '' : died ? 'flash-lose' : deathOnly ? '' : state.win > previous.win ? 'flash-win' : state.lose > previous.lose ? 'flash-lose' : '';
       previous = state;
       if (!flash) return;
       card.classList.remove('flash-win', 'flash-lose');

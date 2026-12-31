@@ -1,4 +1,5 @@
-// Overlay Rank: rank, RR/bintang/poin, menang-kalah, dan streak yang diisi streamer sendiri.
+// Overlay Rank: rank, RR/bintang/poin, menang-kalah, streak, dan death counter yang diisi streamer sendiri.
+// Angkanya disimpan terpisah per game.
 // Tiap akun punya satu data dan satu ID overlay acak; URL overlay cuma bisa membaca.
 import express from 'express';
 import crypto from 'crypto';
@@ -8,7 +9,9 @@ import { getUserFromReq } from '../lib/security.js';
 
 const FILE = path.join(path.dirname(USERS_FILE), 'rank.json');
 const MAX_UNDO = 20;
-const GAMES = ['valorant', 'mlbb', 'hok', 'lain'];
+// Rank awal tiap game saat pertama kali dipilih
+const GAMES = { valorant: 'Gold 1', mlbb: 'Epic V', hok: 'Gold', pubgm: 'Gold V', ff: 'Gold I', lain: '' };
+const PER_GAME = ['rank', 'points', 'win', 'lose', 'streak', 'delta', 'deaths'];
 const THEMES = ['gelap', 'neon', 'terang', 'polos'];
 
 // Urutan rank Valorant untuk naik/turun otomatis tiap 100 RR. Immortal ke atas RR-nya tidak dibatasi.
@@ -23,13 +26,16 @@ const pick = (value, list, fallback) => list.includes(value) ? value : fallback;
 const flag = (value, fallback) => typeof value === 'boolean' ? value : fallback;
 
 const DEFAULT = {
-  game: 'valorant', rank: 'Gold 1', nickname: '', points: 0, win: 0, lose: 0, streak: 0, delta: 0,
+  game: 'valorant', rank: 'Gold 1', nickname: '', points: 0, win: 0, lose: 0, streak: 0, delta: 0, deaths: 0, deathLabel: 'MATI', showDeaths: false,
   theme: 'gelap', layout: 'kartu', showRecord: true, showWinrate: true, showStreak: true, showDelta: true
 };
 
 function clean(input = {}, old = DEFAULT) {
   return {
-    game: pick(input.game, GAMES, old.game),
+    game: pick(input.game, Object.keys(GAMES), old.game),
+    deaths: int(input.deaths, 0, 99999, old.deaths),
+    deathLabel: text(input.deathLabel, old.deathLabel),
+    showDeaths: flag(input.showDeaths, old.showDeaths),
     rank: text(input.rank, old.rank),
     nickname: text(input.nickname, old.nickname),
     points: int(input.points, 0, 100000, old.points),
@@ -67,6 +73,15 @@ export function applyResult(state, won, amount) {
   }
   next.points = Math.max(0, next.points);
   return next;
+}
+
+// Ganti game: angka game lama disimpan, angka game baru dikembalikan (atau mulai dari nol)
+function switchGame(entry, game) {
+  const { state } = entry;
+  entry.games = { ...entry.games, [state.game]: Object.fromEntries(PER_GAME.map(key => [key, state[key]])) };
+  const fresh = { rank: GAMES[game], points: 0, win: 0, lose: 0, streak: 0, delta: 0, deaths: 0 };
+  entry.state = { ...state, game, ...(entry.games[game] || fresh) };
+  entry.history = []; // "Batalkan" tidak boleh menarik angka dari game lain
 }
 
 // Data milik akun yang sudah dihapus tidak diwariskan ke akun baru dengan username sama
@@ -131,6 +146,8 @@ export function createRankRouter(io) {
 
   // Pengaturan dan koreksi manual; tidak masuk riwayat "Batalkan"
   router.put('/rank', requireUser, (req, res) => {
+    const game = req.body?.game;
+    if (Object.hasOwn(GAMES, game) && game !== req.entry.state.game) switchGame(req.entry, game);
     req.entry.state = clean(req.body, req.entry.state);
     publish(req, res);
   });
@@ -141,9 +158,16 @@ export function createRankRouter(io) {
     commit(req, res, applyResult(req.entry.state, result === 'win', int(req.body.amount, 0, 1000, 0)));
   });
 
-  // Sesi baru: skor, streak, dan perubahan poin dinolkan; rank dan poin tetap
+  // Death counter: +1, -1, atau 0 untuk mengulang dari nol. Tidak masuk riwayat "Batalkan".
+  router.post('/rank/death', requireUser, (req, res) => {
+    const change = int(req.body?.change, -1, 1, 1);
+    req.entry.state.deaths = change ? Math.min(99999, Math.max(0, req.entry.state.deaths + change)) : 0;
+    publish(req, res);
+  });
+
+  // Sesi baru: skor, streak, kematian, dan perubahan poin dinolkan; rank dan poin tetap
   router.post('/rank/reset', requireUser, (req, res) => {
-    commit(req, res, { ...req.entry.state, win: 0, lose: 0, streak: 0, delta: 0 });
+    commit(req, res, { ...req.entry.state, win: 0, lose: 0, streak: 0, delta: 0, deaths: 0 });
   });
 
   router.post('/rank/undo', requireUser, (req, res) => {
