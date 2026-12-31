@@ -52,6 +52,16 @@
     <div id="subMicHint" class="note" style="font-weight:700; min-height:1.2em;"></div>
     <div id="pngRow" hidden>
       <label class="row"><input type="checkbox" id="pngOn"> <span>Gerakkan PNGTuber (tanpa mini app)</span></label>
+      <div id="pngControls" hidden>
+        <div class="bar" style="position:relative; margin:6px 0;">
+          <div id="pngLevel" style="height:100%; width:0%; background:#64748b;"></div>
+          <div id="pngMark" style="position:absolute; top:0; bottom:0; width:2px; background:#f97316;"></div>
+        </div>
+        <label class="row"><span>Sensitivitas: bicara kalau melewati <strong id="pngThresholdText"></strong></span></label>
+        <input id="pngThreshold" type="range" min="1" max="99" aria-label="Sensitivitas PNGTuber" style="width:100%;">
+        <label class="row"><span>Tahan mulut terbuka <strong id="pngHoldText"></strong> ms</span></label>
+        <input id="pngHold" type="range" min="0" max="1500" step="50" aria-label="Tahan mulut terbuka" style="width:100%;">
+      </div>
       <div id="pngNote" class="note" style="min-height:1.2em;"></div>
     </div>
     <div id="subStage"><div data-no-i18n><span id="subFinal" style="color:#fff;"></span> <span id="subInterim" style="color:#fbbf24;"></span></div></div>

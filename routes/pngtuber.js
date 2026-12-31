@@ -127,6 +127,13 @@ export function attachPngtuberSocket(io, socket) {
       // Ikut menerima perubahan sensitivitas dari PNGTuber Manager
       socket.join(room(key));
       const ok = { ok: true, settings: entry.settings };
+      // Jendela ini hanya boleh mengubah sensitivitas dan lama tahan
+      if (data.settings) {
+        entry.settings = cleanSettings({ threshold: data.settings.threshold, hold: data.settings.hold }, entry.settings);
+        save(username, entry);
+        io.to(room(key)).emit('png_config', viewOf(entry));
+        return reply({ ok: true, settings: entry.settings });
+      }
       if (data.probe === true) return reply(ok);
       if (data.stop === true) {
         socket.leave(`pngapp:${key}`);

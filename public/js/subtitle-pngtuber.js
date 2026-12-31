@@ -1,6 +1,6 @@
 /* PNGTuber di jendela Subtitle Live: selama subtitle berjalan, suara mikrofon yang sama menggerakkan
-   mulut avatar, jadi mini app PNGTuber Mic tidak perlu dibuka. Sensitivitas dan lama tahan mengikuti
-   setelan di PNGTuber Manager. */
+   mulut avatar, jadi mini app PNGTuber Mic tidak perlu dibuka. Sensitivitas dan lama tahan adalah
+   setelan yang sama dengan di PNGTuber Manager; diubah di salah satu, keduanya ikut. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -19,6 +19,29 @@
   const note = text => { $('pngNote').textContent = text; };
   const wanted = () => running && box.checked && !$('pngRow').hidden;
 
+  function showSettings() {
+    $('pngThresholdText').textContent = $('pngThreshold').value;
+    $('pngHoldText').textContent = $('pngHold').value;
+    $('pngMark').style.left = $('pngThreshold').value + '%';
+  }
+
+  function applySettings(next) {
+    if (!next) return;
+    settings = next;
+    $('pngThreshold').value = next.threshold;
+    $('pngHold').value = next.hold;
+    showSettings();
+  }
+
+  function save() {
+    if (socket?.connected && subKey()) socket.emit('png_talk', { subKey: subKey(), settings: { threshold: settings.threshold, hold: settings.hold } });
+  }
+
+  function showLevel(level) {
+    $('pngLevel').style.width = level + '%';
+    $('pngLevel').style.background = talking ? '#22c55e' : '#64748b';
+  }
+
   function connect() {
     if (socket || !window.io) return;
     socket = window.io();
@@ -27,7 +50,7 @@
       probe();
       if (mic) send();
     });
-    socket.on('png_config', view => { if (view?.settings) settings = view.settings; });
+    socket.on('png_config', view => applySettings(view?.settings));
   }
 
   // Menanyakan apakah akun ini punya fitur PNGTuber; kalau tidak, centangnya tidak ditampilkan
@@ -35,7 +58,7 @@
     if (!subKey()) { $('pngRow').hidden = true; return; }
     socket.emit('png_talk', { subKey: subKey(), probe: true }, reply => {
       $('pngRow').hidden = !reply?.ok;
-      if (reply?.settings) settings = reply.settings;
+      applySettings(reply?.settings);
       update();
     });
   }
@@ -58,6 +81,7 @@
     const now = performance.now();
     if (loud) lastLoud = now;
     setTalking(loud || (talking && now - lastLoud < settings.hold));
+    showLevel(level);
   }
 
   async function startMic() {
@@ -97,10 +121,12 @@
     mic = null;
     talking = false;
     send(true);
+    showLevel(0);
     note('');
   }
 
   function update() {
+    $('pngControls').hidden = !box.checked;
     if (wanted() && !mic) startMic();
     else if (!wanted()) stopMic();
   }
@@ -110,6 +136,16 @@
     localStorage.setItem(PREF, box.checked ? '1' : '0');
     update();
   });
+  for (const id of ['pngThreshold', 'pngHold']) {
+    // Digeser: langsung terasa; dilepas: disimpan
+    $(id).addEventListener('input', () => {
+      settings = { ...settings, threshold: Number($('pngThreshold').value), hold: Number($('pngHold').value) };
+      showSettings();
+    });
+    $(id).addEventListener('change', save);
+  }
+  applySettings(settings);
+  $('pngControls').hidden = !box.checked;
   window.addEventListener('subtitle-running', e => {
     running = e.detail === true;
     if (running && socket?.connected) probe();
