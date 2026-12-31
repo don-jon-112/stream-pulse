@@ -284,6 +284,14 @@
 
   // Overlay StreamPulse milik akun: sekali klik, tanpa menempel URL
   function addPreset({ name, path, w, h }) {
+    // Promosi memakai tema dan jadwal yang terakhir diatur di halaman /promo pada browser ini
+    if (path.startsWith('/promo-overlay')) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('streampulse_promo')) || {}; } catch (_) {}
+      const { posisi, ukuran, ...settings } = saved;
+      path = `${path}&${new URLSearchParams(settings)}`;
+      if (settings.susunan === 'tumpuk') [w, h] = [460, 380];
+    }
     const width = Math.min(w, canvas.width);
     const height = Math.min(h, canvas.height);
     const item = {

@@ -19,6 +19,10 @@
     .p-bawah #anchor { left: 50%; bottom: 40px; translate: -50% 0; transform-origin: 50% 100%; }
     .p-kanan-bawah #anchor { right: 40px; bottom: 40px; transform-origin: 100% 100%; }
 
+    /* Mode kotak (dipakai Canvas): badge mengisi ukuran sumber, bukan menempel di sudut layar 1920x1080 */
+    #stage.isi { width: 100%; height: 100%; }
+    .isi #anchor { left: 50%; top: 50%; right: auto; bottom: auto; width: max-content; translate: -50% -50%; transform-origin: 50% 50%; }
+
     #badge { display: flex; align-items: center; gap: 22px; width: max-content; box-sizing: border-box; padding: 20px 38px 20px 22px; color: #fff; isolation: isolate; position: relative;
       opacity: 0; transform: translateY(var(--from, 40px)) scale(0.94); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
     [class*="atas"] #badge { --from: -40px; }
@@ -93,12 +97,20 @@
     stage.className = `t-${theme} p-${position}${params.get('susunan') === 'tumpuk' ? ' tumpuk' : ''}`;
     stage.style.setProperty('--size', number('ukuran', 100, 50, 200) / 100);
 
+    const boxed = params.get('isi') === '1';
+    if (boxed) stage.classList.add('isi');
     const fit = () => {
+      if (boxed) {
+        // Sisakan ruang untuk bayangan dan cahaya tema
+        stage.style.setProperty('--size', Math.min(innerWidth / (badge.offsetWidth + 60), innerHeight / (badge.offsetHeight + 60)));
+        return;
+      }
       const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
       stage.style.transform = `translate(${(innerWidth - 1920 * scale) / 2}px, ${(innerHeight - 1080 * scale) / 2}px) scale(${scale})`;
     };
     addEventListener('resize', fit);
     fit();
+    document.fonts.ready.then(fit);
 
     // Muncul tiap "tiap" menit selama "lama" detik, dihitung dari jam supaya tidak melenceng
     const period = number('tiap', 5, 0.5, 720) * 60000;

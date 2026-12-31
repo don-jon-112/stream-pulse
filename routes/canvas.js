@@ -112,6 +112,7 @@ function presetsFor(username, spotlight) {
     tiktok('Hujan Like', 'like-waterfall', 400, 700);
     tiktok('Goal Like', 'goals&goal_type=like', 500, 160);
   }
+  add('Promosi', '/promo-overlay?isi=1', 640, 200);
   const pngKey = pngtuberKeyOf(username);
   if (pngKey) add('PNGTuber', `/pngtuber-overlay?key=${pngKey}`, 500, 500);
   for (const o of customOverlaysOf(username)) add(`Custom: ${o.name}`, `/custom-overlay?id=${o.id}`, o.width, o.height);
