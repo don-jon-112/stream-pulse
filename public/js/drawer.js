@@ -170,8 +170,8 @@
             </svg>
           </div>
           <div class="drawer-nav-text">
-            <span class="drawer-nav-label">Overlay Rank</span>
-            <span class="drawer-nav-desc">Rank, menang-kalah &amp; death counter</span>
+            <span class="drawer-nav-label">Rank &amp; Death Counter</span>
+            <span class="drawer-nav-desc">Overlay rank, menang-kalah &amp; mati</span>
           </div>
         </a>
 
