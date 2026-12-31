@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Promo Overlay - StreamPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; font-family: 'Outfit', system-ui, sans-serif; }
+
+    /* Tempat badge di layar; skala mengikuti sudut tempatnya menempel */
+    #anchor { position: absolute; scale: var(--size, 1); }
+    .p-kiri-atas #anchor { left: 40px; top: 40px; transform-origin: 0 0; }
+    .p-atas #anchor { left: 50%; top: 40px; translate: -50% 0; transform-origin: 50% 0; }
+    .p-kanan-atas #anchor { right: 40px; top: 40px; transform-origin: 100% 0; }
+    .p-kiri-bawah #anchor { left: 40px; bottom: 40px; transform-origin: 0 100%; }
+    .p-bawah #anchor { left: 50%; bottom: 40px; translate: -50% 0; transform-origin: 50% 100%; }
+    .p-kanan-bawah #anchor { right: 40px; bottom: 40px; transform-origin: 100% 100%; }
+
+    #badge { display: flex; align-items: center; gap: 22px; width: max-content; box-sizing: border-box; padding: 20px 38px 20px 22px; color: #fff; isolation: isolate; position: relative;
+      opacity: 0; transform: translateY(var(--from, 40px)) scale(0.94); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    [class*="atas"] #badge { --from: -40px; }
+    #badge.show { opacity: 1; transform: none; }
+    #logo { width: 104px; height: 104px; flex: none; }
+    #powered { font-size: 36px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+    #powered b { font-weight: 800; }
+    #link { font-size: 40px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: #5eead4; }
+    .tumpuk #badge { flex-direction: column; gap: 10px; text-align: center; padding: 26px 40px 22px; }
+    .tumpuk #logo { width: 132px; height: 132px; }
+
+    /* ===== Kaca ===== */
+    .t-kaca #badge { background: rgba(15, 18, 32, 0.5); border: 2px solid rgba(255, 255, 255, 0.28); border-radius: 30px; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3); }
+
+    /* ===== Neon ===== */
+    .t-neon #badge { background: rgba(6, 8, 18, 0.62); border: 3px solid #25f4ee; border-radius: 18px; box-shadow: 0 0 24px #25f4eeaa, inset 0 0 22px #b45cff66; }
+    .t-neon #powered { text-shadow: 0 0 14px #b45cff; }
+    .t-neon #link { color: #25f4ee; text-shadow: 0 0 16px #25f4eecc; }
+
+    /* ===== Polos, tanpa kotak ===== */
+    .t-polos #powered, .t-polos #link { text-shadow: 0 2px 4px #000, 0 0 14px #000c; }
+    .t-polos #link { color: #fff; }
+    .t-polos #logo { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); }
+
+    /* ===== Pil Gradasi ===== */
+    .t-pil #badge { border-radius: 999px; background: linear-gradient(100deg, #9146ffcc, #ff0050cc 55%, #00b8d9cc); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); padding-right: 52px; }
+    .t-pil #link { color: #fff; }
+    .t-pil.tumpuk #badge { border-radius: 70px; padding-right: 40px; }
+
+    /* ===== Terang ===== */
+    .t-terang #badge { background: rgba(255, 255, 255, 0.86); color: #171a2c; border-radius: 28px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
+    .t-terang #link { color: #7c3aed; }
+
+    /* ===== Terminal ===== */
+    .t-terminal #badge { font-family: 'Roboto Mono', monospace; background: rgba(2, 12, 6, 0.66); color: #b7f7c5; border: 2px dashed #3ddc68; border-radius: 6px; }
+    .t-terminal #powered { font-size: 30px; }
+    .t-terminal #link { font-size: 34px; color: #3ddc68; }
+    .t-terminal #link::before { content: '> '; }
+
+    @media (prefers-reduced-motion: reduce) { #badge { transform: none; transition: opacity 0.6s ease; } }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="anchor">
+      <div id="badge">
+        <img id="logo" src="/icons/icon.svg" alt="Logo StreamPulse">
+        <div>
+          <div id="powered">Powered by <b>StreamPulse</b></div>
+          <div id="link">joo-nathan.my.id</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    const params = new URLSearchParams(location.search);
+    const stage = document.getElementById('stage');
+    const badge = document.getElementById('badge');
+    const pick = (key, list) => (list.includes(params.get(key)) ? params.get(key) : list[0]);
+    const number = (key, fallback, min, max) => {
+      const value = parseFloat(params.get(key));
+      return Math.min(max, Math.max(min, Number.isFinite(value) ? value : fallback));
+    };
+
+    const theme = pick('theme', ['kaca', 'neon', 'polos', 'pil', 'terang', 'terminal']);
+    const position = pick('posisi', ['kanan-bawah', 'kiri-bawah', 'bawah', 'kanan-atas', 'kiri-atas', 'atas']);
+    stage.className = `t-${theme} p-${position}${params.get('susunan') === 'tumpuk' ? ' tumpuk' : ''}`;
+    stage.style.setProperty('--size', number('ukuran', 100, 50, 200) / 100);
+
+    const fit = () => {
+      const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+      stage.style.transform = `translate(${(innerWidth - 1920 * scale) / 2}px, ${(innerHeight - 1080 * scale) / 2}px) scale(${scale})`;
+    };
+    addEventListener('resize', fit);
+    fit();
+
+    // Muncul tiap "tiap" menit selama "lama" detik, dihitung dari jam supaya tidak melenceng
+    const period = number('tiap', 5, 0.5, 720) * 60000;
+    const duration = number('lama', 15, 3, 3600) * 1000;
+    const preview = params.get('preview') === '1';
+    const start = Date.now();
+    const tick = () => badge.classList.toggle('show', preview || (Date.now() - start) % period < duration);
+    setTimeout(() => { tick(); setInterval(tick, 250); }, 100);
+  })();
+  </script>
+</body>
+</html>

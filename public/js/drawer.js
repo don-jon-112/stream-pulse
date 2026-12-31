@@ -163,6 +163,18 @@
           </div>
         </a>
 
+        <a href="/promo" class="drawer-nav-item">
+          <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 11v2a1 1 0 0 0 1 1h3l8 5V5L7 10H4a1 1 0 0 0-1 1zM19 9a4 4 0 0 1 0 6"/>
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Overlay Promosi</span>
+            <span class="drawer-nav-desc">Logo StreamPulse muncul berkala</span>
+          </div>
+        </a>
+
         <a href="/custom" class="drawer-nav-item" id="drawerCustomItem" style="display:none">
           <div class="drawer-icon-wrap" style="color:#6366f1; background:rgba(99,102,241,0.14);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">

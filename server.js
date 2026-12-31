@@ -470,6 +470,14 @@ app.get('/countdown-overlay', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'countdown-overlay.html'));
 });
 
+app.get('/promo', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'promo.html'));
+});
+
+app.get('/promo-overlay', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'promo-overlay.html'));
+});
+
 app.get('/custom', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'custom.html'));
 });

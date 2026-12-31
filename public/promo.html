@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overlay Promosi - StreamPulse</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('streampulse_theme') || 'dark');</script>
+  <style>
+    body { overflow: auto; height: auto; }
+    .pr-main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 820px) { .pr-main { grid-template-columns: 1fr; } }
+    .pr-box { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; font-size: 0.82rem; line-height: 1.6; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .pr-box h3 { margin: 0; font-size: 0.95rem; color: var(--ink); }
+    .pr-box label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: var(--ink); }
+    .pr-input { font: inherit; font-weight: 400; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px; min-width: 0; width: 100%; box-sizing: border-box; }
+    .pr-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pr-themes button { justify-content: center; }
+    .pr-themes button[aria-pressed="true"] { outline: 2px solid #10b981; outline-offset: -1px; }
+    .pr-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #frameBox { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--hairline); background: repeating-conic-gradient(#3a3a46 0 25%, #2c2c36 0 50%) 0 0 / 24px 24px; }
+    #preview { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <button id="btnSideDrawerOpen" class="btn-drawer-toggle" aria-label="Buka Menu Samping">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <a href="/" class="brand-section" style="text-decoration:none;">
+          <div class="brand-info"><div class="brand-title-row"><span class="brand-title">StreamPulse</span><span class="brand-badge">PROMOSI</span></div></div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pr-main">
+    <form class="pr-box" id="form">
+      <h3>Atur overlay promosi</h3>
+      <div class="pr-themes" id="themes" role="group" aria-label="Tema"></div>
+      <div class="pr-row">
+        <label>Muncul tiap (menit)<input class="pr-input" type="number" name="tiap" min="0.5" max="720" step="0.5" value="5"></label>
+        <label>Lama tampil (detik)<input class="pr-input" type="number" name="lama" min="3" max="3600" value="15"></label>
+      </div>
+      <div id="jadwal" aria-live="polite"></div>
+      <label>Posisi di layar
+        <select class="pr-input" name="posisi">
+          <option value="kanan-bawah">Kanan bawah</option>
+          <option value="kiri-bawah">Kiri bawah</option>
+          <option value="bawah">Tengah bawah</option>
+          <option value="kanan-atas">Kanan atas</option>
+          <option value="kiri-atas">Kiri atas</option>
+          <option value="atas">Tengah atas</option>
+        </select>
+      </label>
+      <label>Susunan
+        <select class="pr-input" name="susunan">
+          <option value="samping">Logo di samping tulisan</option>
+          <option value="tumpuk">Logo di atas tulisan</option>
+        </select>
+      </label>
+      <label><span>Ukuran (<span id="ukuranText"></span>)</span><input type="range" name="ukuran" min="50" max="200" step="5" value="100"></label>
+    </form>
+
+    <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
+      <div class="pr-box">
+        <h3>Pratinjau</h3>
+        <div id="frameBox"><iframe id="preview" title="Pratinjau overlay promosi"></iframe></div>
+        <button type="button" class="btn-icon" id="restart">Ulangi animasi muncul</button>
+        <span>Di pratinjau badge selalu tampil. Jadwal muncul-hilang berlaku di OBS.</span>
+      </div>
+      <div class="pr-box">
+        <h3>Pasang di OBS</h3>
+        <input class="pr-input" id="url" readonly aria-label="URL overlay">
+        <button type="button" class="btn-icon" id="copy">Salin URL</button>
+        <ol style="margin:0; padding-left:20px; list-style:decimal;">
+          <li>Di OBS, tambah sumber <b>Browser</b>, tempel URL, ukuran <b>1920 × 1080</b>.</li>
+          <li>Taruh di atas sumber game atau kamera. Latarnya tembus pandang.</li>
+          <li>Badge muncul begitu sumber dimuat, lalu berulang sesuai jadwal.</li>
+          <li>Kalau pengaturan diubah, salin URL lagi dan ganti yang di OBS.</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    const THEMES = [['kaca', 'Kaca'], ['neon', 'Neon'], ['polos', 'Polos'], ['pil', 'Pil Gradasi'], ['terang', 'Terang'], ['terminal', 'Terminal']];
+    const KEY = 'streampulse_promo';
+    const $ = id => document.getElementById(id);
+    const form = $('form');
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
+    let theme = THEMES.some(([id]) => id === saved.theme) ? saved.theme : 'kaca';
+    for (const [name, value] of Object.entries(saved)) {
+      if (form.elements[name]) form.elements[name].value = value;
+    }
+
+    for (const [id, name] of THEMES) {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'btn-icon', textContent: name });
+      button.dataset.id = id;
+      button.onclick = () => { theme = id; update(); };
+      $('themes').append(button);
+    }
+
+    let timer = null;
+    const reload = () => { $('preview').src = `${$('url').value}&preview=1`; };
+    function update() {
+      const data = Object.fromEntries(new FormData(form));
+      [...$('themes').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === theme)));
+      $('ukuranText').textContent = `${data.ukuran}%`;
+      $('jadwal').textContent = Number(data.lama) >= Number(data.tiap) * 60
+        ? 'Lama tampil melebihi jeda, jadi badge tampil terus.'
+        : `Tampil ${data.lama} detik, sekali tiap ${data.tiap} menit.`;
+      $('url').value = `${location.origin}/promo-overlay?${new URLSearchParams({ theme, ...data })}`;
+      localStorage.setItem(KEY, JSON.stringify({ ...data, theme }));
+      clearTimeout(timer);
+      timer = setTimeout(reload, 250);
+    }
+    form.addEventListener('input', update);
+    form.addEventListener('submit', event => event.preventDefault());
+    $('restart').onclick = reload;
+    $('copy').onclick = async () => {
+      try { await navigator.clipboard.writeText($('url').value); $('copy').textContent = 'Tersalin'; }
+      catch (_) { $('url').select(); $('copy').textContent = 'Tekan Ctrl+C untuk menyalin'; }
+      setTimeout(() => { $('copy').textContent = 'Salin URL'; }, 2000);
+    };
+    update();
+  })();
+  </script>
+  <script src="/js/drawer.js?v=fresh_221"></script>
+</body>
+</html>
