@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Rank Overlay - StreamPulse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    #card { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; width: 420px; padding: 18px 20px;
+      font-family: 'Rajdhani', system-ui, sans-serif; font-weight: 600; line-height: 1.15; border-radius: 18px;
+      color: var(--ink); background: var(--bg); border: 2px solid var(--line); box-shadow: var(--shadow, none); text-shadow: var(--text-shadow, none); }
+    .t-gelap { --ink: #f4f5fb; --muted: #a9adc4; --bg: rgba(14,16,28,0.86); --line: rgba(255,255,255,0.14); }
+    .t-neon { --ink: #f2f3ff; --muted: #25f4ee; --bg: #0b0d18; --line: #25f4ee; --shadow: 0 0 22px #25f4ee88; }
+    .t-terang { --ink: #181a26; --muted: #5b6075; --bg: rgba(255,255,255,0.95); --line: #d9dbe7; }
+    .t-polos { --ink: #fff; --muted: #fff; --bg: transparent; --line: transparent; --text-shadow: 0 2px 4px #000, 0 0 10px #000; }
+
+    .head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    #badge { flex: none; width: 64px; height: 72px; }
+    .who { flex: 1; min-width: 0; }
+    #nickname { font-size: 18px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #rank { font-size: 34px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #points { font-size: 24px; white-space: nowrap; }
+    #delta { margin-left: 8px; }
+    .up { color: #22c55e; }
+    .down { color: #f43f5e; }
+    #track { height: 8px; margin-top: 12px; border-radius: 4px; background: rgba(128,128,140,0.35); overflow: hidden; }
+    #fill { height: 100%; width: 0; background: var(--tier); transition: width 0.6s ease; }
+    .stats { display: flex; justify-content: space-between; gap: 14px; margin-top: 12px; }
+    .stats > div { font-size: 14px; color: var(--muted); text-align: center; white-space: nowrap; }
+    .stats b { display: block; font-size: 28px; color: var(--ink); }
+    .stats b.up { color: #22c55e; }
+    .stats b.down { color: #f43f5e; }
+
+    #card.baris { width: max-content; display: flex; align-items: center; gap: 22px; padding: 10px 20px; }
+    .baris #badge { width: 44px; height: 50px; }
+    .baris .who { flex: none; max-width: 320px; }
+    .baris #nickname { font-size: 14px; }
+    .baris #rank { font-size: 26px; }
+    .baris #points { font-size: 18px; }
+    .baris #track { display: none; }
+    .baris .stats { margin-top: 0; }
+
+    [hidden] { display: none !important; }
+    .flash-win { animation: menang 1.1s ease-out; }
+    .flash-lose { animation: kalah 0.6s ease-out; }
+    @keyframes menang { 30% { box-shadow: 0 0 34px 6px #22c55e; border-color: #22c55e; } }
+    @keyframes kalah { 20%, 60% { translate: -7px 0; } 40%, 80% { translate: 7px 0; } 30% { box-shadow: 0 0 34px 6px #f43f5e; border-color: #f43f5e; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="card" hidden>
+    <div class="head">
+      <svg id="badge" viewBox="0 0 64 72" aria-hidden="true">
+        <path d="M32 3 60 14v24c0 15-12 25-28 31C16 63 4 53 4 38V14z" fill="var(--tier)" stroke="#fff" stroke-opacity="0.55" stroke-width="3"/>
+        <path d="m32 19 5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#fff" fill-opacity="0.92"/>
+      </svg>
+      <div class="who">
+        <div id="nickname"></div>
+        <div id="rank"></div>
+        <div id="points"><span id="value"></span><span id="delta"></span></div>
+      </div>
+    </div>
+    <div id="track"><div id="fill"></div></div>
+    <div class="stats" id="stats">
+      <div id="boxWin">MENANG<b id="win" class="up"></b></div>
+      <div id="boxLose">KALAH<b id="lose" class="down"></b></div>
+      <div id="boxRate">WIN RATE<b id="rate"></b></div>
+      <div id="boxStreak">STREAK<b id="streak"></b></div>
+    </div>
+  </div>
+  <script src="/js/socket.io.min.js"></script>
+  <script>
+  (function () {
+    const id = new URLSearchParams(location.search).get('id') || '';
+    const $ = name => document.getElementById(name);
+    const card = $('card');
+    const UNITS = { valorant: 'RR', mlbb: '★', hok: '★', lain: 'poin' };
+    // Warna lencana dicari dari nama rank, jadi nama yang diketik bebas tetap dapat warna
+    const TIERS = [[/iron|warrior/i, '#7b7f8a'], [/bronze|elite/i, '#a86b3c'], [/silver|grandmaster/i, '#9fb0bf'], [/gold|master/i, '#d9a520'],
+      [/platinum|epic/i, '#2fb5ad'], [/diamond|legend/i, '#8b5cf6'], [/ascendant/i, '#1f9d62'], [/immortal|myth|glory/i, '#c02650'], [/radiant|king/i, '#f2b01e']];
+    // Urutan penting: nama yang lebih khusus dicek dulu
+    const colorOf = rank => [8, 7, 6, 5, 4, 2, 3, 1, 0].map(i => TIERS[i]).find(([pattern]) => pattern.test(rank))?.[1] || '#6366f1';
+
+    let previous = null;
+    let scale = 1;
+    const fit = () => {
+      scale = Math.min(innerWidth / (card.offsetWidth + 40), innerHeight / (card.offsetHeight + 40), 3);
+      card.style.transform = `translate(${20 * scale}px, ${20 * scale}px) scale(${scale})`;
+    };
+
+    function render(state) {
+      card.hidden = false;
+      card.classList.remove('t-gelap', 't-neon', 't-terang', 't-polos', 'baris');
+      card.classList.add(`t-${state.theme}`);
+      card.classList.toggle('baris', state.layout === 'baris');
+      card.style.setProperty('--tier', colorOf(state.rank));
+
+      $('nickname').textContent = state.nickname;
+      $('nickname').hidden = !state.nickname;
+      $('rank').textContent = state.rank || 'Unranked';
+      const unit = UNITS[state.game];
+      $('value').textContent = `${state.points} ${unit}`;
+      $('delta').textContent = state.delta ? `${state.delta > 0 ? '▲' : '▼'} ${Math.abs(state.delta)}` : '';
+      $('delta').className = state.delta > 0 ? 'up' : 'down';
+      $('delta').hidden = !state.showDelta || !state.delta;
+
+      // Bar kemajuan hanya untuk RR Valorant di bawah Immortal (satu-satunya yang batasnya pasti 100)
+      $('track').hidden = state.game !== 'valorant' || /immortal|radiant/i.test(state.rank);
+      $('fill').style.width = `${Math.min(100, state.points)}%`;
+
+      const games = state.win + state.lose;
+      $('win').textContent = state.win;
+      $('lose').textContent = state.lose;
+      $('rate').textContent = games ? `${Math.round(state.win / games * 100)}%` : '-';
+      $('streak').textContent = state.streak ? `${Math.abs(state.streak)} ${state.streak > 0 ? 'W' : 'L'}` : '-';
+      $('streak').className = state.streak > 0 ? 'up' : state.streak < 0 ? 'down' : '';
+      $('boxWin').hidden = $('boxLose').hidden = !state.showRecord;
+      $('boxRate').hidden = !state.showWinrate;
+      $('boxStreak').hidden = !state.showStreak;
+      $('stats').hidden = !state.showRecord && !state.showWinrate && !state.showStreak;
+      fit();
+
+      const flash = !previous ? '' : state.win > previous.win ? 'flash-win' : state.lose > previous.lose ? 'flash-lose' : '';
+      previous = state;
+      if (!flash) return;
+      card.classList.remove('flash-win', 'flash-lose');
+      void card.offsetWidth;
+      card.classList.add(flash);
+    }
+
+    const load = () => fetch(`/api/rank/view/${encodeURIComponent(id)}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(state => state && render(state))
+      .catch(() => setTimeout(load, 5000));
+
+    const socket = io({ transports: ['websocket', 'polling'] });
+    socket.on('connect', () => { socket.emit('watch_rank', id); load(); });
+    socket.on('rank_update', render);
+    addEventListener('resize', fit);
+    document.fonts?.ready.then(fit);
+    load();
+  })();
+  </script>
+</body>
+</html>

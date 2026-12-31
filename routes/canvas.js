@@ -9,6 +9,7 @@ import { getUserFromReq } from '../lib/security.js';
 import { getEntry as getSubtitle } from '../lib/subtitle.js';
 import { customOverlaysOf } from './custom.js';
 import { pngtuberKeyOf } from './pngtuber.js';
+import { rankIdOf } from './rank.js';
 
 const CANVAS_USERS = ['joo_nathan'];
 const MAX_ITEMS = 20;
@@ -112,6 +113,7 @@ function presetsFor(username, spotlight) {
     tiktok('Hujan Like', 'like-waterfall', 400, 700);
     tiktok('Goal Like', 'goals&goal_type=like', 500, 160);
   }
+  add('Rank', `/rank-overlay?id=${rankIdOf(username)}`, 500, 320);
   add('Promosi', '/promo-overlay?isi=1', 640, 200);
   const pngKey = pngtuberKeyOf(username);
   if (pngKey) add('PNGTuber', `/pngtuber-overlay?key=${pngKey}`, 500, 500);

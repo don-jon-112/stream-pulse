@@ -61,6 +61,7 @@ import { setupSubtitle } from './lib/subtitle.js';
 import { createSpotlight } from './lib/spotlight.js';
 import { emoteManager } from './lib/emoteManager.js';
 
+import { createRankRouter } from './routes/rank.js';
 import { createSpotlightRouter } from './routes/spotlight.js';
 import feedbackRouter from './routes/feedback.js';
 import socialRotatorRouter from './routes/socialRotator.js';
@@ -183,6 +184,10 @@ io.on('connection', (socket) => {
   });
 
   attachPngtuberSocket(io, socket);
+
+  socket.on('watch_rank', (id) => {
+    if (typeof id === 'string' && /^rnk_[a-f0-9]{16}$/.test(id)) socket.join(`rank:${id}`);
+  });
 
   socket.on('watch_canvas', (key) => {
     if (typeof key === 'string' && /^[a-f0-9]{32}$/.test(key)) socket.join(`canvas:${key}`);
@@ -470,6 +475,14 @@ app.get('/countdown-overlay', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'countdown-overlay.html'));
 });
 
+app.get('/rank', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'rank.html'));
+});
+
+app.get('/rank-overlay', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'rank-overlay.html'));
+});
+
 app.get('/promo', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'promo.html'));
 });
@@ -623,6 +636,7 @@ app.use('/api', themesRouter);
 app.use('/api', createCanvasRouter(io, spotlight));
 app.use('/api', createCustomRouter(io));
 app.use('/api', createPngtuberRouter(io));
+app.use('/api', createRankRouter(io));
 app.use(createAuthRouter(streamManager));
 
 // Start HTTP Server

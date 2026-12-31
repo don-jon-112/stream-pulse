@@ -163,6 +163,18 @@
           </div>
         </a>
 
+        <a href="/rank" class="drawer-nav-item">
+          <div class="drawer-icon-wrap" style="color:#f59e0b; background:rgba(245,158,11,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>
+            </svg>
+          </div>
+          <div class="drawer-nav-text">
+            <span class="drawer-nav-label">Overlay Rank</span>
+            <span class="drawer-nav-desc">Rank, RR, menang &amp; kalah</span>
+          </div>
+        </a>
+
         <a href="/promo" class="drawer-nav-item">
           <div class="drawer-icon-wrap" style="color:#10b981; background:rgba(16,185,129,0.14);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
